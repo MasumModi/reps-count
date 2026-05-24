@@ -17,6 +17,7 @@ import com.repcount.app.ui.screens.ActiveTrackingScreen
 import com.repcount.app.ui.screens.HistoryScreen
 import com.repcount.app.ui.screens.HomeScreen
 import com.repcount.app.ui.screens.OnboardingScreen
+import com.repcount.app.ui.screens.PersonalSetupScreen
 import com.repcount.app.ui.screens.PremiumScreen
 import com.repcount.app.ui.screens.RestTimerScreen
 import com.repcount.app.ui.screens.SummaryScreen
@@ -26,6 +27,7 @@ import kotlinx.coroutines.launch
 private enum class Destination {
     Loading,
     Onboarding,
+    PersonalSetup,
     Home,
     Setup,
     Tracking,
@@ -74,8 +76,17 @@ fun RepCountApp(
         )
         Destination.Onboarding -> OnboardingScreen(
             onComplete = {
-                scope.launch { settingsRepository.setOnboardingComplete(true) }
-                goHome()
+                destination = Destination.PersonalSetup
+            },
+        )
+        Destination.PersonalSetup -> PersonalSetupScreen(
+            onBackToOnboarding = { destination = Destination.Onboarding },
+            onComplete = { profile ->
+                scope.launch {
+                    settingsRepository.savePersonalProfile(profile)
+                    settingsRepository.setOnboardingComplete(true)
+                    goHome()
+                }
             },
         )
         Destination.Home -> HomeScreen(

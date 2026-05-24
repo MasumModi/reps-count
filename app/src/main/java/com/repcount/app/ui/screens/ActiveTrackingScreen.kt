@@ -455,7 +455,7 @@ private fun PermissionGate(onRequest: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(Modifier.height(18.dp))
-            PrimaryActionButton("Allow Camera", CameraIcon, Modifier.fillMaxWidth(), onRequest)
+            PrimaryActionButton("Allow Camera", CameraIcon, Modifier.fillMaxWidth(), onClick = onRequest)
         }
     }
 }

@@ -116,7 +116,7 @@ fun SummaryScreen(
             }
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 6.dp)) {
-                    PrimaryActionButton("Done", Icons.Filled.Done, Modifier.fillMaxWidth(), onDone)
+                    PrimaryActionButton("Done", Icons.Filled.Done, Modifier.fillMaxWidth(), onClick = onDone)
                     GhostActionButton("Share to Social", Icons.Filled.IosShare, Modifier.fillMaxWidth()) {}
                 }
             }

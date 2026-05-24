@@ -29,15 +29,19 @@ fun PrimaryActionButton(
     text: String,
     icon: ImageVector,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     Button(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier.height(62.dp),
         shape = RoundedCornerShape(8.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = RepColors.Volt,
             contentColor = Color.Black,
+            disabledContainerColor = RepColors.SurfaceHigh,
+            disabledContentColor = RepColors.OnVariant.copy(alpha = 0.55f),
         ),
     ) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp))

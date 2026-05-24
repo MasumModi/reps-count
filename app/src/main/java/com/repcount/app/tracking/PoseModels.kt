@@ -21,10 +21,19 @@ data class BodyPose(
     val rightKnee: PosePoint?,
     val leftAnkle: PosePoint?,
     val rightAnkle: PosePoint?,
+    val leftElbow: PosePoint? = null,
+    val rightElbow: PosePoint? = null,
+    val leftWrist: PosePoint? = null,
+    val rightWrist: PosePoint? = null,
+    val usesPreviewCoordinates: Boolean = false,
 ) {
     val points: List<PosePoint> = listOfNotNull(
         leftShoulder,
         rightShoulder,
+        leftElbow,
+        rightElbow,
+        leftWrist,
+        rightWrist,
         leftHip,
         rightHip,
         leftKnee,
@@ -34,11 +43,26 @@ data class BodyPose(
     )
 
     fun toMetrics(minConfidence: Float = 0.35f): PoseMetrics {
-        val lowerBodyPoints = listOfNotNull(leftHip, rightHip, leftKnee, rightKnee, leftAnkle, rightAnkle)
-        if (lowerBodyPoints.size < 6 || lowerBodyPoints.any { it.confidence < minConfidence }) {
+        val criticalPoints = listOfNotNull(
+            leftShoulder,
+            rightShoulder,
+            leftHip,
+            rightHip,
+            leftKnee,
+            rightKnee,
+            leftAnkle,
+            rightAnkle,
+        )
+        if (
+            criticalPoints.size < 8 ||
+            criticalPoints.any { it.confidence < minConfidence } ||
+            criticalPoints.any { !it.isInsideFrame(imageWidth, imageHeight) }
+        ) {
             return PoseMetrics(averageKneeAngle = null, visible = false, confidence = 0f)
         }
 
+        val leftShoulderPoint = leftShoulder ?: return PoseMetrics(averageKneeAngle = null, visible = false, confidence = 0f)
+        val rightShoulderPoint = rightShoulder ?: return PoseMetrics(averageKneeAngle = null, visible = false, confidence = 0f)
         val leftHipPoint = leftHip ?: return PoseMetrics(averageKneeAngle = null, visible = false, confidence = 0f)
         val rightHipPoint = rightHip ?: return PoseMetrics(averageKneeAngle = null, visible = false, confidence = 0f)
         val leftKneePoint = leftKnee ?: return PoseMetrics(averageKneeAngle = null, visible = false, confidence = 0f)
@@ -51,16 +75,11 @@ data class BodyPose(
         val hipCenter = midpoint(leftHipPoint, rightHipPoint)
         val kneeCenter = midpoint(leftKneePoint, rightKneePoint)
         val ankleCenter = midpoint(leftAnklePoint, rightAnklePoint)
-        val shoulderCenter = averagePoint(
-            listOfNotNull(leftShoulder, rightShoulder).filter { it.confidence >= minConfidence },
-        )
-        val bodyHeight = when {
-            shoulderCenter != null -> abs(ankleCenter.y - shoulderCenter.y)
-            else -> abs(ankleCenter.y - hipCenter.y)
-        }.coerceAtLeast(1f)
+        val shoulderCenter = midpoint(leftShoulderPoint, rightShoulderPoint)
+        val bodyHeight = abs(ankleCenter.y - shoulderCenter.y).coerceAtLeast(1f)
         val kneeToAnkle = abs(ankleCenter.y - kneeCenter.y).coerceAtLeast(1f)
         val hipToKneeRatio = (kneeCenter.y - hipCenter.y) / kneeToAnkle
-        val confidence = (lowerBodyPoints + listOfNotNull(leftShoulder, rightShoulder))
+        val confidence = criticalPoints
             .map { it.confidence }
             .average()
             .toFloat()
@@ -71,7 +90,7 @@ data class BodyPose(
             hipCenterY = hipCenter.y,
             kneeCenterY = kneeCenter.y,
             ankleCenterY = ankleCenter.y,
-            shoulderCenterY = shoulderCenter?.y,
+            shoulderCenterY = shoulderCenter.y,
             bodyHeight = bodyHeight,
             hipToKneeRatio = hipToKneeRatio,
         )
@@ -98,13 +117,8 @@ private fun midpoint(a: PosePoint, b: PosePoint): PosePoint {
     )
 }
 
-private fun averagePoint(points: List<PosePoint>): PosePoint? {
-    if (points.isEmpty()) return null
-    return PosePoint(
-        x = points.sumOf { it.x.toDouble() }.toFloat() / points.size,
-        y = points.sumOf { it.y.toDouble() }.toFloat() / points.size,
-        confidence = points.minOf { it.confidence },
-    )
+private fun PosePoint.isInsideFrame(imageWidth: Int, imageHeight: Int): Boolean {
+    return x in 0f..imageWidth.toFloat() && y in 0f..imageHeight.toFloat()
 }
 
 private fun angle(a: PosePoint, b: PosePoint, c: PosePoint): Float {

@@ -10,11 +10,14 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.pose.PoseLandmark
 import com.google.mlkit.vision.pose.accurate.AccuratePoseDetectorOptions
 import com.google.mlkit.vision.pose.PoseDetection
+import java.util.concurrent.Executor
 import java.util.concurrent.atomic.AtomicBoolean
 
 class PoseAnalyzer(
     private val onPose: (BodyPose) -> Unit,
     private val onError: (Throwable) -> Unit = {},
+    private val resultExecutor: Executor? = null,
+    private val transformPose: (ImageProxy, BodyPose) -> BodyPose = { _, pose -> pose },
 ) : ImageAnalysis.Analyzer {
     private val mainHandler = Handler(Looper.getMainLooper())
     private val processing = AtomicBoolean(false)
@@ -38,29 +41,58 @@ class PoseAnalyzer(
         }
 
         val image = InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
-        detector.process(image)
-            .addOnSuccessListener { pose ->
-                val bodyPose = BodyPose(
-                    imageWidth = image.width,
-                    imageHeight = image.height,
-                    leftShoulder = pose.getPoseLandmark(PoseLandmark.LEFT_SHOULDER).toPoint(),
-                    rightShoulder = pose.getPoseLandmark(PoseLandmark.RIGHT_SHOULDER).toPoint(),
-                    leftHip = pose.getPoseLandmark(PoseLandmark.LEFT_HIP).toPoint(),
-                    rightHip = pose.getPoseLandmark(PoseLandmark.RIGHT_HIP).toPoint(),
-                    leftKnee = pose.getPoseLandmark(PoseLandmark.LEFT_KNEE).toPoint(),
-                    rightKnee = pose.getPoseLandmark(PoseLandmark.RIGHT_KNEE).toPoint(),
-                    leftAnkle = pose.getPoseLandmark(PoseLandmark.LEFT_ANKLE).toPoint(),
-                    rightAnkle = pose.getPoseLandmark(PoseLandmark.RIGHT_ANKLE).toPoint(),
+        val task = detector.process(image)
+        val successListener = { pose: com.google.mlkit.vision.pose.Pose ->
+            runCatching {
+                transformPose(
+                    imageProxy,
+                    BodyPose(
+                        imageWidth = image.width,
+                        imageHeight = image.height,
+                        leftShoulder = pose.getPoseLandmark(PoseLandmark.LEFT_SHOULDER).toPoint(),
+                        rightShoulder = pose.getPoseLandmark(PoseLandmark.RIGHT_SHOULDER).toPoint(),
+                        leftHip = pose.getPoseLandmark(PoseLandmark.LEFT_HIP).toPoint(),
+                        rightHip = pose.getPoseLandmark(PoseLandmark.RIGHT_HIP).toPoint(),
+                        leftKnee = pose.getPoseLandmark(PoseLandmark.LEFT_KNEE).toPoint(),
+                        rightKnee = pose.getPoseLandmark(PoseLandmark.RIGHT_KNEE).toPoint(),
+                        leftAnkle = pose.getPoseLandmark(PoseLandmark.LEFT_ANKLE).toPoint(),
+                        rightAnkle = pose.getPoseLandmark(PoseLandmark.RIGHT_ANKLE).toPoint(),
+                        leftElbow = pose.getPoseLandmark(PoseLandmark.LEFT_ELBOW).toPoint(),
+                        rightElbow = pose.getPoseLandmark(PoseLandmark.RIGHT_ELBOW).toPoint(),
+                        leftWrist = pose.getPoseLandmark(PoseLandmark.LEFT_WRIST).toPoint(),
+                        rightWrist = pose.getPoseLandmark(PoseLandmark.RIGHT_WRIST).toPoint(),
+                    ),
                 )
-                mainHandler.post { onPose(bodyPose) }
+            }.onSuccess(onPose)
+                .onFailure(onError)
+            Unit
+        }
+        val failureListener = { error: Exception ->
+            onError(error)
+        }
+        val completeListener = {
+            processing.set(false)
+            imageProxy.close()
+        }
+
+        if (resultExecutor != null) {
+            task.addOnSuccessListener(resultExecutor, successListener)
+                .addOnFailureListener(resultExecutor, failureListener)
+                .addOnCompleteListener(resultExecutor) {
+                    completeListener()
+                }
+        } else {
+            task.addOnSuccessListener { pose ->
+                mainHandler.post { successListener(pose) }
             }
-            .addOnFailureListener { error ->
-                mainHandler.post { onError(error) }
+            task.addOnFailureListener { error ->
+                mainHandler.post { failureListener(error) }
             }
-            .addOnCompleteListener {
+            task.addOnCompleteListener {
                 processing.set(false)
                 imageProxy.close()
             }
+        }
     }
 
     fun close() {

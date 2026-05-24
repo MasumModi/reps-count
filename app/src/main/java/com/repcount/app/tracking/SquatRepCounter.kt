@@ -49,10 +49,14 @@ class SquatRepCounter(
     }
 
     fun reset() {
-        phase = SquatPhase.WAITING_FOR_BODY
         reps = 0
         lastRepAtMillis = Long.MIN_VALUE
         paused = false
+        resetTrackingState()
+    }
+
+    fun resetTrackingState() {
+        phase = SquatPhase.WAITING_FOR_BODY
         calibratedStanding = false
         reachedDepth = false
         smoothedAngle = null
@@ -72,7 +76,7 @@ class SquatRepCounter(
         }
         val rawAngle = metrics.averageKneeAngle
         if (!metrics.visible || rawAngle == null) {
-            phase = SquatPhase.WAITING_FOR_BODY
+            resetTrackingState()
             return output("Full body in frame", completedRep = false, angle = null, depthPercent = null)
         }
         val angle = rawAngle

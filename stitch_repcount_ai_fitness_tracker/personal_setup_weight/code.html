@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Weight Selection</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:ital,wght@0,400..700;1,400..700&amp;family=Geist:wght@100..900&amp;family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface": "#131313",
+                      "surface-container-high": "#2a2a2a",
+                      "primary": "#ffffff",
+                      "on-background": "#e5e2e1",
+                      "surface-variant": "#353534",
+                      "outline": "#8e9379",
+                      "on-tertiary-fixed": "#001f24",
+                      "error": "#ffb4ab",
+                      "primary-fixed-dim": "#abd600",
+                      "on-secondary-fixed": "#1b1c1c",
+                      "error-container": "#93000a",
+                      "surface-container-lowest": "#0e0e0e",
+                      "on-primary-fixed": "#161e00",
+                      "on-tertiary": "#00363d",
+                      "background": "#131313",
+                      "primary-container": "#c3f400",
+                      "on-primary-fixed-variant": "#3c4d00",
+                      "outline-variant": "#444933",
+                      "inverse-primary": "#506600",
+                      "on-tertiary-container": "#006f7c",
+                      "surface-dim": "#131313",
+                      "tertiary-fixed": "#9cf0ff",
+                      "on-secondary-container": "#b7b5b4",
+                      "surface-tint": "#abd600",
+                      "surface-container-highest": "#353534",
+                      "secondary-container": "#474746",
+                      "on-surface-variant": "#c4c9ac",
+                      "tertiary": "#ffffff",
+                      "on-primary-container": "#556d00",
+                      "on-error": "#690005",
+                      "surface-container-low": "#1c1b1b",
+                      "secondary": "#c8c6c5",
+                      "inverse-on-surface": "#313030",
+                      "on-tertiary-fixed-variant": "#004f58",
+                      "primary-fixed": "#c3f400",
+                      "on-primary": "#283500",
+                      "surface-bright": "#393939",
+                      "on-secondary": "#303030",
+                      "secondary-fixed-dim": "#c8c6c5",
+                      "on-surface": "#e5e2e1",
+                      "inverse-surface": "#e5e2e1",
+                      "on-error-container": "#ffdad6",
+                      "secondary-fixed": "#e5e2e1",
+                      "on-secondary-fixed-variant": "#474746",
+                      "tertiary-container": "#9cf0ff",
+                      "tertiary-fixed-dim": "#00daf3",
+                      "surface-container": "#201f1f"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "margin-mobile": "16px",
+                      "base": "8px",
+                      "gutter": "16px",
+                      "container-gap": "12px",
+                      "margin-desktop": "32px"
+              },
+              "fontFamily": {
+                      "display-lg": [
+                              "Archivo Narrow"
+                      ],
+                      "headline-lg-mobile": [
+                              "Archivo Narrow"
+                      ],
+                      "title-md": [
+                              "Inter"
+                      ],
+                      "body-md": [
+                              "Inter"
+                      ],
+                      "label-ts": [
+                              "Geist"
+                      ],
+                      "headline-lg": [
+                              "Archivo Narrow"
+                      ]
+              },
+              "fontSize": {
+                      "display-lg": [
+                              "48px",
+                              {
+                                      "lineHeight": "52px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-lg-mobile": [
+                              "28px",
+                              {
+                                      "lineHeight": "36px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "title-md": [
+                              "18px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-ts": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.05em",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "headline-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "letterSpacing": "0.01em",
+                                      "fontWeight": "600"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+    </script>
+<style>
+        .ruler-container {
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+        }
+        .ruler-container::-webkit-scrollbar {
+            display: none;
+        }
+        .ruler-mark {
+            scroll-snap-align: center;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body-md antialiased overflow-x-hidden selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar (Transactional - Linear Flow) -->
+<header class="bg-background dark:bg-background docked full-width top-0 flat no shadows text-on-surface-variant dark:text-on-surface-variant flex items-center justify-between px-margin-mobile w-full h-16 shrink-0 border-b border-surface-container-high/50 z-50 sticky">
+<button aria-label="Go back" class="hover:opacity-80 scale-down-98 transition-transform p-2 -ml-2 text-primary dark:text-primary rounded-full focus:outline-none focus:ring-2 focus:ring-primary-container">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">arrow_back</span>
+</button>
+<h1 class="font-title-md text-title-md text-primary dark:text-primary font-bold">Step 4 of 5</h1>
+<div class="w-10"></div> <!-- Spacer for balance -->
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow flex flex-col items-center justify-center px-margin-mobile w-full max-w-lg mx-auto pb-32 pt-8">
+<!-- Header Text -->
+<div class="text-center w-full mb-12">
+<h2 class="font-display-lg text-display-lg md:font-display-lg md:text-display-lg font-bold text-primary mb-2 tracking-tight">Your weight</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Used to calculate precise caloric burn and power output during sessions.</p>
+</div>
+<!-- HUD Weight Display & Unit Toggle -->
+<div class="flex flex-col items-center w-full mb-16 relative">
+<!-- Value Display -->
+<div class="flex items-baseline justify-center mb-6 relative">
+<!-- Decorative HUD Brackets -->
+<div class="absolute left-0 -ml-8 top-1/2 -translate-y-1/2 w-4 h-16 border-l-2 border-y-2 border-tertiary-fixed opacity-40 blur-[1px]"></div>
+<span class="font-display-lg text-[80px] leading-none font-bold text-primary-container drop-shadow-[0_0_15px_rgba(195,244,0,0.4)] transition-all duration-150 tabular-nums" id="weight-value">175</span>
+<div class="absolute right-0 -mr-8 top-1/2 -translate-y-1/2 w-4 h-16 border-r-2 border-y-2 border-tertiary-fixed opacity-40 blur-[1px]"></div>
+</div>
+<!-- Unit Toggle (lb / kg) -->
+<div class="flex items-center bg-surface-container-low p-1 rounded-full border border-surface-container-high">
+<button class="font-label-ts text-label-ts px-6 py-2 rounded-full transition-all bg-primary text-on-primary shadow-sm" id="btn-lb">lb</button>
+<button class="font-label-ts text-label-ts px-6 py-2 rounded-full transition-all text-on-surface-variant hover:text-primary" id="btn-kg">kg</button>
+</div>
+</div>
+<!-- Interactive Ruler Scale (HUD Style) -->
+<div class="w-full relative h-32 mb-12 flex items-center justify-center overflow-hidden bg-surface-container-lowest border-y border-surface-container-high py-4">
+<!-- Center Indicator (Cyan HUD line) -->
+<div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-tertiary-fixed shadow-[0_0_10px_#9cf0ff] z-10 -translate-x-1/2"></div>
+<!-- Center Triangle indicator top -->
+<div class="absolute left-1/2 top-0 -translate-x-1/2 w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[8px] border-t-tertiary-fixed z-10"></div>
+<!-- Center Triangle indicator bottom -->
+<div class="absolute left-1/2 bottom-0 -translate-x-1/2 w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-b-[8px] border-b-tertiary-fixed z-10"></div>
+<!-- Scrollable Ruler Container -->
+<!-- Note: In a real implementation, JS handles the snapping and value updates based on scroll position -->
+<div class="ruler-container w-full h-full flex items-center overflow-x-auto px-[50%] relative" id="ruler-scroll">
+<div class="flex items-center space-x-[15px] h-full" id="ruler-marks">
+<!-- Javascript will populate marks here -->
+<!-- Simulating a section for pure HTML visual -->
+</div>
+</div>
+<!-- Fade edges for depth -->
+<div class="absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-surface-container-lowest to-transparent pointer-events-none z-10"></div>
+<div class="absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-surface-container-lowest to-transparent pointer-events-none z-10"></div>
+</div>
+</main>
+<!-- Bottom Actions (Fixed for Transactional Flow) -->
+<div class="fixed bottom-0 w-full z-50 px-margin-mobile pb-8 pt-4 bg-background dark:bg-background border-t border-surface-container-high/30 shadow-[0_-20px_40px_rgba(0,0,0,0.8)] backdrop-blur-md">
+<div class="max-w-lg mx-auto flex flex-col gap-4">
+<button class="w-full bg-primary-container text-on-primary-container font-title-md text-title-md font-bold py-4 rounded-full active:scale-95 transition-all hover:brightness-110 flex justify-center items-center">
+                Next
+            </button>
+<button class="w-full text-on-surface-variant font-label-ts text-label-ts py-2 hover:text-primary transition-colors focus:outline-none">
+                Skip
+            </button>
+</div>
+</div>
+<!-- Minimal JS to render ruler and handle simple interactions -->
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const rulerMarks = document.getElementById('ruler-marks');
+            const rulerScroll = document.getElementById('ruler-scroll');
+            const weightValue = document.getElementById('weight-value');
+            
+            // Generate ruler ticks (from 100 to 300 lbs for example)
+            const minWeight = 100;
+            const maxWeight = 300;
+            const startWeight = 175;
+            
+            let html = '';
+            for(let i = minWeight; i <= maxWeight; i++) {
+                const isMajor = i % 10 === 0;
+                const isMedium = i % 5 === 0 && !isMajor;
+                
+                let heightClass = 'h-3';
+                let opacityClass = 'opacity-30';
+                
+                if(isMajor) {
+                    heightClass = 'h-10';
+                    opacityClass = 'opacity-80';
+                } else if (isMedium) {
+                    heightClass = 'h-6';
+                    opacityClass = 'opacity-50';
+                }
+                
+                html += `
+                    <div class="ruler-mark flex flex-col items-center justify-end h-full shrink-0 relative" style="width: 2px;" data-val="${i}">
+                        <div class="w-[2px] ${heightClass} bg-outline-variant ${opacityClass} rounded-t-full transition-all duration-300"></div>
+                        ${isMajor ? `<span class="absolute -bottom-6 font-label-ts text-[10px] text-on-surface-variant">${i}</span>` : ''}
+                    </div>
+                `;
+            }
+            rulerMarks.innerHTML = html;
+
+            // Simple unit toggle visual logic
+            const btnLb = document.getElementById('btn-lb');
+            const btnKg = document.getElementById('btn-kg');
+            
+            function setUnit(unit) {
+                if(unit === 'lb') {
+                    btnLb.className = "font-label-ts text-label-ts px-6 py-2 rounded-full transition-all bg-primary text-on-primary shadow-sm";
+                    btnKg.className = "font-label-ts text-label-ts px-6 py-2 rounded-full transition-all text-on-surface-variant hover:text-primary";
+                } else {
+                    btnKg.className = "font-label-ts text-label-ts px-6 py-2 rounded-full transition-all bg-primary text-on-primary shadow-sm";
+                    btnLb.className = "font-label-ts text-label-ts px-6 py-2 rounded-full transition-all text-on-surface-variant hover:text-primary";
+                }
+            }
+
+            btnLb.addEventListener('click', () => setUnit('lb'));
+            btnKg.addEventListener('click', () => setUnit('kg'));
+            
+            // In a real app, you'd add scroll event listeners to update the 'weightValue' 
+            // based on which 'ruler-mark' is closest to the center viewport line.
+        });
+    </script>
+</body></html>

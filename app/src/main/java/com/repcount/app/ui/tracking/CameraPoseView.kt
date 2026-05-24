@@ -1,17 +1,25 @@
 package com.repcount.app.ui.tracking
 
 import android.view.Surface
+import androidx.annotation.OptIn
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
+import androidx.camera.core.UseCaseGroup
 import androidx.camera.core.resolutionselector.AspectRatioStrategy
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.TransformExperimental
 import androidx.camera.view.PreviewView
+import androidx.camera.view.transform.CoordinateTransform
+import androidx.camera.view.transform.ImageProxyTransformFactory
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
@@ -34,20 +42,40 @@ fun CameraPoseView(
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val currentOnPose by rememberUpdatedState(onPose)
+    val currentOnError by rememberUpdatedState(onError)
     val previewView = remember {
         PreviewView(context).apply {
+            implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+            keepScreenOn = true
             scaleType = PreviewView.ScaleType.FILL_CENTER
         }
     }
-    val analyzer = remember { PoseAnalyzer(onPose = onPose, onError = onError) }
+    val mainExecutor = remember(context) { ContextCompat.getMainExecutor(context) }
+    val analyzer = remember(previewView, mainExecutor) {
+        PoseAnalyzer(
+            onPose = { currentOnPose(it) },
+            onError = { currentOnError(it) },
+            resultExecutor = mainExecutor,
+            transformPose = { imageProxy, bodyPose ->
+                bodyPose.toPreviewCoordinates(imageProxy, previewView)
+            },
+        )
+    }
 
     AndroidView(factory = { previewView }, modifier = modifier)
 
     DisposableEffect(lifecycleOwner, previewView, analyzer) {
         val cameraExecutor = Executors.newSingleThreadExecutor()
         val providerFuture = ProcessCameraProvider.getInstance(context)
-        val listener = Runnable {
-            val cameraProvider = providerFuture.get()
+        var disposed = false
+        fun bindCamera(cameraProvider: ProcessCameraProvider) {
+            if (disposed) return
+            if (previewView.width == 0 || previewView.height == 0) {
+                previewView.post { bindCamera(cameraProvider) }
+                return
+            }
+
             val targetRotation = previewView.display?.rotation ?: Surface.ROTATION_0
             val resolutionSelector = ResolutionSelector.Builder()
                 .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
@@ -63,18 +91,39 @@ fun CameraPoseView(
                 .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                 .build()
                 .also { it.setAnalyzer(cameraExecutor, analyzer) }
+            val useCaseGroup = previewView.getViewPort(targetRotation)?.let { viewPort ->
+                UseCaseGroup.Builder()
+                    .setViewPort(viewPort)
+                    .addUseCase(preview)
+                    .addUseCase(analysis)
+                    .build()
+            }
 
             cameraProvider.unbindAll()
-            cameraProvider.bindToLifecycle(
-                lifecycleOwner,
-                CameraSelector.DEFAULT_FRONT_CAMERA,
-                preview,
-                analysis,
-            )
+            if (useCaseGroup != null) {
+                cameraProvider.bindToLifecycle(
+                    lifecycleOwner,
+                    CameraSelector.DEFAULT_FRONT_CAMERA,
+                    useCaseGroup,
+                )
+            } else {
+                cameraProvider.bindToLifecycle(
+                    lifecycleOwner,
+                    CameraSelector.DEFAULT_FRONT_CAMERA,
+                    preview,
+                    analysis,
+                )
+            }
+        }
+        val listener = Runnable {
+            val cameraProvider = providerFuture.get()
+            bindCamera(cameraProvider)
         }
         providerFuture.addListener(listener, ContextCompat.getMainExecutor(context))
 
         onDispose {
+            disposed = true
+            previewView.keepScreenOn = false
             analyzer.close()
             cameraExecutor.shutdown()
             runCatching { providerFuture.get().unbindAll() }
@@ -91,6 +140,9 @@ fun PoseSkeletonOverlay(
     if (pose == null) return
     Canvas(modifier = modifier) {
         fun map(point: PosePoint): Offset {
+            if (pose.usesPreviewCoordinates) {
+                return Offset(point.x, point.y)
+            }
             val imageWidth = pose.imageWidth.coerceAtLeast(1).toFloat()
             val imageHeight = pose.imageHeight.coerceAtLeast(1).toFloat()
             val scale = max(size.width / imageWidth, size.height / imageHeight)
@@ -106,6 +158,10 @@ fun PoseSkeletonOverlay(
 
         val pairs = listOf(
             pose.leftShoulder to pose.rightShoulder,
+            pose.leftShoulder to pose.leftElbow,
+            pose.leftElbow to pose.leftWrist,
+            pose.rightShoulder to pose.rightElbow,
+            pose.rightElbow to pose.rightWrist,
             pose.leftShoulder to pose.leftHip,
             pose.rightShoulder to pose.rightHip,
             pose.leftHip to pose.rightHip,
@@ -120,13 +176,50 @@ fun PoseSkeletonOverlay(
                     color = RepColors.Cyan.copy(alpha = 0.88f),
                     start = map(a),
                     end = map(b),
-                    strokeWidth = 4.5f,
+                    strokeWidth = 7.5f,
                     cap = StrokeCap.Round,
                 )
             }
         }
         pose.points.filter { it.confidence >= 0.42f }.forEach { point ->
-            drawCircle(RepColors.Volt, radius = 8f, center = map(point))
+            drawCircle(RepColors.Volt, radius = 10f, center = map(point))
         }
     }
+}
+
+@OptIn(TransformExperimental::class)
+private fun BodyPose.toPreviewCoordinates(imageProxy: ImageProxy, previewView: PreviewView): BodyPose {
+    val targetTransform = previewView.outputTransform ?: return this
+    val sourceTransform = ImageProxyTransformFactory()
+        .apply {
+            setUsingCropRect(false)
+            setUsingRotationDegrees(true)
+        }
+        .getOutputTransform(imageProxy)
+    val coordinateTransform = CoordinateTransform(sourceTransform, targetTransform)
+
+    fun map(point: PosePoint?): PosePoint? {
+        point ?: return null
+        val coordinates = floatArrayOf(point.x, point.y)
+        coordinateTransform.mapPoints(coordinates)
+        return point.copy(x = coordinates[0], y = coordinates[1])
+    }
+
+    return copy(
+        imageWidth = previewView.width,
+        imageHeight = previewView.height,
+        leftShoulder = map(leftShoulder),
+        rightShoulder = map(rightShoulder),
+        leftHip = map(leftHip),
+        rightHip = map(rightHip),
+        leftKnee = map(leftKnee),
+        rightKnee = map(rightKnee),
+        leftAnkle = map(leftAnkle),
+        rightAnkle = map(rightAnkle),
+        leftElbow = map(leftElbow),
+        rightElbow = map(rightElbow),
+        leftWrist = map(leftWrist),
+        rightWrist = map(rightWrist),
+        usesPreviewCoordinates = true,
+    )
 }

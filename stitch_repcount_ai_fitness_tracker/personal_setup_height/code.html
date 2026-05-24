@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Height Selection - Athletic Tech</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:ital,wght@0,400..700;1,400..700&amp;family=Geist:wght@100..900&amp;family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Theme Configuration -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface": "#131313",
+                    "surface-container-high": "#2a2a2a",
+                    "primary": "#ffffff",
+                    "on-background": "#e5e2e1",
+                    "surface-variant": "#353534",
+                    "outline": "#8e9379",
+                    "on-tertiary-fixed": "#001f24",
+                    "error": "#ffb4ab",
+                    "primary-fixed-dim": "#abd600",
+                    "on-secondary-fixed": "#1b1c1c",
+                    "error-container": "#93000a",
+                    "surface-container-lowest": "#0e0e0e",
+                    "on-primary-fixed": "#161e00",
+                    "on-tertiary": "#00363d",
+                    "background": "#131313",
+                    "primary-container": "#c3f400",
+                    "on-primary-fixed-variant": "#3c4d00",
+                    "outline-variant": "#444933",
+                    "inverse-primary": "#506600",
+                    "on-tertiary-container": "#006f7c",
+                    "surface-dim": "#131313",
+                    "tertiary-fixed": "#9cf0ff",
+                    "on-secondary-container": "#b7b5b4",
+                    "surface-tint": "#abd600",
+                    "surface-container-highest": "#353534",
+                    "secondary-container": "#474746",
+                    "on-surface-variant": "#c4c9ac",
+                    "tertiary": "#ffffff",
+                    "on-primary-container": "#556d00",
+                    "on-error": "#690005",
+                    "surface-container-low": "#1c1b1b",
+                    "secondary": "#c8c6c5",
+                    "inverse-on-surface": "#313030",
+                    "on-tertiary-fixed-variant": "#004f58",
+                    "primary-fixed": "#c3f400",
+                    "on-primary": "#283500",
+                    "surface-bright": "#393939",
+                    "on-secondary": "#303030",
+                    "secondary-fixed-dim": "#c8c6c5",
+                    "on-surface": "#e5e2e1",
+                    "inverse-surface": "#e5e2e1",
+                    "on-error-container": "#ffdad6",
+                    "secondary-fixed": "#e5e2e1",
+                    "on-secondary-fixed-variant": "#474746",
+                    "tertiary-container": "#9cf0ff",
+                    "tertiary-fixed-dim": "#00daf3",
+                    "surface-container": "#201f1f"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "margin-mobile": "16px",
+                    "base": "8px",
+                    "gutter": "16px",
+                    "container-gap": "12px",
+                    "margin-desktop": "32px"
+            },
+            "fontFamily": {
+                    "display-lg": [
+                            "Archivo Narrow"
+                    ],
+                    "headline-lg-mobile": [
+                            "Archivo Narrow"
+                    ],
+                    "title-md": [
+                            "Inter"
+                    ],
+                    "body-md": [
+                            "Inter"
+                    ],
+                    "label-ts": [
+                            "Geist"
+                    ],
+                    "headline-lg": [
+                            "Archivo Narrow"
+                    ]
+            },
+            "fontSize": {
+                    "display-lg": [
+                            "48px",
+                            {
+                                    "lineHeight": "52px",
+                                    "letterSpacing": "-0.02em",
+                                    "fontWeight": "700"
+                            }
+                    ],
+                    "headline-lg-mobile": [
+                            "28px",
+                            {
+                                    "lineHeight": "36px",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "title-md": [
+                            "18px",
+                            {
+                                    "lineHeight": "24px",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "body-md": [
+                            "16px",
+                            {
+                                    "lineHeight": "24px",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "label-ts": [
+                            "12px",
+                            {
+                                    "lineHeight": "16px",
+                                    "letterSpacing": "0.05em",
+                                    "fontWeight": "500"
+                            }
+                    ],
+                    "headline-lg": [
+                            "32px",
+                            {
+                                    "lineHeight": "40px",
+                                    "letterSpacing": "0.01em",
+                                    "fontWeight": "600"
+                            }
+                    ]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        /* Custom scrollbar hiding for the ruler */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Ruler tick marks pattern */
+        .ruler-pattern {
+            background-image: repeating-linear-gradient(
+                to bottom,
+                #444933 0px,
+                #444933 1px,
+                transparent 1px,
+                transparent 10px
+            );
+            background-position: right top;
+            background-size: 20px 100%;
+            background-repeat: no-repeat;
+        }
+        
+        .ruler-pattern-major {
+            background-image: repeating-linear-gradient(
+                to bottom,
+                #8e9379 0px,
+                #8e9379 2px,
+                transparent 2px,
+                transparent 50px
+            );
+            background-position: right top;
+            background-size: 40px 100%;
+            background-repeat: no-repeat;
+        }
+
+        /* HUD Overlay effect */
+        .hud-overlay {
+            background: linear-gradient(180deg, rgba(19,19,19,1) 0%, rgba(19,19,19,0) 20%, rgba(19,19,19,0) 80%, rgba(19,19,19,1) 100%);
+            pointer-events: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body-md antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar (From JSON, modified text for current step) -->
+<header class="flex items-center justify-between px-margin-mobile w-full h-16 bg-background docked full-width top-0 z-50">
+<button aria-label="Go back" class="text-primary hover:opacity-80 scale-down-98 transition-transform flex items-center justify-center p-2 -ml-2">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">arrow_back</span>
+</button>
+<h1 class="font-title-md text-title-md text-primary">Step 3 of 5</h1>
+<div class="w-10"></div> <!-- Spacer for optical centering -->
+</header>
+<!-- Main Canvas -->
+<main class="flex-1 flex flex-col px-margin-mobile pt-8 pb-12 relative w-full max-w-md mx-auto">
+<!-- Header & Toggle Section -->
+<div class="flex flex-col items-center mb-12">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-primary mb-8 text-center tracking-tight">Your height</h2>
+<!-- Unit Toggle (Ghost Style) -->
+<div class="flex bg-surface-container-high rounded-full p-1 border border-outline-variant/30">
+<button class="px-6 py-2 rounded-full font-label-ts text-label-ts bg-surface-bright text-primary border border-outline-variant/50 transition-all shadow-sm">
+                    ft / in
+                </button>
+<button class="px-6 py-2 rounded-full font-label-ts text-label-ts text-on-surface-variant hover:text-primary transition-colors">
+                    cm
+                </button>
+</div>
+</div>
+<!-- Interactive Ruler HUD Area -->
+<div class="flex-1 relative flex items-center justify-center w-full my-8">
+<!-- Central Active Value Display -->
+<div class="absolute left-0 right-0 flex justify-center z-10 pointer-events-none drop-shadow-2xl">
+<div class="flex items-baseline gap-1 text-primary-container">
+<span class="font-display-lg text-display-lg tabular-nums tracking-tighter" id="height-val1">5</span>
+<span class="font-title-md text-title-md text-primary-container/70 mr-2">'</span>
+<span class="font-display-lg text-display-lg tabular-nums tracking-tighter" id="height-val2">10</span>
+<span class="font-title-md text-title-md text-primary-container/70">"</span>
+</div>
+</div>
+<!-- Target Indicator Line -->
+<div class="absolute top-1/2 left-0 right-0 h-[2px] bg-primary-container/80 z-0 -translate-y-1/2 shadow-[0_0_10px_rgba(195,244,0,0.5)]"></div>
+<div class="absolute top-1/2 left-0 right-0 h-12 border-y border-primary-container/20 z-0 -translate-y-1/2 bg-primary-container/5 backdrop-blur-sm"></div>
+<!-- Scrollable Ruler Scale -->
+<div class="h-[300px] w-full overflow-y-scroll hide-scrollbar snap-y snap-mandatory relative" id="ruler-scroll">
+<!-- Inner container to provide scrolling height -->
+<div class="h-[900px] w-full relative flex justify-end">
+<!-- Ruler tick patterns -->
+<div class="absolute inset-0 ruler-pattern opacity-50"></div>
+<div class="absolute inset-0 ruler-pattern-major opacity-80"></div>
+<!-- Decorative numbers along the side -->
+<div class="flex flex-col justify-between h-full py-[150px] pr-12 text-on-surface-variant/40 font-label-ts text-label-ts text-right items-end pointer-events-none">
+<span>7'0"</span>
+<span>6'6"</span>
+<span>6'0"</span>
+<span class="text-primary-container/80 text-title-md font-title-md">5'10"</span> <!-- Centered approx -->
+<span>5'6"</span>
+<span>5'0"</span>
+<span>4'6"</span>
+</div>
+</div>
+</div>
+<!-- Fade overlays for the HUD effect -->
+<div class="absolute inset-0 hud-overlay z-20"></div>
+</div>
+<!-- Bottom Actions (Suppressed Nav, Custom Actions for Transactional flow) -->
+<div class="mt-auto flex flex-col gap-4 pt-6">
+<button class="w-full bg-primary-container text-on-primary-fixed py-4 rounded-full font-title-md text-title-md flex justify-center items-center hover:brightness-110 active:scale-95 transition-all shadow-[0_0_15px_rgba(195,244,0,0.15)]">
+                Next
+            </button>
+<button class="w-full py-3 font-label-ts text-label-ts text-on-surface-variant hover:text-primary transition-colors uppercase tracking-widest text-center">
+                Skip
+            </button>
+</div>
+</main>
+<script>
+        // Simple script to demonstrate interactivity focus for the technical aesthetic
+        const rulerScroll = document.getElementById('ruler-scroll');
+        
+        // Initial center scroll position
+        if(rulerScroll) {
+            rulerScroll.scrollTop = 300; 
+        }
+    </script>
+</body></html>

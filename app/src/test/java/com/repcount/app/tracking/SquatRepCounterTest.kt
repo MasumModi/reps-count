@@ -96,6 +96,19 @@ class SquatRepCounterTest {
     }
 
     @Test
+    fun losingBodyVisibilityClearsPartialRepDepth() {
+        val counter = SquatRepCounter(targetReps = 12)
+
+        counter.process(metrics(170f), timestampMillis = 0)
+        counter.process(metrics(100f), timestampMillis = 300)
+        counter.process(PoseMetrics(averageKneeAngle = null, visible = false, confidence = 0f), timestampMillis = 600)
+        val output = counter.process(metrics(166f), timestampMillis = 1_100)
+
+        assertFalse(output.completedRep)
+        assertEquals(0, output.repCount)
+    }
+
+    @Test
     fun pausePreventsCountingUntilResumed() {
         val counter = SquatRepCounter(targetReps = 12)
 

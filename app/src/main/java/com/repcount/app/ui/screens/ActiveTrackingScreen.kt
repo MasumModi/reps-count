@@ -2,7 +2,9 @@ package com.repcount.app.ui.screens
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.os.SystemClock
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -30,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,7 +65,19 @@ import com.repcount.app.ui.design.RepColors
 import com.repcount.app.ui.design.RepSpacing
 import com.repcount.app.ui.tracking.CameraPoseView
 import com.repcount.app.ui.tracking.PoseSkeletonOverlay
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.suspendCancellableCoroutine
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.coroutines.resume
+
+private const val USER_NOT_DETECTED_CUE_INTERVAL_MILLIS = 8_000L
+
+private enum class TrackingReadiness {
+    WaitingForBody,
+    CountingDown,
+    Tracking,
+}
 
 @Composable
 fun ActiveTrackingScreen(
@@ -97,8 +112,14 @@ fun ActiveTrackingScreen(
     var repCount by remember(setIndex) { mutableIntStateOf(0) }
     var paused by remember(setIndex) { mutableStateOf(false) }
     var setFinished by remember(setIndex) { mutableStateOf(false) }
+    var pendingSetCompletionReps by remember(setIndex) { mutableStateOf<Int?>(null) }
+    var readiness by remember(setIndex) { mutableStateOf(TrackingReadiness.WaitingForBody) }
+    var countdownSeconds by remember(setIndex) { mutableIntStateOf(3) }
+    var lastUserNotDetectedCueAtMillis by remember(setIndex) { mutableStateOf(0L) }
     var trackingError by remember { mutableStateOf<String?>(null) }
     var ttsReady by remember { mutableStateOf(false) }
+    val currentAudioCues by rememberUpdatedState(config.audioCues)
+    val currentTtsReady by rememberUpdatedState(ttsReady)
     val tts = remember(context) {
         TextToSpeech(context) { status ->
             ttsReady = status == TextToSpeech.SUCCESS
@@ -115,6 +136,52 @@ fun ActiveTrackingScreen(
         tts.language = Locale.US
         onDispose { tts.shutdown() }
     }
+    LaunchedEffect(readiness, paused, setIndex) {
+        if (readiness != TrackingReadiness.CountingDown || paused) return@LaunchedEffect
+        for ((number, word) in listOf(3 to "Three", 2 to "Two", 1 to "One")) {
+            val stepStartedAtMillis = SystemClock.elapsedRealtime()
+            countdownSeconds = number
+            if (currentAudioCues && currentTtsReady) {
+                tts.speakAndAwait(word, utteranceId = "countdown-$setIndex-$number")
+            }
+            val elapsedMillis = SystemClock.elapsedRealtime() - stepStartedAtMillis
+            delay((1_000L - elapsedMillis).coerceAtLeast(0L))
+        }
+        countdownSeconds = 0
+        if (currentAudioCues && currentTtsReady) {
+            tts.speak("Go", TextToSpeech.QUEUE_FLUSH, null, "countdown-$setIndex-go")
+        }
+        counter.resetTrackingState()
+        readiness = TrackingReadiness.Tracking
+        output = output.copy(message = "Ready")
+    }
+    LaunchedEffect(pendingSetCompletionReps, setIndex, config.targetSets) {
+        val completedReps = pendingSetCompletionReps ?: return@LaunchedEffect
+        if (currentAudioCues && currentTtsReady) {
+            tts.speakAndAwait(
+                text = completionCue(completedReps, setIndex, config.targetSets),
+                utteranceId = "completion-$setIndex-$completedReps",
+            )
+            delay(250L)
+        } else {
+            delay(650L)
+        }
+        onSetComplete(completedReps)
+    }
+
+    val statusText = when {
+        paused -> "Paused"
+        pendingSetCompletionReps != null -> output.message
+        readiness == TrackingReadiness.WaitingForBody && !metrics.visible -> "Full body in frame"
+        readiness == TrackingReadiness.WaitingForBody -> "Hold still"
+        readiness == TrackingReadiness.CountingDown -> countdownMessage(countdownSeconds)
+        else -> output.message
+    }
+    val statusDanger = statusText == "Go lower" || statusText == "Full body in frame"
+    val statusAccent = statusText == "Good rep" ||
+        statusText == "Set complete" ||
+        statusText == "Workout completed" ||
+        statusText == "Go"
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         if (hasCameraPermission) {
@@ -124,18 +191,67 @@ fun ActiveTrackingScreen(
                     pose = bodyPose
                     val nextMetrics = bodyPose.toMetrics()
                     metrics = nextMetrics
+                    if (setFinished) return@CameraPoseView
+
+                    if (paused) {
+                        output = counter.process(nextMetrics)
+                        return@CameraPoseView
+                    }
+
+                    if (!nextMetrics.visible) {
+                        if (readiness == TrackingReadiness.CountingDown) {
+                            tts.stop()
+                        }
+                        if (readiness == TrackingReadiness.Tracking) {
+                            val nextOutput = counter.process(nextMetrics)
+                            output = nextOutput
+                            repCount = nextOutput.repCount
+                        } else {
+                            counter.resetTrackingState()
+                        }
+                        readiness = TrackingReadiness.WaitingForBody
+                        countdownSeconds = 3
+                        output = output.copy(message = "Full body in frame")
+                        val nowMillis = SystemClock.elapsedRealtime()
+                        if (
+                            currentAudioCues &&
+                            currentTtsReady &&
+                            nowMillis - lastUserNotDetectedCueAtMillis >= USER_NOT_DETECTED_CUE_INTERVAL_MILLIS
+                        ) {
+                            lastUserNotDetectedCueAtMillis = nowMillis
+                            tts.speak("User not detected", TextToSpeech.QUEUE_FLUSH, null, "user-not-detected-$nowMillis")
+                        }
+                        return@CameraPoseView
+                    }
+
+                    if (readiness == TrackingReadiness.WaitingForBody) {
+                        readiness = TrackingReadiness.CountingDown
+                        countdownSeconds = 3
+                        output = output.copy(message = "Starting in 3")
+                        return@CameraPoseView
+                    }
+
+                    if (readiness == TrackingReadiness.CountingDown) {
+                        output = output.copy(message = countdownMessage(countdownSeconds))
+                        return@CameraPoseView
+                    }
+
                     val nextOutput = counter.process(nextMetrics)
                     output = nextOutput
                     repCount = nextOutput.repCount
                     if (nextOutput.completedRep) {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        if (config.audioCues && ttsReady) {
+                        val completedSet = nextOutput.repCount >= config.targetReps
+                        if (!completedSet && currentAudioCues && currentTtsReady) {
                             tts.speak(nextOutput.repCount.toString(), TextToSpeech.QUEUE_FLUSH, null, "rep-${nextOutput.repCount}")
                         }
                     }
                     if (!setFinished && nextOutput.repCount >= config.targetReps) {
                         setFinished = true
-                        onSetComplete(nextOutput.repCount)
+                        output = nextOutput.copy(
+                            message = if (setIndex >= config.targetSets) "Workout completed" else "Set complete",
+                        )
+                        pendingSetCompletionReps = nextOutput.repCount
                     }
                 },
                 onError = { trackingError = it.localizedMessage ?: "Pose tracker unavailable" },
@@ -183,9 +299,9 @@ fun ActiveTrackingScreen(
 
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                 StatusPill(
-                    text = if (paused) "Paused" else output.message,
-                    danger = output.message == "Go lower",
-                    accent = output.message == "Good rep" || output.message == "Set complete",
+                    text = statusText,
+                    danger = statusDanger,
+                    accent = statusAccent,
                 )
                 Spacer(Modifier.height(10.dp))
                 trackingError?.let {
@@ -267,6 +383,62 @@ private fun PoseMetrics.depthLabel(): String {
         hipRatio != null && angle != null -> "${angle.toInt()}° knee - hip ${String.format(Locale.US, "%.2f", hipRatio)}"
         angle != null -> "${angle.toInt()}° knee angle"
         else -> "Waiting for landmarks"
+    }
+}
+
+private fun countdownMessage(seconds: Int): String {
+    return if (seconds <= 0) "Go" else "Starting in $seconds"
+}
+
+private fun completionCue(reps: Int, setIndex: Int, targetSets: Int): String {
+    return if (setIndex >= targetSets) {
+        "$reps. Workout completed."
+    } else {
+        "$reps. Set complete."
+    }
+}
+
+private suspend fun TextToSpeech.speakAndAwait(text: String, utteranceId: String): Boolean {
+    return suspendCancellableCoroutine { continuation ->
+        val completed = AtomicBoolean(false)
+
+        fun finish(success: Boolean) {
+            if (completed.compareAndSet(false, true)) {
+                setOnUtteranceProgressListener(null)
+                continuation.resume(success)
+            }
+        }
+
+        setOnUtteranceProgressListener(
+            object : UtteranceProgressListener() {
+                override fun onStart(utteranceId: String?) = Unit
+
+                override fun onDone(doneUtteranceId: String?) {
+                    if (doneUtteranceId == utteranceId) finish(true)
+                }
+
+                @Deprecated("Deprecated in Android framework")
+                override fun onError(errorUtteranceId: String?) {
+                    if (errorUtteranceId == utteranceId) finish(false)
+                }
+
+                override fun onError(errorUtteranceId: String?, errorCode: Int) {
+                    if (errorUtteranceId == utteranceId) finish(false)
+                }
+            },
+        )
+
+        val result = speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
+        if (result == TextToSpeech.ERROR) {
+            finish(false)
+        }
+
+        continuation.invokeOnCancellation {
+            if (completed.compareAndSet(false, true)) {
+                setOnUtteranceProgressListener(null)
+                stop()
+            }
+        }
     }
 }
 

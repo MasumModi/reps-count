@@ -1,0 +1,168 @@
+<!DOCTYPE html><html class="dark" lang="en" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport">
+<title>RepCount - Position Your Phone</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:ital,wght@0,400..700;1,400..700&amp;family=Geist:wght@100..900&amp;family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-on-surface": "#313030",
+                        "on-primary-fixed": "#161e00",
+                        "secondary": "#c8c6c5",
+                        "secondary-container": "#474746",
+                        "primary-fixed": "#c3f400",
+                        "on-secondary": "#303030",
+                        "surface-variant": "#353534",
+                        "on-secondary-fixed-variant": "#474746",
+                        "on-tertiary-fixed-variant": "#004f58",
+                        "on-error": "#690005",
+                        "surface-tint": "#abd600",
+                        "surface": "#131313",
+                        "tertiary": "#ffffff",
+                        "primary-container": "#c3f400",
+                        "on-surface-variant": "#c4c9ac",
+                        "on-primary": "#283500",
+                        "inverse-surface": "#e5e2e1",
+                        "error": "#ffb4ab",
+                        "tertiary-fixed": "#9cf0ff",
+                        "on-primary-fixed-variant": "#3c4d00",
+                        "on-background": "#e5e2e1",
+                        "surface-container-high": "#2a2a2a",
+                        "on-primary-container": "#556d00",
+                        "primary": "#ffffff",
+                        "tertiary-container": "#9cf0ff",
+                        "on-tertiary-container": "#006f7c",
+                        "surface-container-lowest": "#0e0e0e",
+                        "on-secondary-container": "#b7b5b4",
+                        "on-error-container": "#ffdad6",
+                        "surface-bright": "#393939",
+                        "secondary-fixed-dim": "#c8c6c5",
+                        "on-tertiary": "#00363d",
+                        "on-surface": "#e5e2e1",
+                        "surface-container-low": "#1c1b1b",
+                        "on-tertiary-fixed": "#001f24",
+                        "inverse-primary": "#506600",
+                        "secondary-fixed": "#e5e2e1",
+                        "tertiary-fixed-dim": "#00daf3",
+                        "surface-container-highest": "#353534",
+                        "outline": "#8e9379",
+                        "surface-dim": "#131313",
+                        "on-secondary-fixed": "#1b1c1c",
+                        "surface-container": "#201f1f",
+                        "background": "#131313",
+                        "primary-fixed-dim": "#abd600",
+                        "outline-variant": "#444933",
+                        "error-container": "#93000a"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "base": "8px",
+                        "container-gap": "12px",
+                        "margin-mobile": "16px",
+                        "gutter": "16px",
+                        "margin-desktop": "32px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Archivo Narrow", "sans-serif"],
+                        "body-md": ["Inter", "sans-serif"],
+                        "headline-lg": ["Archivo Narrow", "sans-serif"],
+                        "label-ts": ["Geist", "sans-serif"],
+                        "title-md": ["Inter", "sans-serif"],
+                        "headline-lg-mobile": ["Archivo Narrow", "sans-serif"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", { "lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+                        "label-ts": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500" }],
+                        "title-md": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .ghost-border { border: 1px solid rgba(255, 255, 255, 0.1); }
+        .neon-glow { text-shadow: 0 0 10px rgba(195, 244, 0, 0.5); }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body-md antialiased pt-safe pb-safe selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-mobile h-16 bg-surface dark:bg-surface border-b border-outline-variant dark:border-outline-variant flat no shadows md:px-margin-desktop md:h-20">
+<div class="flex items-center gap-3">
+<button class="flex items-center justify-center w-10 h-10 rounded-full hover:bg-surface-container-high transition-colors text-on-surface">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">arrow_back</span>
+</button>
+</div>
+<div class="absolute left-1/2 -translate-x-1/2">
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg font-bold tracking-tight text-on-surface dark:text-on-surface">RepCount</h1>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full overflow-hidden bg-surface-container-high ghost-border flex items-center justify-center invisible md:visible">
+<span class="material-symbols-outlined text-on-surface-variant text-sm">person</span>
+</div>
+<button class="flex items-center justify-center w-10 h-10 rounded-full hover:bg-surface-container-high transition-colors text-on-surface-variant dark:text-on-surface-variant">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">local_fire_department</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow flex flex-col items-center px-margin-mobile mt-16 md:mt-20 w-full max-w-2xl mx-auto py-8 space-y-8 relative z-10 min-h-[calc(100vh-64px)] justify-between"><div class="w-full flex flex-col items-center flex-grow">
+    <!-- Progress Indicator -->
+    <div class="w-full flex justify-center items-center gap-2 pt-4 mb-8">
+        <div class="h-1.5 w-1.5 rounded-full bg-surface-container-high"></div>
+        <div class="h-1.5 w-1.5 rounded-full bg-primary-fixed neon-glow shadow-[0_0_8px_rgba(195,244,0,0.6)]"></div>
+        <div class="h-1.5 w-1.5 rounded-full bg-surface-container-high"></div>
+    </div>
+
+    <!-- Content Wrapper for Vertical Centering -->
+    <div class="flex-grow flex flex-col items-center justify-center w-full space-y-8">
+        <!-- Hero Section -->
+        <div class="w-full aspect-square md:aspect-video rounded-xl overflow-hidden relative ghost-border bg-surface-container-lowest group isolate">
+            <!-- Decorative Tech Ring -->
+            <div class="absolute inset-0 border border-primary-fixed/20 rounded-xl m-4 pointer-events-none z-20"></div>
+            <img alt="Phone positioned in a gym for workout tracking" class="w-full h-full object-cover opacity-60 mix-blend-luminosity group-hover:opacity-80 transition-opacity duration-700 ease-in-out z-10" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmvh93AIS4N-zuHIds5tS-n6e-1e2THUcgsrQFZhx7JnMdlZytwLqAPimdNP4AWbboD4XvAdhE-dzGThIq3ThpfuVH8KHMi_HyBQLZ0PDwlwgMWbqQgJg-94AU-5T2Iqzpfb85OqCimXyMOsvYb9wYxt8AvYRmxOz5bx_ZLl-mvAI83VNv5poOE1HiVmC-lfk8EbLeTdtMr1hhcaRZe62SldQvG75noZ86KaJbawU2sUymrZKIQdgqDo68x8WHoparoYisy_QggBw">
+            <div class="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent z-10 pointer-events-none"></div>
+            <!-- HUD Element Overlay -->
+            <div class="absolute bottom-6 left-6 z-30 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary-fixed animate-pulse text-sm">center_focus_strong</span>
+                <span class="font-label-ts text-label-ts text-primary-fixed uppercase tracking-wider">AI Vision Active</span>
+            </div>
+        </div>
+
+        <!-- Text Content -->
+        <div class="text-center w-full max-w-md">
+            <h2 class="font-display-lg text-display-lg text-on-surface mb-3">Position Your Phone</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Place your device 5-8 feet away with a clear view of your full body for the best AI tracking accuracy.
+            </p>
+        </div>
+    </div>
+
+    <!-- Action Area Anchored Bottom -->
+    <div class="w-full pb-8 flex flex-col items-center mt-8">
+        <button class="w-full md:w-auto md:min-w-[240px] h-14 bg-primary-fixed text-on-primary-fixed rounded-xl font-title-md text-title-md flex items-center justify-center gap-2 hover:bg-surface-tint active:scale-95 transition-all duration-200">
+            <span class="">Next</span>
+            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">arrow_forward</span>
+        </button>
+        <button class="mt-4 text-on-surface-variant font-label-ts text-label-ts hover:text-on-surface transition-colors uppercase tracking-widest">
+            Skip for now
+        </button>
+    </div>
+</div></main>
+<!-- Suppressed Bottom Navigation for Linear Onboarding Flow -->
+
+
+</body></html>

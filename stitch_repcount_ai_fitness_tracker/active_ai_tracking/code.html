@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>RepCount - Active Workout</title>
+<!-- Google Fonts & Material Symbols -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&amp;family=Geist:wght@500&amp;family=Inter:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind Setup -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-variant": "#353534",
+                    "on-tertiary": "#00363d",
+                    "on-primary": "#283500",
+                    "on-secondary-fixed": "#1b1c1c",
+                    "on-tertiary-container": "#006f7c",
+                    "on-error-container": "#ffdad6",
+                    "outline": "#8e9379",
+                    "tertiary-fixed-dim": "#00daf3",
+                    "on-error": "#690005",
+                    "inverse-on-surface": "#313030",
+                    "outline-variant": "#444933",
+                    "primary-fixed-dim": "#abd600",
+                    "on-tertiary-fixed-variant": "#004f58",
+                    "on-surface-variant": "#c4c9ac",
+                    "on-secondary": "#303030",
+                    "on-primary-container": "#556d00",
+                    "surface-container-highest": "#353534",
+                    "primary-container": "#c3f400",
+                    "tertiary-container": "#9cf0ff",
+                    "on-primary-fixed": "#161e00",
+                    "on-primary-fixed-variant": "#3c4d00",
+                    "on-tertiary-fixed": "#001f24",
+                    "secondary-container": "#474746",
+                    "inverse-surface": "#e5e2e1",
+                    "surface": "#131313",
+                    "tertiary-fixed": "#9cf0ff",
+                    "tertiary": "#ffffff",
+                    "secondary-fixed-dim": "#c8c6c5",
+                    "surface-container-high": "#2a2a2a",
+                    "surface-bright": "#393939",
+                    "secondary": "#c8c6c5",
+                    "error": "#ffb4ab",
+                    "on-surface": "#e5e2e1",
+                    "primary-fixed": "#c3f400",
+                    "on-secondary-fixed-variant": "#474746",
+                    "surface-container": "#201f1f",
+                    "surface-container-lowest": "#0e0e0e",
+                    "primary": "#ffffff",
+                    "background": "#131313",
+                    "error-container": "#93000a",
+                    "secondary-fixed": "#e5e2e1",
+                    "on-background": "#e5e2e1",
+                    "surface-tint": "#abd600",
+                    "surface-dim": "#131313",
+                    "on-secondary-container": "#b7b5b4",
+                    "inverse-primary": "#506600",
+                    "surface-container-low": "#1c1b1b"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "container-gap": "12px",
+                    "gutter": "16px",
+                    "base": "8px",
+                    "margin-desktop": "32px",
+                    "margin-mobile": "16px"
+            },
+            "fontFamily": {
+                    "headline-lg-mobile": ["Archivo Narrow"],
+                    "display-lg": ["Archivo Narrow"],
+                    "headline-lg": ["Archivo Narrow"],
+                    "title-md": ["Inter"],
+                    "body-md": ["Inter"],
+                    "label-ts": ["Geist"]
+            },
+            "fontSize": {
+                    "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                    "display-lg": ["48px", {"lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "0.01em", "fontWeight": "600"}],
+                    "title-md": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "label-ts": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        /* Base configuration */
+        body { margin: 0; overflow: hidden; background-color: #000; touch-action: none; }
+        
+        /* Material symbols utilities */
+        .material-symbols-outlined {
+            font-family: 'Material Symbols Outlined';
+            font-weight: normal;
+            font-style: normal;
+            font-size: 24px;
+            display: inline-block;
+            line-height: 1;
+            text-transform: none;
+            letter-spacing: normal;
+            word-wrap: normal;
+            white-space: nowrap;
+            direction: ltr;
+        }
+
+        /* AI Skeleton Glow Effect */
+        .skeleton-line {
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            filter: drop-shadow(0 0 8px rgba(156, 240, 255, 0.8));
+            animation: pulse-glow 2s infinite alternate;
+        }
+        
+        .skeleton-joint {
+            fill: #c3f400; /* Primary fixed */
+            filter: drop-shadow(0 0 4px rgba(195, 244, 0, 0.8));
+        }
+
+        @keyframes pulse-glow {
+            0% { filter: drop-shadow(0 0 6px rgba(156, 240, 255, 0.6)); }
+            100% { filter: drop-shadow(0 0 12px rgba(156, 240, 255, 0.9)); }
+        }
+
+        @keyframes slide-in-toast {
+            0% { transform: translateY(-20px); opacity: 0; }
+            10% { transform: translateY(0); opacity: 1; }
+            90% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-20px); opacity: 0; }
+        }
+
+        .toast-animate {
+            animation: slide-in-toast 4s forwards cubic-bezier(0.16, 1, 0.3, 1);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="text-on-surface bg-background h-screen w-screen flex flex-col relative select-none">
+<!-- Camera Background Feed Simulation -->
+<div class="absolute inset-0 z-0">
+<!-- Using a placeholder background to simulate the live camera feed of a workout -->
+<img alt="Live workout view" class="w-full h-full object-cover object-center opacity-60" data-alt="A focused, low-angle shot of a muscular athlete performing a deep barbell squat in an industrial, darkly lit gym. The scene is illuminated by cool, moody overhead lighting that creates deep shadows and high contrast, perfect for a dark-mode athletic tech aesthetic. The gym environment has minimal distractions, feeling raw and serious. The color palette is dominated by deep blacks, dark grays, and subtle cool tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuArKWm8Vjz0fysZrEPYIe0xfCkTRqIQz9gf1bifTfW9ktuZoKWAF_upkeBVB6TiTNET1sphTTWvtP5SDTGOMiYWGYsuzxkM8A6XHReOA_ms2gdYP8HhzHbqmz7T44Y3CvkdmYjFxrcn1Qa7JY5cyZ_Dv9vF2MZbCPn_U7GFr5-qYIxJOZrDbJreRlUxE2GFnn13_1Xt4TI2GtTvsh_Jrz7u-4ppmlQkWDzFUu4j7lImU9fevQiGywDqG8HN3NjTbKz7h6ZFtZKEl2Q"/>
+<!-- Vignette / Gradient Overlay to ensure HUD readability -->
+<div class="absolute inset-0 bg-gradient-to-b from-black/80 via-transparent to-black/90"></div>
+</div>
+<!-- AI Tracking HUD Overlay (Skeleton) -->
+<div class="absolute inset-0 z-10 pointer-events-none flex items-center justify-center">
+<!-- Abstract representation of the AI skeleton tracking a user in a squat -->
+<svg class="w-full h-full max-w-md opacity-80" preserveaspectratio="xMidYMid meet" viewbox="0 0 400 800">
+<!-- Tracking Lines -->
+<path class="skeleton-line" d="M200 220 L200 300 M140 300 L260 300 M140 300 L120 420 L130 520 M260 300 L280 420 L270 520 M200 300 L200 480 M200 480 L150 620 L160 720 M200 480 L250 620 L240 720" fill="none" stroke="#9cf0ff" stroke-width="2.5"></path>
+<!-- Joints -->
+<circle class="skeleton-joint" cx="200" cy="220" r="4"></circle> <!-- Head/Neck Base -->
+<circle class="skeleton-joint" cx="140" cy="300" r="4"></circle> <!-- L Shoulder -->
+<circle class="skeleton-joint" cx="260" cy="300" r="4"></circle> <!-- R Shoulder -->
+<circle class="skeleton-joint" cx="120" cy="420" r="4"></circle> <!-- L Elbow -->
+<circle class="skeleton-joint" cx="280" cy="420" r="4"></circle> <!-- R Elbow -->
+<circle class="skeleton-joint" cx="130" cy="520" r="4"></circle> <!-- L Wrist -->
+<circle class="skeleton-joint" cx="270" cy="520" r="4"></circle> <!-- R Wrist -->
+<circle class="skeleton-joint" cx="200" cy="480" r="4"></circle> <!-- Pelvis Center -->
+<circle class="skeleton-joint" cx="150" cy="620" r="4"></circle> <!-- L Knee -->
+<circle class="skeleton-joint" cx="250" cy="620" r="4"></circle> <!-- R Knee -->
+<circle class="skeleton-joint" cx="160" cy="720" r="4"></circle> <!-- L Ankle -->
+<circle class="skeleton-joint" cx="240" cy="720" r="4"></circle> <!-- R Ankle -->
+</svg>
+</div>
+<!-- HUD Foreground Canvas -->
+<div class="relative z-20 w-full h-full flex flex-col justify-between p-gutter md:p-margin-desktop pb-safe pt-12">
+<!-- Top Section: Real-time Stats -->
+<div class="flex justify-between items-start w-full">
+<!-- Reps Counter - Left Anchored -->
+<div class="bg-surface-container-lowest/40 backdrop-blur-md border border-outline-variant/30 rounded-xl px-4 py-2 flex flex-col items-start min-w-[120px]">
+<span class="font-label-ts text-label-ts text-on-surface-variant uppercase tracking-widest">Barbell Squat</span>
+<div class="flex items-baseline gap-2">
+<span class="font-display-lg text-display-lg text-primary-fixed">8</span>
+<span class="font-title-md text-title-md text-on-surface">Reps</span>
+</div>
+</div>
+<!-- Set Counter - Right Anchored -->
+<div class="bg-surface-container-lowest/40 backdrop-blur-md border border-outline-variant/30 rounded-xl px-4 py-2 flex flex-col items-end min-w-[100px]">
+<span class="font-label-ts text-label-ts text-on-surface-variant uppercase tracking-widest">Set</span>
+<div class="flex items-baseline gap-1">
+<span class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface">2</span>
+<span class="font-title-md text-title-md text-on-surface-variant">/4</span>
+</div>
+</div>
+</div>
+<!-- Center Section: Form Feedback Toast -->
+<div class="flex justify-center w-full mt-12 mb-auto absolute top-32 left-0 right-0">
+<div class="toast-animate bg-error-container/90 backdrop-blur-sm border border-error/20 rounded-full px-6 py-3 flex items-center gap-3 shadow-[0_0_20px_rgba(147,0,10,0.5)]">
+<span class="material-symbols-outlined text-on-error-container" style="font-variation-settings: 'FILL' 1;">warning</span>
+<span class="font-title-md text-title-md text-on-error-container tracking-wide uppercase">Go Lower!</span>
+</div>
+</div>
+<!-- Bottom Section: Controls -->
+<div class="flex justify-between items-center w-full mt-auto pt-8 pb-4">
+<!-- End Workout -->
+<button class="w-14 h-14 rounded-full bg-surface-container-high/60 backdrop-blur-md border border-error/30 flex items-center justify-center text-error hover:bg-error-container transition-colors active:scale-95">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">stop</span>
+</button>
+<!-- Main Action: Pause/Play -->
+<button class="w-20 h-20 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center shadow-[0_0_24px_rgba(195,244,0,0.3)] hover:scale-105 active:scale-95 transition-all duration-200">
+<span class="material-symbols-outlined !text-4xl" style="font-variation-settings: 'FILL' 1;">pause</span>
+</button>
+<!-- Settings / Camera Toggle -->
+<button class="w-14 h-14 rounded-full bg-surface-container-high/60 backdrop-blur-md border border-outline-variant/30 flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors active:scale-95">
+<span class="material-symbols-outlined">flip_camera_ios</span>
+</button>
+</div>
+</div>
+</body></html>

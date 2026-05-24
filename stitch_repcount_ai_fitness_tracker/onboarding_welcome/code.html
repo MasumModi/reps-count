@@ -1,0 +1,189 @@
+<!DOCTYPE html><html class="dark" lang="en" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>RepCount Onboarding</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&amp;family=Inter:wght@400;600&amp;family=Geist:wght@500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-variant": "#353534",
+                      "on-tertiary": "#00363d",
+                      "on-primary": "#283500",
+                      "on-secondary-fixed": "#1b1c1c",
+                      "on-tertiary-container": "#006f7c",
+                      "on-error-container": "#ffdad6",
+                      "outline": "#8e9379",
+                      "tertiary-fixed-dim": "#00daf3",
+                      "on-error": "#690005",
+                      "inverse-on-surface": "#313030",
+                      "outline-variant": "#444933",
+                      "primary-fixed-dim": "#abd600",
+                      "on-tertiary-fixed-variant": "#004f58",
+                      "on-surface-variant": "#c4c9ac",
+                      "on-secondary": "#303030",
+                      "on-primary-container": "#556d00",
+                      "surface-container-highest": "#353534",
+                      "primary-container": "#c3f400",
+                      "tertiary-container": "#9cf0ff",
+                      "on-primary-fixed": "#161e00",
+                      "on-primary-fixed-variant": "#3c4d00",
+                      "on-tertiary-fixed": "#001f24",
+                      "secondary-container": "#474746",
+                      "inverse-surface": "#e5e2e1",
+                      "surface": "#131313",
+                      "tertiary-fixed": "#9cf0ff",
+                      "tertiary": "#ffffff",
+                      "secondary-fixed-dim": "#c8c6c5",
+                      "surface-container-high": "#2a2a2a",
+                      "surface-bright": "#393939",
+                      "secondary": "#c8c6c5",
+                      "error": "#ffb4ab",
+                      "on-surface": "#e5e2e1",
+                      "primary-fixed": "#c3f400",
+                      "on-secondary-fixed-variant": "#474746",
+                      "surface-container": "#201f1f",
+                      "surface-container-lowest": "#0e0e0e",
+                      "primary": "#ffffff",
+                      "background": "#131313",
+                      "error-container": "#93000a",
+                      "secondary-fixed": "#e5e2e1",
+                      "on-background": "#e5e2e1",
+                      "surface-tint": "#abd600",
+                      "surface-dim": "#131313",
+                      "on-secondary-container": "#b7b5b4",
+                      "inverse-primary": "#506600",
+                      "surface-container-low": "#1c1b1b"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "container-gap": "12px",
+                      "gutter": "16px",
+                      "base": "8px",
+                      "margin-desktop": "32px",
+                      "margin-mobile": "16px"
+              },
+              "fontFamily": {
+                      "headline-lg-mobile": [
+                              "Archivo Narrow"
+                      ],
+                      "display-lg": [
+                              "Archivo Narrow"
+                      ],
+                      "headline-lg": [
+                              "Archivo Narrow"
+                      ],
+                      "title-md": [
+                              "Inter"
+                      ],
+                      "body-md": [
+                              "Inter"
+                      ],
+                      "label-ts": [
+                              "Geist"
+                      ]
+              },
+              "fontSize": {
+                      "headline-lg-mobile": [
+                              "28px",
+                              {
+                                      "lineHeight": "36px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "display-lg": [
+                              "48px",
+                              {
+                                      "lineHeight": "52px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "letterSpacing": "0.01em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "title-md": [
+                              "18px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-ts": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.05em",
+                                      "fontWeight": "500"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  <style id="__stitch-highlight-css">@keyframes stitch-highlight-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(113,105,237,0.8), 0 0 12px 4px rgba(113,105,237,0.3); }
+  50%      { box-shadow: 0 0 0 3px rgba(113,105,237,0.4), 0 0 6px 2px rgba(113,105,237,0.15); }
+}
+.stitch-highlight-element {
+  outline: 3px solid rgba(113,105,237,0.8) !important;
+  outline-offset: 2px !important;
+  animation: stitch-highlight-pulse 1.5s ease-in-out infinite !important;
+  border-radius: inherit;
+}</style></head>
+<body class="bg-background text-on-surface min-h-screen relative overflow-hidden font-body-md selection:bg-primary/30"><header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-mobile h-16 bg-surface border-b border-outline-variant md:px-margin-desktop md:h-20">
+<div class="flex items-center gap-3">
+<button class="flex items-center justify-center w-10 h-10 rounded-full hover:bg-surface-container-high transition-colors text-on-surface">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">arrow_back</span>
+</button>
+</div>
+<div class="absolute left-1/2 -translate-x-1/2">
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg font-bold tracking-tight text-on-surface">RepCount</h1>
+</div>
+<div class="flex items-center gap-3">
+<button class="flex items-center justify-center w-10 h-10 rounded-full hover:bg-surface-container-high transition-colors text-on-surface-variant">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">local_fire_department</span>
+</button>
+</div>
+</header>
+<!-- Background Image & Overlays -->
+<div class="absolute inset-0 z-0 bg-surface">
+<img alt="High-energy background image of an athlete" class="w-full h-full object-cover opacity-60 mix-blend-luminosity grayscale-[0.5]" data-alt="A cinematic, high-contrast shot of a dedicated athlete in a dark, atmospheric gym setting. The lighting is dramatic, emphasizing muscle definition and intense focus, fitting perfectly with a high-performance technical aesthetic. The scene is dominated by deep blacks and cool grays, providing a moody, intense backdrop designed to minimize ocular strain while inspiring peak performance." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDrQb-9lE2Z_TwU2A-BCVVMAB0yAEGTgqNlzZsk9zWlAQagXPBRekpxa27fTclxEgef3eD0p63m8zaaKV_lBYO3feOHihtYE2t2LQt8KBEWrtFUu6Fxi3CFNRsRkpZzHfvEBOleY6BdxkEBCHJVzcMx533XWmOmm8ysii-jgm392eGPsdPlgxeBSxpnKNvGYeQo9LrDaKh9IxnJO2DLEFvw6pMMHPPXt61bndHNaiOwqpjseXtIZbIp2IrEZnn5GQZILOlgdCCga14">
+<!-- Technical HUD lines overlay -->
+<div class="absolute inset-0 pointer-events-none opacity-20" style="background-image: linear-gradient(to right, #ffffff1a 1px, transparent 1px), linear-gradient(to bottom, #ffffff1a 1px, transparent 1px); background-size: 40px 40px;"></div>
+<!-- Gradient Overlay to ensure text readability -->
+<div class="absolute inset-0 bg-gradient-to-t from-background via-background/90 to-background/10 z-10"></div>
+</div>
+<!-- Onboarding Content Layout -->
+<main class="relative z-20 h-screen w-full flex flex-col p-gutter pb-[calc(env(safe-area-inset-bottom)+32px)] justify-between"><div class="flex-1 flex flex-col justify-center items-center px-gutter"><div class="flex flex-col gap-4 items-center mb-8"><h1 class="font-display-lg text-display-lg text-on-surface leading-tight text-center">Count Every Rep.<br>Perfect Every Set.</h1><p class="font-body-md text-body-md text-on-surface-variant max-w-[85%] text-center">AI-powered tracking that lets you focus on your form.</p></div></div><div class="w-full flex flex-col items-center gap-6 px-gutter pb-6"><div class="flex justify-center items-center gap-3"><div class="h-2 w-2 rounded-full bg-[#ccff00] shadow-[0_0_8px_#ccff00]"></div><div class="h-2 w-2 rounded-full bg-surface-container-high"></div><div class="h-2 w-2 rounded-full bg-surface-container-high"></div></div><div class="w-full max-w-lg mx-auto"><button class="w-full bg-[#ccff00] text-black font-title-md text-title-md py-4 rounded-full flex items-center justify-center gap-base active:scale-[0.98] transition-transform duration-150 ease-out shadow-[0_0_15px_rgba(204,255,0,0.3)]">Get Started<span class="material-symbols-outlined text-[20px]">arrow_forward</span></button></div></div></main>
+
+
+</body></html>

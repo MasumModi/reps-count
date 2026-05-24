@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>RepCount - Home</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:ital,wght@0,400..700;1,400..700&amp;family=Geist:wght@100..900&amp;family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-variant": "#353534",
+                        "on-tertiary": "#00363d",
+                        "on-primary": "#283500",
+                        "on-secondary-fixed": "#1b1c1c",
+                        "on-tertiary-container": "#006f7c",
+                        "on-error-container": "#ffdad6",
+                        "outline": "#8e9379",
+                        "tertiary-fixed-dim": "#00daf3",
+                        "on-error": "#690005",
+                        "inverse-on-surface": "#313030",
+                        "outline-variant": "#444933",
+                        "primary-fixed-dim": "#abd600",
+                        "on-tertiary-fixed-variant": "#004f58",
+                        "on-surface-variant": "#c4c9ac",
+                        "on-secondary": "#303030",
+                        "on-primary-container": "#556d00",
+                        "surface-container-highest": "#353534",
+                        "primary-container": "#c3f400",
+                        "tertiary-container": "#9cf0ff",
+                        "on-primary-fixed": "#161e00",
+                        "on-primary-fixed-variant": "#3c4d00",
+                        "on-tertiary-fixed": "#001f24",
+                        "secondary-container": "#474746",
+                        "inverse-surface": "#e5e2e1",
+                        "surface": "#131313",
+                        "tertiary-fixed": "#9cf0ff",
+                        "tertiary": "#ffffff",
+                        "secondary-fixed-dim": "#c8c6c5",
+                        "surface-container-high": "#2a2a2a",
+                        "surface-bright": "#393939",
+                        "secondary": "#c8c6c5",
+                        "error": "#ffb4ab",
+                        "on-surface": "#e5e2e1",
+                        "primary-fixed": "#c3f400",
+                        "on-secondary-fixed-variant": "#474746",
+                        "surface-container": "#201f1f",
+                        "surface-container-lowest": "#0e0e0e",
+                        "primary": "#ffffff",
+                        "background": "#131313",
+                        "error-container": "#93000a",
+                        "secondary-fixed": "#e5e2e1",
+                        "on-background": "#e5e2e1",
+                        "surface-tint": "#abd600",
+                        "surface-dim": "#131313",
+                        "on-secondary-container": "#b7b5b4",
+                        "inverse-primary": "#506600",
+                        "surface-container-low": "#1c1b1b"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    spacing: {
+                        "container-gap": "12px",
+                        "gutter": "16px",
+                        "base": "8px",
+                        "margin-desktop": "32px",
+                        "margin-mobile": "16px"
+                    },
+                    fontFamily: {
+                        "headline-lg-mobile": ["Archivo Narrow"],
+                        "display-lg": ["Archivo Narrow"],
+                        "headline-lg": ["Archivo Narrow"],
+                        "title-md": ["Inter"],
+                        "body-md": ["Inter"],
+                        "label-ts": ["Geist"]
+                    },
+                    fontSize: {
+                        "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "600" }],
+                        "display-lg": ["48px", { "lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+                        "title-md": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "label-ts": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        /* HUD Grid background subtle effect */
+        .bg-grid-pattern {
+            background-image: 
+                linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        
+        /* Progress Circle Animation */
+        @keyframes dash {
+            from { stroke-dashoffset: 283; }
+            to { stroke-dashoffset: 70; } /* ~75% fill */
+        }
+        .progress-ring__circle {
+            transition: stroke-dashoffset 1s ease-out;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+            animation: dash 1.5s ease-out forwards;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen pt-16 pb-20 antialiased bg-grid-pattern overflow-x-hidden selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- TopAppBar -->
+<header class="bg-surface dark:bg-surface border-b border-outline-variant dark:border-outline-variant fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-mobile h-16 flat no shadows">
+<div class="flex items-center gap-3">
+<img alt="User profile" class="w-8 h-8 rounded-full border border-outline-variant" data-alt="A small circular avatar placeholder image showing a fitness athlete." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDn_4WbClK-xOr-92WruMt1F1EwVyXRUB8g2hyIJSj7Wix3LiK_Xqlwm5OJAkNn-RVzv6q-lKFBNsr03EdUV89u0EIHSPJU-l0CEEy0ndPdXCTspnZrxGlXy7PalPurRLxGfkrCkYqbmtxtjYV7JQR-KSx5naPeTqYgoDQyhJbLBu9lWNS9JLIU_zNRSXYGs2q2dNLnRLSPm7N3GpBpvCGzmaRUSXDlpZv2w0WZEEuieyBLQwadfWJTOwvalVhNKxYpVw0-qiNWcVQ"/>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile font-bold tracking-tight text-on-surface dark:text-on-surface">RepCount</h1>
+</div>
+<button aria-label="Streak" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-high dark:hover:bg-surface-container-high transition-colors text-primary-fixed dark:text-primary-fixed-dim">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+</button>
+</header>
+<main class="w-full max-w-lg mx-auto px-margin-mobile pt-6 flex flex-col gap-8">
+<!-- Dashboard HUD Top: Goal & Streak -->
+<section class="flex flex-col items-center justify-center pt-4 relative">
+<div class="absolute top-0 right-0 flex items-center gap-1 bg-surface-container-high px-3 py-1 rounded border border-outline-variant/50">
+<span class="material-symbols-outlined text-[14px] text-primary-fixed">local_fire_department</span>
+<span class="font-label-ts text-label-ts text-on-surface font-bold uppercase">12 Day Streak</span>
+</div>
+<!-- Radial Progress (HUD Style) -->
+<div class="relative w-48 h-48 flex items-center justify-center mt-6">
+<!-- Background Ring -->
+<svg class="absolute inset-0 w-full h-full" viewbox="0 0 100 100">
+<circle class="text-surface-variant stroke-current" cx="50" cy="50" fill="transparent" r="45" stroke-width="4"></circle>
+<!-- Progress Ring -->
+<circle class="progress-ring__circle text-primary-fixed stroke-current drop-shadow-[0_0_8px_rgba(195,244,0,0.5)]" cx="50" cy="50" fill="transparent" r="45" stroke-dasharray="283" stroke-dashoffset="283" stroke-linecap="round" stroke-width="6"></circle>
+</svg>
+<div class="flex flex-col items-center text-center z-10">
+<span class="font-label-ts text-label-ts text-on-surface-variant uppercase tracking-widest mb-1">Today's Load</span>
+<span class="font-display-lg text-display-lg text-on-surface tabular-nums">7,420</span>
+<span class="font-label-ts text-label-ts text-on-surface-variant uppercase mt-1">LBS</span>
+</div>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-4 max-w-xs text-center">You are <strong class="text-primary-fixed">2,580 lbs</strong> away from your daily volume goal.</p>
+</section>
+<!-- Start Workout FAB (Centered Prominent) -->
+<section class="flex justify-center my-2">
+<button class="group relative flex items-center justify-center gap-2 bg-primary-fixed text-on-primary-fixed px-8 py-4 w-full max-w-[280px] rounded-lg font-title-md text-title-md font-bold uppercase tracking-wider overflow-hidden shadow-[0_0_15px_rgba(195,244,0,0.2)] active:scale-95 transition-all duration-200">
+<div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out"></div>
+<span class="material-symbols-outlined relative z-10" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+<span class="relative z-10">Start Workout</span>
+</button>
+</section>
+<!-- Featured Plans Carousel -->
+<section>
+<div class="flex items-center justify-between mb-4">
+<h2 class="font-title-md text-title-md text-on-surface">Programs</h2>
+<button class="font-label-ts text-label-ts text-primary-fixed uppercase tracking-wider hover:text-primary-fixed-dim">View All</button>
+</div>
+<div class="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 -mx-margin-mobile px-margin-mobile no-scrollbar">
+<!-- Plan Card 1 -->
+<div class="min-w-[240px] h-32 snap-center relative rounded-lg overflow-hidden border border-outline-variant/30 group">
+<div class="absolute inset-0 bg-surface-container-high bg-[url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&amp;w=600&amp;auto=format&amp;fit=crop')] bg-cover bg-center opacity-40 mix-blend-luminosity group-hover:opacity-60 transition-opacity" data-alt="A high-contrast black and white photo of a heavy barbell loaded with plates resting on a gym floor. The lighting is dramatic and moody, emphasizing the raw metal texture. Neon green accents highlight the knurling on the bar. The scene conveys intense strength training in a modern athletic facility."></div>
+<div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+<div class="absolute bottom-0 left-0 p-4 w-full flex justify-between items-end">
+<div>
+<p class="font-label-ts text-label-ts text-primary-fixed uppercase mb-1">Hypertrophy</p>
+<h3 class="font-headline-lg text-headline-lg text-on-surface leading-none">Strength</h3>
+</div>
+<span class="material-symbols-outlined text-on-surface">arrow_forward</span>
+</div>
+</div>
+<!-- Plan Card 2 -->
+<div class="min-w-[240px] h-32 snap-center relative rounded-lg overflow-hidden border border-outline-variant/30 group">
+<div class="absolute inset-0 bg-surface-container-high bg-[url('https://images.unsplash.com/photo-1434596922112-19c563067271?q=80&amp;w=600&amp;auto=format&amp;fit=crop')] bg-cover bg-center opacity-40 mix-blend-luminosity group-hover:opacity-60 transition-opacity" data-alt="A dynamic shot of an athlete mid-sprint on a dark indoor track. The lighting creates stark silhouettes and deep shadows, focusing on the raw explosive movement. Bright volt green lines on the track provide a sharp technological contrast. The overall aesthetic is fast-paced, high-performance athletic tech."></div>
+<div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+<div class="absolute bottom-0 left-0 p-4 w-full flex justify-between items-end">
+<div>
+<p class="font-label-ts text-label-ts text-primary-fixed uppercase mb-1">Conditioning</p>
+<h3 class="font-headline-lg text-headline-lg text-on-surface leading-none">HIIT</h3>
+</div>
+<span class="material-symbols-outlined text-on-surface">arrow_forward</span>
+</div>
+</div>
+<!-- Plan Card 3 -->
+<div class="min-w-[240px] h-32 snap-center relative rounded-lg overflow-hidden border border-outline-variant/30 group">
+<div class="absolute inset-0 bg-surface-container-high bg-[url('https://images.unsplash.com/photo-1599901860904-17e082b202e8?q=80&amp;w=600&amp;auto=format&amp;fit=crop')] bg-cover bg-center opacity-40 mix-blend-luminosity group-hover:opacity-60 transition-opacity" data-alt="A serene yet highly technical image of a yoga mat unrolled on a dark concrete floor. Soft, precise geometric lighting illuminates the mat area, creating a focus zone. Subtle digital overlay lines suggest tracking and metrics. The mood is calm but intensely disciplined, fitting a modern data-driven athlete's recovery session."></div>
+<div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+<div class="absolute bottom-0 left-0 p-4 w-full flex justify-between items-end">
+<div>
+<p class="font-label-ts text-label-ts text-primary-fixed uppercase mb-1">Recovery</p>
+<h3 class="font-headline-lg text-headline-lg text-on-surface leading-none">Yoga</h3>
+</div>
+<span class="material-symbols-outlined text-on-surface">arrow_forward</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Recent Workouts -->
+<section class="mb-8">
+<h2 class="font-title-md text-title-md text-on-surface mb-4">Recent Logs</h2>
+<div class="flex flex-col gap-3">
+<!-- Log Item 1 -->
+<div class="bg-surface-container-low p-4 rounded-lg border border-outline-variant/20 flex items-center justify-between hover:border-primary-fixed/50 transition-colors cursor-pointer">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 bg-surface-container-highest rounded flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">fitness_center</span>
+</div>
+<div>
+<h4 class="font-body-md text-body-md font-bold text-on-surface">Push Day Alpha</h4>
+<p class="font-label-ts text-label-ts text-on-surface-variant mt-1">Yesterday • 1h 15m</p>
+</div>
+</div>
+<div class="text-right">
+<p class="font-label-ts text-label-ts text-primary-fixed uppercase">Volume</p>
+<p class="font-body-md text-body-md text-on-surface font-mono tabular-nums">12,450</p>
+</div>
+</div>
+<!-- Log Item 2 -->
+<div class="bg-surface-container-low p-4 rounded-lg border border-outline-variant/20 flex items-center justify-between hover:border-primary-fixed/50 transition-colors cursor-pointer">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 bg-surface-container-highest rounded flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">directions_run</span>
+</div>
+<div>
+<h4 class="font-body-md text-body-md font-bold text-on-surface">HIIT Sprints</h4>
+<p class="font-label-ts text-label-ts text-on-surface-variant mt-1">Tue, Oct 24 • 30m</p>
+</div>
+</div>
+<div class="text-right">
+<p class="font-label-ts text-label-ts text-primary-fixed uppercase">Active Cal</p>
+<p class="font-body-md text-body-md text-on-surface font-mono tabular-nums">420</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="bg-surface-container-lowest dark:bg-surface-container-lowest bg-surface-container-lowest border-t border-outline-variant/20 fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-20 pb-safe px-gutter rounded-t-xl flat no shadows">
+<!-- Active Tab: Home -->
+<button class="flex flex-col items-center justify-center text-primary-fixed dark:text-primary-fixed-dim font-bold scale-90 transition-all duration-200 w-16 group">
+<div class="mb-1 p-1 rounded-full bg-primary-fixed/10 group-active:scale-95 transition-transform">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+</div>
+<span class="font-label-ts text-label-ts">Home</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container dark:hover:bg-surface-container rounded-lg w-16 py-1 transition-colors">
+<span class="material-symbols-outlined mb-1">history</span>
+<span class="font-label-ts text-label-ts">History</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container dark:hover:bg-surface-container rounded-lg w-16 py-1 transition-colors">
+<span class="material-symbols-outlined mb-1">add_circle</span>
+<span class="font-label-ts text-label-ts">Workout</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container dark:hover:bg-surface-container rounded-lg w-16 py-1 transition-colors">
+<span class="material-symbols-outlined mb-1">person</span>
+<span class="font-label-ts text-label-ts">Profile</span>
+</button>
+</nav>
+<style>
+        /* Hide scrollbar for carousel but keep functionality */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @supports (padding-bottom: env(safe-area-inset-bottom)) {
+            .pb-safe {
+                padding-bottom: calc(env(safe-area-inset-bottom) + 0.5rem);
+            }
+        }
+    </style>
+</body></html>

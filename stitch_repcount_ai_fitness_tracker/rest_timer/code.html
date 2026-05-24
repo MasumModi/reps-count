@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+<title>RepCount - Rest Timer</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&amp;family=Geist:wght@500&amp;family=Inter:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-variant": "#353534",
+                        "on-tertiary": "#00363d",
+                        "on-primary": "#283500",
+                        "on-secondary-fixed": "#1b1c1c",
+                        "on-tertiary-container": "#006f7c",
+                        "on-error-container": "#ffdad6",
+                        "outline": "#8e9379",
+                        "tertiary-fixed-dim": "#00daf3",
+                        "on-error": "#690005",
+                        "inverse-on-surface": "#313030",
+                        "outline-variant": "#444933",
+                        "primary-fixed-dim": "#abd600",
+                        "on-tertiary-fixed-variant": "#004f58",
+                        "on-surface-variant": "#c4c9ac",
+                        "on-secondary": "#303030",
+                        "on-primary-container": "#556d00",
+                        "surface-container-highest": "#353534",
+                        "primary-container": "#c3f400",
+                        "tertiary-container": "#9cf0ff",
+                        "on-primary-fixed": "#161e00",
+                        "on-primary-fixed-variant": "#3c4d00",
+                        "on-tertiary-fixed": "#001f24",
+                        "secondary-container": "#474746",
+                        "inverse-surface": "#e5e2e1",
+                        "surface": "#131313",
+                        "tertiary-fixed": "#9cf0ff",
+                        "tertiary": "#ffffff",
+                        "secondary-fixed-dim": "#c8c6c5",
+                        "surface-container-high": "#2a2a2a",
+                        "surface-bright": "#393939",
+                        "secondary": "#c8c6c5",
+                        "error": "#ffb4ab",
+                        "on-surface": "#e5e2e1",
+                        "primary-fixed": "#c3f400",
+                        "on-secondary-fixed-variant": "#474746",
+                        "surface-container": "#201f1f",
+                        "surface-container-lowest": "#0e0e0e",
+                        "primary": "#ffffff",
+                        "background": "#131313",
+                        "error-container": "#93000a",
+                        "secondary-fixed": "#e5e2e1",
+                        "on-background": "#e5e2e1",
+                        "surface-tint": "#abd600",
+                        "surface-dim": "#131313",
+                        "on-secondary-container": "#b7b5b4",
+                        "inverse-primary": "#506600",
+                        "surface-container-low": "#1c1b1b"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "container-gap": "12px",
+                        "gutter": "16px",
+                        "base": "8px",
+                        "margin-desktop": "32px",
+                        "margin-mobile": "16px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Archivo Narrow"],
+                        "display-lg": ["Archivo Narrow"],
+                        "headline-lg": ["Archivo Narrow"],
+                        "title-md": ["Inter"],
+                        "body-md": ["Inter"],
+                        "label-ts": ["Geist"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "600" }],
+                        "display-lg": ["48px", { "lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+                        "title-md": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "label-ts": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .hud-glow {
+            filter: drop-shadow(0 0 12px rgba(195, 244, 0, 0.4));
+        }
+        /* Safe area padding for mobile notches/home indicators */
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom, 20px); }
+        .pt-safe { padding-top: env(safe-area-inset-top, 20px); }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col overflow-hidden antialiased pt-safe">
+<!-- Minimal Header (Task-focused state, standard Nav suppressed) -->
+<header class="flex justify-between items-center px-margin-mobile py-4 w-full z-10 relative">
+<button class="w-10 h-10 flex items-center justify-center rounded-full bg-surface-container hover:bg-surface-container-high transition-colors text-on-surface">
+<span class="material-symbols-outlined" style="font-variation-settings: 'wght' 300;">close</span>
+</button>
+<div class="flex items-center gap-2 bg-surface-container-low px-4 py-1.5 rounded-full border border-outline-variant/30">
+<div class="w-2 h-2 rounded-full bg-primary-fixed animate-pulse"></div>
+<span class="font-label-ts text-label-ts text-on-surface uppercase tracking-wider">Workout Active</span>
+</div>
+<div class="w-10"></div> <!-- Spacer for balance -->
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 flex flex-col items-center justify-center px-gutter w-full max-w-md mx-auto z-10">
+<!-- Timer Ring (HUD Style) -->
+<div class="relative w-72 h-72 flex items-center justify-center mb-10">
+<svg class="absolute inset-0 w-full h-full transform -rotate-90 pointer-events-none" viewbox="0 0 288 288">
+<!-- Track -->
+<circle class="text-surface-container-high" cx="144" cy="144" fill="none" r="136" stroke="currentColor" stroke-width="4"></circle>
+<!-- Progress Line -->
+<circle class="text-primary-fixed hud-glow transition-all duration-1000 ease-linear" cx="144" cy="144" fill="none" id="progress-ring" r="136" stroke="currentColor" stroke-dasharray="854.5" stroke-dashoffset="0" stroke-linecap="round" stroke-width="8"></circle>
+</svg>
+<div class="flex flex-col items-center justify-center z-10 text-center">
+<span class="font-label-ts text-label-ts text-on-surface-variant uppercase tracking-widest mb-1">Resting</span>
+<span class="font-display-lg text-display-lg text-on-surface tabular-nums tracking-tighter" id="timer-display" style="font-size: 64px; line-height: 1;">00:45</span>
+</div>
+</div>
+<!-- Data Cards Stack -->
+<div class="w-full flex flex-col gap-container-gap">
+<!-- Previous Set Summary (Ghost Border, Tonal Layer) -->
+<div class="w-full bg-surface-container-low border border-surface-bright rounded-xl p-4 flex flex-col gap-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary-fixed-dim" style="font-size: 16px;">check_circle</span>
+<span class="font-label-ts text-label-ts text-on-surface-variant uppercase tracking-wider">Just Completed</span>
+</div>
+<div class="flex justify-between items-end">
+<span class="font-title-md text-title-md text-on-surface">Barbell Squats <span class="text-on-surface-variant">· Set 2</span></span>
+<div class="text-right">
+<span class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface">10</span>
+<span class="font-label-ts text-label-ts text-on-surface-variant">reps</span>
+<span class="font-headline-lg-mobile text-headline-lg-mobile text-tertiary-fixed-dim ml-1">225</span>
+<span class="font-label-ts text-label-ts text-on-surface-variant">lbs</span>
+</div>
+</div>
+</div>
+<!-- Up Next -->
+<div class="w-full bg-surface border border-outline-variant/30 rounded-xl p-4 flex justify-between items-center relative overflow-hidden">
+<!-- Subtle indicator line on left -->
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary-fixed"></div>
+<div class="pl-2">
+<span class="font-label-ts text-label-ts text-primary-fixed uppercase tracking-wider mb-1 block">Up Next</span>
+<span class="font-title-md text-title-md text-on-surface">Barbell Squats <span class="text-on-surface-variant">· Set 3</span></span>
+</div>
+<div class="text-right flex flex-col items-end">
+<span class="font-label-ts text-label-ts text-on-surface-variant uppercase tracking-wider mb-1">Target</span>
+<div class="bg-surface-container px-3 py-1 rounded border border-surface-bright">
+<span class="font-title-md text-title-md text-on-surface">8 reps</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Action Bar (Sticky Bottom) -->
+<footer class="w-full px-gutter pb-safe pt-4 bg-gradient-to-t from-surface via-surface to-transparent relative z-20 mt-auto mb-margin-mobile">
+<div class="flex gap-container-gap w-full max-w-md mx-auto">
+<button class="flex-1 py-4 rounded-xl border border-outline-variant text-on-surface font-title-md text-title-md hover:bg-surface-container active:scale-[0.98] transition-all flex items-center justify-center gap-2" id="add-time-btn">
+<span class="material-symbols-outlined" style="font-size: 20px;">add</span> 30s
+            </button>
+<button class="flex-[2] py-4 rounded-xl bg-primary-fixed text-on-primary-fixed font-title-md text-title-md hover:bg-surface-tint active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(195,244,0,0.2)] font-bold" id="skip-btn">
+                Skip Rest <span class="material-symbols-outlined" data-weight="fill" style="font-size: 20px;">fast_forward</span>
+</button>
+</div>
+</footer>
+<!-- Interactive Logic -->
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let timeLeft = 45;
+            const totalTime = 45;
+            const timerDisplay = document.getElementById('timer-display');
+            const progressRing = document.getElementById('progress-ring');
+            const addTimeBtn = document.getElementById('add-time-btn');
+            
+            // Circumference for r=136: 2 * Math.PI * 136 ≈ 854.5
+            const circumference = 854.5;
+            progressRing.style.strokeDasharray = `${circumference}`;
+
+            function formatTime(seconds) {
+                const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+                const s = (seconds % 60).toString().padStart(2, '0');
+                return `${m}:${s}`;
+            }
+
+            function updateTimer() {
+                timerDisplay.textContent = formatTime(timeLeft);
+                
+                // Calculate offset (goes from 0 to circumference as time decreases)
+                const percentage = timeLeft / totalTime;
+                const offset = circumference - (percentage * circumference);
+                progressRing.style.strokeDashoffset = offset;
+
+                if (timeLeft > 0) {
+                    timeLeft--;
+                }
+            }
+
+            // Initial call and interval
+            updateTimer();
+            let timerInterval = setInterval(updateTimer, 1000);
+
+            // Add Time Button Logic
+            addTimeBtn.addEventListener('click', () => {
+                timeLeft += 30;
+                // Re-calculate visual scaling if needed, but for simplicity we cap visual progress relative to original total or just let it wrap conceptually.
+                // In a real app, adding time might reset the base ring calculation. 
+                // For UI demo, we'll just bump the number.
+                updateTimer();
+                
+                // Small tactile feedback animation
+                addTimeBtn.style.transform = 'scale(0.95)';
+                setTimeout(() => addTimeBtn.style.transform = 'none', 100);
+            });
+        });
+    </script>
+</body></html>

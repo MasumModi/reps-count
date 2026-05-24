@@ -1,6 +1,7 @@
 package com.repcount.app.settings
 
 import android.content.Context
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -27,12 +28,8 @@ class SettingsRepository(private val context: Context) {
                 GenderSelection.entries.firstOrNull { it.name == value }
             },
             age = preferences[Keys.AGE]?.takeIf { it in PersonalProfileRules.ageRange },
-            height = preferences[Keys.HEIGHT_INCHES]
-                ?.takeIf { it in PersonalProfileRules.heightInchesRange }
-                ?.let(::HeightValue),
-            weight = preferences[Keys.WEIGHT_POUNDS]
-                ?.takeIf { it in PersonalProfileRules.weightPoundsRange }
-                ?.let(::WeightValue),
+            height = readHeightCentimeters(preferences)?.let(::HeightValue),
+            weight = readWeightGrams(preferences)?.let(::WeightValue),
         )
     }
 
@@ -46,16 +43,36 @@ class SettingsRepository(private val context: Context) {
         context.settingsDataStore.edit { preferences ->
             profile.gender?.let { preferences[Keys.GENDER] = it.name } ?: preferences.remove(Keys.GENDER)
             profile.age?.let { preferences[Keys.AGE] = it } ?: preferences.remove(Keys.AGE)
-            profile.height?.let { preferences[Keys.HEIGHT_INCHES] = it.totalInches } ?: preferences.remove(Keys.HEIGHT_INCHES)
-            profile.weight?.let { preferences[Keys.WEIGHT_POUNDS] = it.pounds } ?: preferences.remove(Keys.WEIGHT_POUNDS)
+            profile.height?.let { preferences[Keys.HEIGHT_CENTIMETERS] = it.centimeters } ?: preferences.remove(Keys.HEIGHT_CENTIMETERS)
+            profile.weight?.let { preferences[Keys.WEIGHT_GRAMS] = it.grams } ?: preferences.remove(Keys.WEIGHT_GRAMS)
+            preferences.remove(Keys.HEIGHT_INCHES)
+            preferences.remove(Keys.WEIGHT_POUNDS)
         }
+    }
+
+    private fun readHeightCentimeters(preferences: Preferences): Int? {
+        return preferences[Keys.HEIGHT_CENTIMETERS]
+            ?.takeIf { it in PersonalProfileRules.heightCentimetersRange }
+            ?: preferences[Keys.HEIGHT_INCHES]
+                ?.takeIf { it in PersonalProfileRules.heightInchesRange }
+                ?.let { PersonalProfileRules.normalizeHeightInches(it).centimeters }
+    }
+
+    private fun readWeightGrams(preferences: Preferences): Int? {
+        return preferences[Keys.WEIGHT_GRAMS]
+            ?.takeIf { it in PersonalProfileRules.weightGramsRange }
+            ?: preferences[Keys.WEIGHT_POUNDS]
+                ?.takeIf { it in PersonalProfileRules.weightPoundsRange }
+                ?.let { PersonalProfileRules.normalizeWeightPounds(it).grams }
     }
 
     private object Keys {
         val ONBOARDING_COMPLETE = booleanPreferencesKey("onboarding_complete")
         val GENDER = stringPreferencesKey("profile_gender")
         val AGE = intPreferencesKey("profile_age")
+        val HEIGHT_CENTIMETERS = intPreferencesKey("profile_height_centimeters")
         val HEIGHT_INCHES = intPreferencesKey("profile_height_inches")
+        val WEIGHT_GRAMS = intPreferencesKey("profile_weight_grams")
         val WEIGHT_POUNDS = intPreferencesKey("profile_weight_pounds")
     }
 }

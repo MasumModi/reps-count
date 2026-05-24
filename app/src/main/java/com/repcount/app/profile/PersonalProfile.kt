@@ -1,7 +1,7 @@
 package com.repcount.app.profile
 
-import kotlin.math.roundToInt
 import java.util.Locale
+import kotlin.math.roundToInt
 
 enum class GenderSelection(val label: String) {
     Male("Male"),
@@ -20,16 +20,16 @@ enum class WeightUnit(val label: String) {
     Kilograms("kg"),
 }
 
-data class HeightValue(val totalInches: Int) {
+data class HeightValue(val centimeters: Int) {
     init {
-        require(totalInches in PersonalProfileRules.heightInchesRange) {
-            "Height must be between ${PersonalProfileRules.heightInchesRange.first} and ${PersonalProfileRules.heightInchesRange.last} inches."
+        require(centimeters in PersonalProfileRules.heightCentimetersRange) {
+            "Height must be between ${PersonalProfileRules.heightCentimetersRange.first} and ${PersonalProfileRules.heightCentimetersRange.last} cm."
         }
     }
 
+    val totalInches: Int = (centimeters / 2.54f).roundToInt()
     val feet: Int = totalInches / 12
     val inches: Int = totalInches % 12
-    val centimeters: Int = (totalInches * 2.54f).roundToInt()
 
     fun display(unit: HeightUnit): String {
         return when (unit) {
@@ -39,19 +39,27 @@ data class HeightValue(val totalInches: Int) {
     }
 }
 
-data class WeightValue(val pounds: Int) {
+data class WeightValue(val grams: Int) {
     init {
-        require(pounds in PersonalProfileRules.weightPoundsRange) {
-            "Weight must be between ${PersonalProfileRules.weightPoundsRange.first} and ${PersonalProfileRules.weightPoundsRange.last} lb."
+        require(grams in PersonalProfileRules.weightGramsRange) {
+            "Weight must be between ${PersonalProfileRules.weightKilogramsRange.first} and ${PersonalProfileRules.weightKilogramsRange.last} kg."
         }
     }
 
-    val kilograms: Float = pounds * 0.45359237f
+    val pounds: Int = (grams / PersonalProfileRules.gramsPerPound).roundToInt()
+    val kilograms: Float = grams / 1000f
+    val wholeKilograms: Int = (grams / 1000f).roundToInt()
 
     fun display(unit: WeightUnit): String {
         return when (unit) {
             WeightUnit.Pounds -> "$pounds lb"
-            WeightUnit.Kilograms -> String.format(Locale.US, "%.1f kg", kilograms)
+            WeightUnit.Kilograms -> {
+                if (grams % 1000 == 0) {
+                    "$wholeKilograms kg"
+                } else {
+                    String.format(Locale.US, "%.1f kg", kilograms)
+                }
+            }
         }
     }
 }
@@ -65,20 +73,34 @@ data class PersonalProfile(
 
 object PersonalProfileRules {
     val ageRange = 16..99
+    val heightCentimetersRange = 122..213
     val heightInchesRange = 48..84
+    val weightKilogramsRange = 36..159
     val weightPoundsRange = 80..350
+    val weightGramsRange = (weightKilogramsRange.first * 1000)..(weightKilogramsRange.last * 1000)
 
     const val defaultAge = 25
-    const val defaultHeightInches = 70
-    const val defaultWeightPounds = 175
+    const val defaultHeightCentimeters = 178
+    const val defaultWeightGrams = 79_379
+    const val gramsPerPound = 453.59237f
 
     fun normalizeAge(value: Int): Int = value.coerceIn(ageRange)
 
+    fun normalizeHeightCentimeters(value: Int): HeightValue {
+        return HeightValue(value.coerceIn(heightCentimetersRange))
+    }
+
     fun normalizeHeightInches(value: Int): HeightValue {
-        return HeightValue(value.coerceIn(heightInchesRange))
+        val centimeters = (value.coerceIn(heightInchesRange) * 2.54f).roundToInt()
+        return normalizeHeightCentimeters(centimeters)
+    }
+
+    fun normalizeWeightKilograms(value: Int): WeightValue {
+        return WeightValue(value.coerceIn(weightKilogramsRange) * 1000)
     }
 
     fun normalizeWeightPounds(value: Int): WeightValue {
-        return WeightValue(value.coerceIn(weightPoundsRange))
+        val grams = (value.coerceIn(weightPoundsRange) * gramsPerPound).roundToInt()
+        return WeightValue(grams.coerceIn(weightGramsRange))
     }
 }

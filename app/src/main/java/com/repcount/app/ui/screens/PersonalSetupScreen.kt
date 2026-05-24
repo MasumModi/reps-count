@@ -76,7 +76,6 @@ import com.repcount.app.ui.components.TechnicalGrid
 import com.repcount.app.ui.components.TopHudBar
 import com.repcount.app.ui.design.RepColors
 import com.repcount.app.ui.design.RepSpacing
-import java.util.Locale
 import kotlin.math.abs
 
 @Composable
@@ -88,11 +87,11 @@ fun PersonalSetupScreen(
     var gender by rememberSaveable { mutableStateOf<GenderSelection?>(null) }
     var ageValue by rememberSaveable { mutableIntStateOf(PersonalProfileRules.defaultAge) }
     var selectedAge by rememberSaveable { mutableStateOf<Int?>(null) }
-    var heightInchesValue by rememberSaveable { mutableIntStateOf(PersonalProfileRules.defaultHeightInches) }
-    var selectedHeightInches by rememberSaveable { mutableStateOf<Int?>(null) }
+    var heightCentimetersValue by rememberSaveable { mutableIntStateOf(PersonalProfileRules.defaultHeightCentimeters) }
+    var selectedHeightCentimeters by rememberSaveable { mutableStateOf<Int?>(null) }
     var heightUnit by rememberSaveable { mutableStateOf(HeightUnit.Imperial) }
-    var weightPoundsValue by rememberSaveable { mutableIntStateOf(PersonalProfileRules.defaultWeightPounds) }
-    var selectedWeightPounds by rememberSaveable { mutableStateOf<Int?>(null) }
+    var weightGramsValue by rememberSaveable { mutableIntStateOf(PersonalProfileRules.defaultWeightGrams) }
+    var selectedWeightGrams by rememberSaveable { mutableStateOf<Int?>(null) }
     var weightUnit by rememberSaveable { mutableStateOf(WeightUnit.Pounds) }
 
     fun goBack() {
@@ -115,8 +114,8 @@ fun PersonalSetupScreen(
         return PersonalProfile(
             gender = gender,
             age = selectedAge,
-            height = selectedHeightInches?.let(::HeightValue),
-            weight = selectedWeightPounds?.let(::WeightValue),
+            height = selectedHeightCentimeters?.let(::HeightValue),
+            weight = selectedWeightGrams?.let(::WeightValue),
         )
     }
 
@@ -155,30 +154,30 @@ fun PersonalSetupScreen(
                     },
                 )
                 PersonalSetupStep.Height -> HeightSetupStep(
-                    height = PersonalProfileRules.normalizeHeightInches(heightInchesValue),
+                    height = PersonalProfileRules.normalizeHeightCentimeters(heightCentimetersValue),
                     unit = heightUnit,
                     onUnitChange = { heightUnit = it },
-                    onHeightChange = { heightInchesValue = PersonalProfileRules.normalizeHeightInches(it).totalInches },
+                    onHeightChange = { heightCentimetersValue = it.centimeters },
                     onNext = {
-                        selectedHeightInches = PersonalProfileRules.normalizeHeightInches(heightInchesValue).totalInches
+                        selectedHeightCentimeters = PersonalProfileRules.normalizeHeightCentimeters(heightCentimetersValue).centimeters
                         goNext()
                     },
                     onSkip = {
-                        selectedHeightInches = null
+                        selectedHeightCentimeters = null
                         goNext()
                     },
                 )
                 PersonalSetupStep.Weight -> WeightSetupStep(
-                    weight = PersonalProfileRules.normalizeWeightPounds(weightPoundsValue),
+                    weight = WeightValue(weightGramsValue.coerceIn(PersonalProfileRules.weightGramsRange)),
                     unit = weightUnit,
                     onUnitChange = { weightUnit = it },
-                    onWeightChange = { weightPoundsValue = PersonalProfileRules.normalizeWeightPounds(it).pounds },
+                    onWeightChange = { weightGramsValue = it.grams },
                     onNext = {
-                        selectedWeightPounds = PersonalProfileRules.normalizeWeightPounds(weightPoundsValue).pounds
+                        selectedWeightGrams = weightGramsValue.coerceIn(PersonalProfileRules.weightGramsRange)
                         goNext()
                     },
                     onSkip = {
-                        selectedWeightPounds = null
+                        selectedWeightGrams = null
                         goNext()
                     },
                 )
@@ -294,10 +293,25 @@ private fun HeightSetupStep(
     height: HeightValue,
     unit: HeightUnit,
     onUnitChange: (HeightUnit) -> Unit,
-    onHeightChange: (Int) -> Unit,
+    onHeightChange: (HeightValue) -> Unit,
     onNext: () -> Unit,
     onSkip: () -> Unit,
 ) {
+    val currentValue = when (unit) {
+        HeightUnit.Imperial -> height.totalInches
+        HeightUnit.Metric -> height.centimeters
+    }
+    val valueRange = when (unit) {
+        HeightUnit.Imperial -> PersonalProfileRules.heightInchesRange
+        HeightUnit.Metric -> PersonalProfileRules.heightCentimetersRange
+    }
+    fun heightFromSelectedUnit(value: Int): HeightValue {
+        return when (unit) {
+            HeightUnit.Imperial -> PersonalProfileRules.normalizeHeightInches(value)
+            HeightUnit.Metric -> PersonalProfileRules.normalizeHeightCentimeters(value)
+        }
+    }
+
     SetupStepScaffold(
         title = "Your height",
         body = "Used to scale movement tracking and body-position feedback.",
@@ -325,13 +339,18 @@ private fun HeightSetupStep(
                     HeightUnit.Metric -> height.centimeters.toString()
                 },
                 unit = if (unit == HeightUnit.Metric) "CM" else "",
-                rangeLabel = "4'0\"-7'0\"",
-                min = PersonalProfileRules.heightInchesRange.first,
-                max = PersonalProfileRules.heightInchesRange.last,
-                current = height.totalInches,
-                majorInterval = 6,
-                onDecrease = { onHeightChange(height.totalInches - 1) },
-                onIncrease = { onHeightChange(height.totalInches + 1) },
+                rangeLabel = if (unit == HeightUnit.Metric) {
+                    "${PersonalProfileRules.heightCentimetersRange.first}-${PersonalProfileRules.heightCentimetersRange.last} cm"
+                } else {
+                    "4'0\"-7'0\""
+                },
+                min = valueRange.first,
+                max = valueRange.last,
+                current = currentValue,
+                majorInterval = if (unit == HeightUnit.Metric) 5 else 6,
+                onValueChange = { onHeightChange(heightFromSelectedUnit(it)) },
+                onDecrease = { onHeightChange(heightFromSelectedUnit(currentValue - 1)) },
+                onIncrease = { onHeightChange(heightFromSelectedUnit(currentValue + 1)) },
             )
         }
     }
@@ -342,10 +361,25 @@ private fun WeightSetupStep(
     weight: WeightValue,
     unit: WeightUnit,
     onUnitChange: (WeightUnit) -> Unit,
-    onWeightChange: (Int) -> Unit,
+    onWeightChange: (WeightValue) -> Unit,
     onNext: () -> Unit,
     onSkip: () -> Unit,
 ) {
+    val currentValue = when (unit) {
+        WeightUnit.Pounds -> weight.pounds.coerceIn(PersonalProfileRules.weightPoundsRange)
+        WeightUnit.Kilograms -> weight.wholeKilograms.coerceIn(PersonalProfileRules.weightKilogramsRange)
+    }
+    val valueRange = when (unit) {
+        WeightUnit.Pounds -> PersonalProfileRules.weightPoundsRange
+        WeightUnit.Kilograms -> PersonalProfileRules.weightKilogramsRange
+    }
+    fun weightFromSelectedUnit(value: Int): WeightValue {
+        return when (unit) {
+            WeightUnit.Pounds -> PersonalProfileRules.normalizeWeightPounds(value)
+            WeightUnit.Kilograms -> PersonalProfileRules.normalizeWeightKilograms(value)
+        }
+    }
+
     SetupStepScaffold(
         title = "Your weight",
         body = "Used to estimate calorie burn and training load during sessions.",
@@ -369,17 +403,22 @@ private fun WeightSetupStep(
             NumericSelectorPanel(
                 label = "Weight",
                 value = when (unit) {
-                    WeightUnit.Pounds -> weight.pounds.toString()
-                    WeightUnit.Kilograms -> String.format(Locale.US, "%.1f", weight.kilograms)
+                    WeightUnit.Pounds -> currentValue.toString()
+                    WeightUnit.Kilograms -> currentValue.toString()
                 },
                 unit = unit.label.uppercase(),
-                rangeLabel = "${PersonalProfileRules.weightPoundsRange.first}-${PersonalProfileRules.weightPoundsRange.last} lb",
-                min = PersonalProfileRules.weightPoundsRange.first,
-                max = PersonalProfileRules.weightPoundsRange.last,
-                current = weight.pounds,
-                majorInterval = 10,
-                onDecrease = { onWeightChange(weight.pounds - 1) },
-                onIncrease = { onWeightChange(weight.pounds + 1) },
+                rangeLabel = if (unit == WeightUnit.Kilograms) {
+                    "${PersonalProfileRules.weightKilogramsRange.first}-${PersonalProfileRules.weightKilogramsRange.last} kg"
+                } else {
+                    "${PersonalProfileRules.weightPoundsRange.first}-${PersonalProfileRules.weightPoundsRange.last} lb"
+                },
+                min = valueRange.first,
+                max = valueRange.last,
+                current = currentValue,
+                majorInterval = if (unit == WeightUnit.Kilograms) 5 else 10,
+                onValueChange = { onWeightChange(weightFromSelectedUnit(it)) },
+                onDecrease = { onWeightChange(weightFromSelectedUnit(currentValue - 1)) },
+                onIncrease = { onWeightChange(weightFromSelectedUnit(currentValue + 1)) },
             )
         }
     }

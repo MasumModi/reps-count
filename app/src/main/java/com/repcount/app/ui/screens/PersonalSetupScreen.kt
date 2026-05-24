@@ -5,6 +5,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,9 +30,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -40,6 +45,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -276,6 +282,7 @@ private fun AgeSetupStep(
             max = PersonalProfileRules.ageRange.last,
             current = age,
             majorInterval = 5,
+            onValueChange = onAgeChange,
             onDecrease = { onAgeChange(age - 1) },
             onIncrease = { onAgeChange(age + 1) },
         )
@@ -548,6 +555,7 @@ private fun NumericSelectorPanel(
     max: Int,
     current: Int,
     majorInterval: Int,
+    onValueChange: ((Int) -> Unit)? = null,
     onDecrease: () -> Unit,
     onIncrease: () -> Unit,
 ) {
@@ -568,6 +576,7 @@ private fun NumericSelectorPanel(
                 max = max,
                 current = current,
                 majorInterval = majorInterval,
+                onValueChange = onValueChange,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(132.dp),
@@ -603,7 +612,7 @@ private fun NumericSelectorPanel(
                 modifier = Modifier.size(56.dp),
                 onClick = onDecrease,
             )
-            Label("Tap to adjust", accent = true)
+            Label(if (onValueChange == null) "Tap to adjust" else "Drag or tap", accent = true)
             IconTileButton(
                 icon = AddIcon,
                 contentDescription = "Increase $label",
@@ -620,9 +629,30 @@ private fun ValueRuler(
     max: Int,
     current: Int,
     majorInterval: Int,
+    onValueChange: ((Int) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
-    Canvas(modifier) {
+    var dragResidual by remember { mutableFloatStateOf(0f) }
+    var rulerWidthPx by remember { mutableIntStateOf(0) }
+
+    Canvas(
+        modifier
+            .onSizeChanged { rulerWidthPx = it.width }
+            .draggable(
+                enabled = onValueChange != null,
+                orientation = Orientation.Horizontal,
+                state = rememberDraggableState { delta ->
+                    val tickSpacing = (rulerWidthPx / 18f).coerceAtLeast(1f)
+                    dragResidual += delta
+                    val steps = (dragResidual / tickSpacing).toInt()
+                    if (steps != 0) {
+                        onValueChange?.invoke((current - steps).coerceIn(min, max))
+                        dragResidual -= steps * tickSpacing
+                    }
+                },
+                onDragStopped = { dragResidual = 0f },
+            ),
+    ) {
         val centerX = size.width / 2f
         val centerY = size.height / 2f
         val tickSpacing = size.width / 18f

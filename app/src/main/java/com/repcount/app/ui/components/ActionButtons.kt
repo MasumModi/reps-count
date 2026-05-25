@@ -1,5 +1,7 @@
 package com.repcount.app.ui.components
 
+import com.repcount.app.ui.design.RepDimens
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -21,7 +23,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.repcount.app.ui.design.RepColors
 
 @Composable
@@ -35,8 +36,8 @@ fun PrimaryActionButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.height(62.dp),
-        shape = RoundedCornerShape(8.dp),
+        modifier = modifier.height(RepDimens.Dp62),
+        shape = RoundedCornerShape(RepDimens.Dp8),
         colors = ButtonDefaults.buttonColors(
             containerColor = RepColors.Volt,
             contentColor = Color.Black,
@@ -44,8 +45,8 @@ fun PrimaryActionButton(
             disabledContentColor = RepColors.OnVariant.copy(alpha = 0.55f),
         ),
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp))
-        Spacer(Modifier.width(8.dp))
+        Icon(icon, contentDescription = null, modifier = Modifier.size(RepDimens.Dp22))
+        Spacer(Modifier.width(RepDimens.Dp8))
         Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
     }
 }
@@ -60,15 +61,15 @@ fun GhostActionButton(
 ) {
     OutlinedButton(
         onClick = onClick,
-        modifier = modifier.height(56.dp),
-        shape = RoundedCornerShape(8.dp),
-        border = BorderStroke(1.dp, if (danger) RepColors.Error.copy(alpha = 0.6f) else RepColors.OutlineStrong.copy(alpha = 0.55f)),
+        modifier = modifier.height(RepDimens.Dp56),
+        shape = RoundedCornerShape(RepDimens.Dp8),
+        border = BorderStroke(RepDimens.Dp1, if (danger) RepColors.Error.copy(alpha = 0.6f) else RepColors.OutlineStrong.copy(alpha = 0.55f)),
         colors = ButtonDefaults.outlinedButtonColors(
             contentColor = if (danger) RepColors.Error else RepColors.OnSurface,
         ),
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(8.dp))
+        Icon(icon, contentDescription = null, modifier = Modifier.size(RepDimens.Dp20))
+        Spacer(Modifier.width(RepDimens.Dp8))
         Text(text, style = MaterialTheme.typography.titleMedium)
     }
 }
@@ -85,19 +86,19 @@ fun IconTileButton(
     IconButton(
         onClick = onClick,
         modifier = modifier
-            .size(64.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .size(RepDimens.Dp64)
+            .clip(RoundedCornerShape(RepDimens.Dp12))
             .background(if (selected) RepColors.Volt else RepColors.SurfaceLow.copy(alpha = 0.82f))
             .border(
                 BorderStroke(
-                    1.dp,
+                    RepDimens.Dp1,
                     when {
                         danger -> RepColors.Error.copy(alpha = 0.65f)
                         selected -> RepColors.Volt
                         else -> RepColors.Outline.copy(alpha = 0.6f)
                     },
                 ),
-                RoundedCornerShape(12.dp),
+                RoundedCornerShape(RepDimens.Dp12),
             ),
     ) {
         Icon(

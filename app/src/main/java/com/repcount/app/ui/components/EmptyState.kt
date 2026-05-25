@@ -1,5 +1,7 @@
 package com.repcount.app.ui.components
 
+import com.repcount.app.ui.design.RepDimens
+
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -9,7 +11,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.dp
 import com.repcount.app.ui.design.RepColors
 
 @Composable
@@ -20,8 +21,8 @@ fun EmptyState(
     modifier: Modifier = Modifier,
 ) {
     HudPanel(modifier = modifier) {
-        Icon(icon, contentDescription = null, tint = RepColors.Volt, modifier = Modifier.size(28.dp))
-        Spacer(Modifier.height(12.dp))
+        Icon(icon, contentDescription = null, tint = RepColors.Volt, modifier = Modifier.size(RepDimens.Dp28))
+        Spacer(Modifier.height(RepDimens.Dp12))
         Text(title, color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium)
         Text(body, color = RepColors.OnVariant, style = MaterialTheme.typography.bodyMedium)
     }

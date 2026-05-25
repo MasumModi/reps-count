@@ -1,5 +1,7 @@
 package com.repcount.app.ui.components
 
+import com.repcount.app.ui.design.RepDimens
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.repcount.app.ui.design.RepColors
 import java.util.Locale
 
@@ -72,19 +73,19 @@ fun StatusPill(
                     accent -> RepColors.Volt.copy(alpha = 0.12f)
                     else -> RepColors.SurfaceLow.copy(alpha = 0.82f)
                 },
-                RoundedCornerShape(999.dp),
+                RoundedCornerShape(RepDimens.Pill),
             )
             .border(
-                BorderStroke(1.dp, if (danger) RepColors.Error.copy(alpha = 0.45f) else RepColors.Outline.copy(alpha = 0.55f)),
-                RoundedCornerShape(999.dp),
+                BorderStroke(RepDimens.Dp1, if (danger) RepColors.Error.copy(alpha = 0.45f) else RepColors.Outline.copy(alpha = 0.55f)),
+                RoundedCornerShape(RepDimens.Pill),
             )
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = RepDimens.Dp16, vertical = RepDimens.Dp8),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp8),
     ) {
         Box(
             Modifier
-                .size(8.dp)
+                .size(RepDimens.Dp8)
                 .background(if (danger) RepColors.Error else RepColors.Volt, CircleShape),
         )
         Text(text.uppercase(Locale.US), color = RepColors.OnSurface, style = MaterialTheme.typography.labelSmall)

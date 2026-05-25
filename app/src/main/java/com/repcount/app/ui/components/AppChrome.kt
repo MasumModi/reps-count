@@ -1,5 +1,8 @@
 package com.repcount.app.ui.components
 
+import com.repcount.app.ui.design.RepDimens
+
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,7 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import com.repcount.app.R
 import com.repcount.app.ui.design.RepColors
 import com.repcount.app.ui.design.RepSpacing
 
@@ -97,9 +100,9 @@ fun TopHudBar(
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .height(64.dp)
+            .height(RepDimens.Dp64)
             .background(RepColors.SurfaceLowest)
-            .border(BorderStroke(1.dp, RepColors.Outline.copy(alpha = 0.8f)))
+            .border(BorderStroke(RepDimens.Dp1, RepColors.Outline.copy(alpha = 0.8f)))
             .padding(horizontal = RepSpacing.Gutter),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -107,10 +110,10 @@ fun TopHudBar(
         IconButton(
             onClick = { onBack?.invoke() },
             enabled = onBack != null,
-            modifier = Modifier.size(44.dp),
+            modifier = Modifier.size(RepDimens.Dp44),
         ) {
             if (onBack != null) {
-                Icon(BackIcon, contentDescription = "Back", tint = RepColors.OnSurface)
+                Icon(BackIcon, contentDescription = stringResource(R.string.cd_back), tint = RepColors.OnSurface)
             }
         }
         Text(
@@ -124,7 +127,7 @@ fun TopHudBar(
         IconButton(
             onClick = { onTrailing?.invoke() },
             enabled = onTrailing != null,
-            modifier = Modifier.size(44.dp),
+            modifier = Modifier.size(RepDimens.Dp44),
         ) {
             Icon(
                 trailingIcon,
@@ -147,17 +150,17 @@ fun BottomHudNav(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .height(78.dp)
+            .height(RepDimens.Dp78)
             .background(RepColors.SurfaceLowest)
-            .border(BorderStroke(1.dp, RepColors.Outline.copy(alpha = 0.55f)))
-            .padding(horizontal = 18.dp, vertical = 8.dp),
+            .border(BorderStroke(RepDimens.Dp1, RepColors.Outline.copy(alpha = 0.55f)))
+            .padding(horizontal = RepDimens.Dp18, vertical = RepDimens.Dp8),
         horizontalArrangement = Arrangement.SpaceAround,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        NavButton("Home", HomeIcon, active == NavItem.Home, onHome)
-        NavButton("History", HistoryIcon, active == NavItem.History, onHistory)
-        NavButton("Workout", WorkoutIcon, active == NavItem.Workout, onWorkout)
-        NavButton("Profile", ProfileIcon, active == NavItem.Profile, onProfile)
+        NavButton(stringResource(R.string.nav_home), HomeIcon, active == NavItem.Home, onHome)
+        NavButton(stringResource(R.string.nav_history), HistoryIcon, active == NavItem.History, onHistory)
+        NavButton(stringResource(R.string.nav_workout), WorkoutIcon, active == NavItem.Workout, onWorkout)
+        NavButton(stringResource(R.string.nav_profile), ProfileIcon, active == NavItem.Profile, onProfile)
     }
 }
 
@@ -171,8 +174,8 @@ private fun RowScope.NavButton(
     Column(
         modifier = Modifier
             .weight(1f)
-            .height(56.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .height(RepDimens.Dp56)
+            .clip(RoundedCornerShape(RepDimens.Dp8))
             .clickable(enabled = onClick != null) { onClick?.invoke() },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -181,18 +184,18 @@ private fun RowScope.NavButton(
             icon,
             contentDescription = label,
             tint = if (active) RepColors.Volt else RepColors.OnVariant,
-            modifier = Modifier.size(22.dp),
+            modifier = Modifier.size(RepDimens.Dp22),
         )
         Text(
             label,
             color = if (active) RepColors.Volt else RepColors.OnVariant,
             style = MaterialTheme.typography.labelSmall,
         )
-        Spacer(Modifier.height(3.dp))
+        Spacer(Modifier.height(RepDimens.Dp3))
         Box(
             Modifier
-                .width(18.dp)
-                .height(3.dp)
+                .width(RepDimens.Dp18)
+                .height(RepDimens.Dp3)
                 .background(if (active) RepColors.Volt else Color.Transparent, CircleShape),
         )
     }

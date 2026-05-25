@@ -1,5 +1,7 @@
 package com.repcount.app.ui.components
 
+import com.repcount.app.ui.design.RepDimens
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -16,7 +18,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import com.repcount.app.ui.design.RepColors
 import com.repcount.app.ui.design.RepSpacing
 
@@ -51,10 +52,10 @@ fun HudPanel(
     }
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(RepDimens.Dp8))
             .background(RepColors.SurfaceLow.copy(alpha = 0.96f))
-            .border(BorderStroke(1.dp, border), RoundedCornerShape(8.dp))
-            .padding(16.dp),
+            .border(BorderStroke(RepDimens.Dp1, border), RoundedCornerShape(RepDimens.Dp8))
+            .padding(RepDimens.Dp16),
         content = content,
     )
 }

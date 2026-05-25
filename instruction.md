@@ -100,6 +100,27 @@ Design rules:
 - Use existing Material icons or component icons from `ui/components/AppIcons.kt`.
 - Keep bottom navigation destinations consistent: Home, History, Workout, Profile.
 
+## Resource And Dimension Rules
+
+Do not hardcode user-facing strings or Compose dimensions in screens or components.
+
+String rules:
+
+- Put all user-facing UI copy in `app/src/main/res/values/strings.xml`.
+- Read UI copy in Compose with `stringResource(...)`.
+- Use formatted string resources for dynamic copy instead of building display sentences in screens.
+- Keep content descriptions, empty-state copy, labels, buttons, status messages, spoken cues, and visible placeholders in string resources.
+- Internal keys, log tags, utterance IDs, test names, and non-visible format constants may remain code constants when they are not user-facing copy.
+
+Dimension rules:
+
+- Put reusable spacing, size, radius, and padding values in `RepSpacing` or `RepDimens` in `ui/design/Theme.kt`.
+- Use `RepSpacing` for app-level layout spacing such as gutters, grid spacing, and screen max width.
+- Use `RepDimens` for component sizes, icon sizes, borders, radii, offsets, progress dimensions, and one-off values that must still be named centrally.
+- Do not use inline `.dp` literals in `ui/screens` or `ui/components`.
+- Add a new named token before introducing a new physical size.
+- Keep shape radii, panel sizes, and touch targets consistent with existing design tokens.
+
 ## Components
 
 Before adding a new UI component:

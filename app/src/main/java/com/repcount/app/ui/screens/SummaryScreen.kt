@@ -1,5 +1,7 @@
 package com.repcount.app.ui.screens
 
+import com.repcount.app.ui.design.RepDimens
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,8 +26,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import com.repcount.app.R
 import com.repcount.app.domain.workout.CompletedWorkout
 import com.repcount.app.domain.workout.WorkoutConfig
 import com.repcount.app.data.WorkoutRepository
@@ -61,25 +64,25 @@ fun SummaryScreen(
         }
     }
 
-    AppFrame(title = "Workout Complete") {
+    AppFrame(title = stringResource(R.string.summary_title)) {
         LazyColumn(
             contentPadding = PaddingValues(RepSpacing.Gutter),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+            verticalArrangement = Arrangement.spacedBy(RepDimens.Dp18),
         ) {
             item {
-                Text("Workout Complete!", color = RepColors.OnSurface, style = MaterialTheme.typography.displayLarge)
-                Text("Crushed it. Your data is saved locally.", color = RepColors.OnVariant, style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.summary_headline), color = RepColors.OnSurface, style = MaterialTheme.typography.displayLarge)
+                Text(stringResource(R.string.summary_body), color = RepColors.OnVariant, style = MaterialTheme.typography.titleMedium)
             }
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp12), modifier = Modifier.fillMaxWidth()) {
                     MetricTile(
-                        label = "Total Time",
+                        label = stringResource(R.string.summary_total_time),
                         value = formatDuration(displayWorkout.durationSeconds),
                         icon = Icons.Outlined.Timer,
                         modifier = Modifier.weight(1f),
                     )
                     MetricTile(
-                        label = "Total Reps",
+                        label = stringResource(R.string.summary_total_reps),
                         value = displayWorkout.totalReps.toString(),
                         icon = Icons.Filled.FitnessCenter,
                         accent = true,
@@ -89,35 +92,35 @@ fun SummaryScreen(
             }
             item {
                 HudPanel {
-                    Label("Calories Burned")
-                    Text("${displayWorkout.calories} kcal", color = RepColors.OnSurface, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(8.dp))
-                    Label("+12% vs. baseline", accent = true)
+                    Label(stringResource(R.string.summary_calories_burned))
+                    Text(stringResource(R.string.summary_calories, displayWorkout.calories), color = RepColors.OnSurface, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(RepDimens.Dp8))
+                    Label(stringResource(R.string.summary_vs_baseline), accent = true)
                 }
             }
             item {
                 HudPanel {
-                    Label("Consistency")
-                    Spacer(Modifier.height(18.dp))
+                    Label(stringResource(R.string.summary_consistency))
+                    Spacer(Modifier.height(RepDimens.Dp18))
                     TelemetryBars(
                         values = displayWorkout.setReps.map {
                             it / displayWorkout.config.targetReps.toFloat().coerceAtLeast(1f)
                         }.ifEmpty { listOf(0.2f, 0.4f, 0.65f, 0.9f) },
                         activeIndex = displayWorkout.setReps.indices.maxByOrNull { displayWorkout.setReps[it] },
-                        height = 178.dp,
+                        height = RepDimens.Dp178,
                     )
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(RepDimens.Dp10))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Label("Start")
-                        Label("Peak", accent = true)
-                        Label("End")
+                        Label(stringResource(R.string.summary_start))
+                        Label(stringResource(R.string.summary_peak), accent = true)
+                        Label(stringResource(R.string.summary_end))
                     }
                 }
             }
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 6.dp)) {
-                    PrimaryActionButton("Done", Icons.Filled.Done, Modifier.fillMaxWidth(), onClick = onDone)
-                    GhostActionButton("Share to Social", Icons.Filled.IosShare, Modifier.fillMaxWidth()) {}
+                Column(verticalArrangement = Arrangement.spacedBy(RepDimens.Dp12), modifier = Modifier.padding(top = RepDimens.Dp6)) {
+                    PrimaryActionButton(stringResource(R.string.action_done), Icons.Filled.Done, Modifier.fillMaxWidth(), onClick = onDone)
+                    GhostActionButton(stringResource(R.string.action_share_to_social), Icons.Filled.IosShare, Modifier.fillMaxWidth()) {}
                 }
             }
         }

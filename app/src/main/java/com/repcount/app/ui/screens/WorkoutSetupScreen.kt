@@ -1,5 +1,7 @@
 package com.repcount.app.ui.screens
 
+import com.repcount.app.ui.design.RepDimens
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -44,9 +46,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import com.repcount.app.R
 import com.repcount.app.domain.workout.WorkoutConfig
 import com.repcount.app.ui.components.AppFrame
 import com.repcount.app.ui.components.AudioIcon
@@ -73,35 +76,36 @@ fun WorkoutSetupScreen(
     var targetSets by remember { mutableIntStateOf(initialConfig.targetSets) }
     var restSeconds by remember { mutableIntStateOf(initialConfig.restSeconds) }
     var audioCues by remember { mutableStateOf(initialConfig.audioCues) }
+    val squatExercise = stringResource(R.string.exercise_squats)
 
     AppFrame(
-        title = "Setup Workout",
+        title = stringResource(R.string.workout_setup_title),
         onBack = onBack,
         trailingIcon = CameraIcon,
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(RepSpacing.Gutter),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            verticalArrangement = Arrangement.spacedBy(RepDimens.Dp20),
         ) {
             item {
-                SectionHeader("Select Exercise")
-                Spacer(Modifier.height(12.dp))
+                SectionHeader(stringResource(R.string.workout_select_exercise))
+                Spacer(Modifier.height(RepDimens.Dp12))
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp12),
                 ) {
-                    ExerciseTile("Squats", Icons.Filled.AccessibilityNew, selected = true)
-                    ExerciseTile("Pushups", Icons.Filled.FitnessCenter, selected = false)
-                    ExerciseTile("Lunges", Icons.AutoMirrored.Outlined.DirectionsWalk, selected = false)
+                    ExerciseTile(squatExercise, Icons.Filled.AccessibilityNew, selected = true)
+                    ExerciseTile(stringResource(R.string.exercise_pushups), Icons.Filled.FitnessCenter, selected = false)
+                    ExerciseTile(stringResource(R.string.exercise_lunges), Icons.AutoMirrored.Outlined.DirectionsWalk, selected = false)
                 }
             }
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp12), modifier = Modifier.fillMaxWidth()) {
                     StepperModule(
-                        label = "Target Reps",
+                        label = stringResource(R.string.workout_target_reps),
                         value = targetReps,
                         icon = Icons.Filled.Repeat,
                         modifier = Modifier.weight(1f),
@@ -109,7 +113,7 @@ fun WorkoutSetupScreen(
                         onPlus = { targetReps = (targetReps + 1).coerceAtMost(50) },
                     )
                     StepperModule(
-                        label = "Target Sets",
+                        label = stringResource(R.string.workout_target_sets),
                         value = targetSets,
                         icon = Icons.Filled.Layers,
                         modifier = Modifier.weight(1f),
@@ -119,34 +123,34 @@ fun WorkoutSetupScreen(
                 }
             }
             item {
-                SectionHeader("Camera Alignment")
-                Spacer(Modifier.height(12.dp))
+                SectionHeader(stringResource(R.string.workout_camera_alignment))
+                Spacer(Modifier.height(RepDimens.Dp12))
                 CameraAlignmentModule()
             }
             item {
                 HudPanel {
                     SettingSwitchRow(
-                        title = "Audio Cues",
-                        subtitle = "Rep count & form tips",
+                        title = stringResource(R.string.workout_audio_cues),
+                        subtitle = stringResource(R.string.workout_audio_cues_subtitle),
                         icon = AudioIcon,
                         checked = audioCues,
                         onCheckedChange = { audioCues = it },
                     )
-                    Spacer(Modifier.height(20.dp))
+                    Spacer(Modifier.height(RepDimens.Dp20))
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                            Icon(Icons.Outlined.Timer, contentDescription = null, tint = RepColors.OnVariant, modifier = Modifier.size(28.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp14)) {
+                            Icon(Icons.Outlined.Timer, contentDescription = null, tint = RepColors.OnVariant, modifier = Modifier.size(RepDimens.Dp28))
                             Column {
-                                Text("Rest Timer", color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium)
-                                Label("Between sets")
+                                Text(stringResource(R.string.workout_rest_timer), color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium)
+                                Label(stringResource(R.string.workout_between_sets))
                             }
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            GhostActionButton("-15", icon = Icons.Outlined.Timer, modifier = Modifier.width(76.dp), onClick = {
+                        Row(horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp8), verticalAlignment = Alignment.CenterVertically) {
+                            GhostActionButton(stringResource(R.string.workout_rest_minus_15), icon = Icons.Outlined.Timer, modifier = Modifier.width(RepDimens.Dp76), onClick = {
                                 restSeconds = (restSeconds - 15).coerceAtLeast(15)
                             })
-                            Text("${restSeconds}s", color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                            GhostActionButton("+15", icon = Icons.Outlined.Timer, modifier = Modifier.width(76.dp), onClick = {
+                            Text(stringResource(R.string.workout_rest_seconds, restSeconds), color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            GhostActionButton(stringResource(R.string.workout_rest_plus_15), icon = Icons.Outlined.Timer, modifier = Modifier.width(RepDimens.Dp76), onClick = {
                                 restSeconds = (restSeconds + 15).coerceAtMost(180)
                             })
                         }
@@ -155,13 +159,13 @@ fun WorkoutSetupScreen(
             }
             item {
                 PrimaryActionButton(
-                    text = "Start AI Tracking",
+                    text = stringResource(R.string.action_start_ai_tracking),
                     icon = StartIcon,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
                         onStart(
                             WorkoutConfig(
-                                exercise = "Squats",
+                                exercise = squatExercise,
                                 targetReps = targetReps,
                                 targetSets = targetSets,
                                 restSeconds = restSeconds,
@@ -183,25 +187,25 @@ private fun ExerciseTile(
 ) {
     Column(
         modifier = Modifier
-            .width(132.dp)
-            .height(132.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .width(RepDimens.Dp132)
+            .height(RepDimens.Dp132)
+            .clip(RoundedCornerShape(RepDimens.Dp8))
             .background(if (selected) RepColors.SurfaceHighest else RepColors.Surface)
-            .border(1.dp, if (selected) RepColors.Volt else RepColors.Outline.copy(alpha = 0.55f), RoundedCornerShape(8.dp))
-            .padding(14.dp),
+            .border(RepDimens.Dp1, if (selected) RepColors.Volt else RepColors.Outline.copy(alpha = 0.55f), RoundedCornerShape(RepDimens.Dp8))
+            .padding(RepDimens.Dp14),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         Box(
             modifier = Modifier
-                .size(48.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .size(RepDimens.Dp48)
+                .clip(RoundedCornerShape(RepDimens.Dp12))
                 .background(if (selected) RepColors.Volt.copy(alpha = 0.16f) else RepColors.SurfaceHighest),
             contentAlignment = Alignment.Center,
         ) {
             Icon(icon, contentDescription = null, tint = if (selected) RepColors.Volt else RepColors.OnVariant)
         }
         Column {
-            Label("Exercise")
+            Label(stringResource(R.string.workout_exercise_label))
             Text(title, color = if (selected) RepColors.Volt else RepColors.OnSurface, style = MaterialTheme.typography.titleMedium)
         }
     }
@@ -213,16 +217,16 @@ private fun CameraAlignmentModule() {
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(16f / 9f)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(RepDimens.Dp8))
             .background(Color.Black)
-            .border(1.dp, RepColors.Outline.copy(alpha = 0.65f), RoundedCornerShape(8.dp)),
+            .border(RepDimens.Dp1, RepColors.Outline.copy(alpha = 0.65f), RoundedCornerShape(RepDimens.Dp8)),
     ) {
         GymBackdrop(alpha = 0.62f)
         Canvas(Modifier.fillMaxSize()) {
-            val inset = 28.dp.toPx()
-            val length = 48.dp.toPx()
+            val inset = RepDimens.Dp28.toPx()
+            val length = RepDimens.Dp48.toPx()
             val dashColor = RepColors.OnVariant.copy(alpha = 0.45f)
-            val stroke = 2.dp.toPx()
+            val stroke = RepDimens.Dp2.toPx()
             drawLine(dashColor, Offset(inset, inset), Offset(size.width - inset, inset), stroke)
             drawLine(dashColor, Offset(inset, size.height - inset), Offset(size.width - inset, size.height - inset), stroke)
             drawLine(dashColor, Offset(inset, inset), Offset(inset, size.height - inset), stroke)
@@ -238,21 +242,21 @@ private fun CameraAlignmentModule() {
                 Offset(size.width - inset, size.height - inset) to Offset(size.width - inset - length, size.height - inset),
                 Offset(size.width - inset, size.height - inset) to Offset(size.width - inset, size.height - inset - length),
             ).forEach { (start, end) ->
-                drawLine(RepColors.Volt, start, end, strokeWidth = 4.dp.toPx(), cap = StrokeCap.Square)
+                drawLine(RepColors.Volt, start, end, strokeWidth = RepDimens.Dp4.toPx(), cap = StrokeCap.Square)
             }
         }
         Column(
             modifier = Modifier
                 .align(Alignment.Center)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(RepDimens.Dp8))
                 .background(RepColors.SurfaceLowest.copy(alpha = 0.86f))
-                .border(1.dp, RepColors.Outline.copy(alpha = 0.6f), RoundedCornerShape(8.dp))
-                .padding(horizontal = 20.dp, vertical = 14.dp),
+                .border(RepDimens.Dp1, RepColors.Outline.copy(alpha = 0.6f), RoundedCornerShape(RepDimens.Dp8))
+                .padding(horizontal = RepDimens.Dp20, vertical = RepDimens.Dp14),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Icon(CameraIcon, contentDescription = null, tint = RepColors.Volt)
-            Text("Position your phone", color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-            Label("Keep full body in frame")
+            Text(stringResource(R.string.workout_position_phone), color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+            Label(stringResource(R.string.workout_full_body_frame))
         }
     }
 }

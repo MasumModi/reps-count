@@ -1,5 +1,7 @@
 package com.repcount.app.ui.components
 
+import com.repcount.app.ui.design.RepDimens
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -26,7 +28,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.repcount.app.ui.design.RepColors
 
 @Composable
@@ -39,16 +40,16 @@ fun MetricTile(
     accent: Boolean = false,
 ) {
     HudPanel(modifier = modifier) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (icon != null) Icon(icon, contentDescription = null, tint = if (accent) RepColors.Volt else RepColors.OnVariant, modifier = Modifier.size(18.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp8)) {
+            if (icon != null) Icon(icon, contentDescription = null, tint = if (accent) RepColors.Volt else RepColors.OnVariant, modifier = Modifier.size(RepDimens.Dp18))
             Label(label, accent = accent)
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(RepDimens.Dp8))
         Row(verticalAlignment = Alignment.Bottom) {
             Text(value, color = if (accent) RepColors.Volt else RepColors.OnSurface, style = MaterialTheme.typography.headlineLarge)
             if (suffix != null) {
-                Spacer(Modifier.width(6.dp))
-                Text(suffix, color = RepColors.OnVariant, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(bottom = 8.dp))
+                Spacer(Modifier.width(RepDimens.Dp6))
+                Text(suffix, color = RepColors.OnVariant, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(bottom = RepDimens.Dp8))
             }
         }
     }
@@ -59,14 +60,14 @@ fun TelemetryBars(
     values: List<Float>,
     modifier: Modifier = Modifier,
     activeIndex: Int? = null,
-    height: Dp = 42.dp,
+    height: Dp = RepDimens.Dp42,
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(height),
         verticalAlignment = Alignment.Bottom,
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp5),
     ) {
         values.forEachIndexed { index, raw ->
             val value = raw.coerceIn(0.1f, 1f)
@@ -76,7 +77,7 @@ fun TelemetryBars(
                     .fillMaxHeight(value)
                     .background(
                         if (activeIndex == index) RepColors.Volt else RepColors.OnVariant.copy(alpha = 0.34f + value * 0.34f),
-                        RoundedCornerShape(topStart = 2.dp, topEnd = 2.dp),
+                        RoundedCornerShape(topStart = RepDimens.Dp2, topEnd = RepDimens.Dp2),
                     ),
             )
         }
@@ -92,7 +93,7 @@ fun RadialMetric(
     modifier: Modifier = Modifier,
     ringColor: Color = RepColors.Volt,
 ) {
-    Box(modifier = modifier.size(206.dp), contentAlignment = Alignment.Center) {
+    Box(modifier = modifier.size(RepDimens.Dp206), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             drawCircle(RepColors.SurfaceHighest, style = Stroke(width = 10f))
             drawArc(

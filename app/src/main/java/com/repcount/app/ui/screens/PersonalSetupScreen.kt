@@ -1,5 +1,7 @@
 package com.repcount.app.ui.screens
 
+import com.repcount.app.ui.design.RepDimens
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -46,12 +48,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.repcount.app.R
 import com.repcount.app.domain.profile.GenderSelection
 import com.repcount.app.domain.profile.HeightUnit
 import com.repcount.app.domain.profile.HeightValue
@@ -136,7 +139,7 @@ fun PersonalSetupScreen(
         TechnicalGrid()
         Column(Modifier.fillMaxSize()) {
             TopHudBar(
-                title = "Step ${step.number} of 5",
+                title = stringResource(R.string.setup_step_title, step.number),
                 onBack = ::goBack,
                 trailingIcon = CheckIcon,
             )
@@ -218,11 +221,11 @@ private fun GenderSetupStep(
     onSkip: () -> Unit,
 ) {
     SetupStepScaffold(
-        title = "Tell us about you",
-        body = "This helps RepCount tune workout estimates and tracking feedback.",
+        title = stringResource(R.string.setup_gender_title),
+        body = stringResource(R.string.setup_gender_body),
         actions = {
             PrimaryActionButton(
-                text = "Next",
+                text = stringResource(R.string.action_next),
                 icon = ForwardIcon,
                 enabled = selected != null,
                 modifier = Modifier.fillMaxWidth(),
@@ -231,27 +234,27 @@ private fun GenderSetupStep(
             SkipAction(onClick = onSkip)
         },
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(RepDimens.Dp12)) {
             GenderOptionCard(
-                label = GenderSelection.Male.label,
+                label = stringResource(R.string.gender_male),
                 selected = selected == GenderSelection.Male,
                 icon = ProfileIcon,
                 onClick = { onSelected(GenderSelection.Male) },
             )
             GenderOptionCard(
-                label = GenderSelection.Female.label,
+                label = stringResource(R.string.gender_female),
                 selected = selected == GenderSelection.Female,
                 icon = ProfileIcon,
                 onClick = { onSelected(GenderSelection.Female) },
             )
             GenderOptionCard(
-                label = GenderSelection.NonBinary.label,
+                label = stringResource(R.string.gender_non_binary),
                 selected = selected == GenderSelection.NonBinary,
                 icon = InsightsIcon,
                 onClick = { onSelected(GenderSelection.NonBinary) },
             )
             GenderOptionCard(
-                label = GenderSelection.PreferNotToSay.label,
+                label = stringResource(R.string.gender_prefer_not_to_say),
                 selected = selected == GenderSelection.PreferNotToSay,
                 icon = SettingsIcon,
                 compact = true,
@@ -269,11 +272,11 @@ private fun AgeSetupStep(
     onSkip: () -> Unit,
 ) {
     SetupStepScaffold(
-        title = "What's your age?",
-        body = "This helps us calibrate your performance baseline.",
+        title = stringResource(R.string.setup_age_title),
+        body = stringResource(R.string.setup_age_body),
         actions = {
             PrimaryActionButton(
-                text = "Next",
+                text = stringResource(R.string.action_next),
                 icon = ForwardIcon,
                 modifier = Modifier.fillMaxWidth(),
                 onClick = onNext,
@@ -282,10 +285,10 @@ private fun AgeSetupStep(
         },
     ) {
         NumericSelectorPanel(
-            label = "Age",
+            label = stringResource(R.string.setup_age_label),
             value = age.toString(),
-            unit = "YRS",
-            rangeLabel = "${PersonalProfileRules.ageRange.first}-${PersonalProfileRules.ageRange.last}",
+            unit = stringResource(R.string.setup_age_unit),
+            rangeLabel = stringResource(R.string.setup_range, PersonalProfileRules.ageRange.first, PersonalProfileRules.ageRange.last),
             min = PersonalProfileRules.ageRange.first,
             max = PersonalProfileRules.ageRange.last,
             current = age,
@@ -322,11 +325,11 @@ private fun HeightSetupStep(
     }
 
     SetupStepScaffold(
-        title = "Your height",
-        body = "Used to scale movement tracking and body-position feedback.",
+        title = stringResource(R.string.setup_height_title),
+        body = stringResource(R.string.setup_height_body),
         actions = {
             PrimaryActionButton(
-                text = "Next",
+                text = stringResource(R.string.action_next),
                 icon = ForwardIcon,
                 modifier = Modifier.fillMaxWidth(),
                 onClick = onNext,
@@ -334,7 +337,7 @@ private fun HeightSetupStep(
             SkipAction(onClick = onSkip)
         },
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(RepDimens.Dp18)) {
             UnitToggle(
                 values = HeightUnit.entries,
                 selected = unit,
@@ -342,16 +345,16 @@ private fun HeightSetupStep(
                 onSelected = onUnitChange,
             )
             NumericSelectorPanel(
-                label = "Height",
+                label = stringResource(R.string.setup_height_label),
                 value = when (unit) {
-                    HeightUnit.Imperial -> "${height.feet}' ${height.inches}\""
+                    HeightUnit.Imperial -> stringResource(R.string.setup_height_value_imperial, height.feet, height.inches)
                     HeightUnit.Metric -> height.centimeters.toString()
                 },
-                unit = if (unit == HeightUnit.Metric) "CM" else "",
+                unit = if (unit == HeightUnit.Metric) stringResource(R.string.setup_height_unit_metric) else "",
                 rangeLabel = if (unit == HeightUnit.Metric) {
-                    "${PersonalProfileRules.heightCentimetersRange.first}-${PersonalProfileRules.heightCentimetersRange.last} cm"
+                    stringResource(R.string.setup_height_range_metric, PersonalProfileRules.heightCentimetersRange.first, PersonalProfileRules.heightCentimetersRange.last)
                 } else {
-                    "4'0\"-7'0\""
+                    stringResource(R.string.setup_height_range_imperial)
                 },
                 min = valueRange.first,
                 max = valueRange.last,
@@ -390,11 +393,11 @@ private fun WeightSetupStep(
     }
 
     SetupStepScaffold(
-        title = "Your weight",
-        body = "Used to estimate calorie burn and training load during sessions.",
+        title = stringResource(R.string.setup_weight_title),
+        body = stringResource(R.string.setup_weight_body),
         actions = {
             PrimaryActionButton(
-                text = "Next",
+                text = stringResource(R.string.action_next),
                 icon = ForwardIcon,
                 modifier = Modifier.fillMaxWidth(),
                 onClick = onNext,
@@ -402,7 +405,7 @@ private fun WeightSetupStep(
             SkipAction(onClick = onSkip)
         },
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(RepDimens.Dp18)) {
             UnitToggle(
                 values = WeightUnit.entries,
                 selected = unit,
@@ -410,16 +413,16 @@ private fun WeightSetupStep(
                 onSelected = onUnitChange,
             )
             NumericSelectorPanel(
-                label = "Weight",
+                label = stringResource(R.string.setup_weight_label),
                 value = when (unit) {
                     WeightUnit.Pounds -> currentValue.toString()
                     WeightUnit.Kilograms -> currentValue.toString()
                 },
                 unit = unit.label.uppercase(),
                 rangeLabel = if (unit == WeightUnit.Kilograms) {
-                    "${PersonalProfileRules.weightKilogramsRange.first}-${PersonalProfileRules.weightKilogramsRange.last} kg"
+                    stringResource(R.string.setup_weight_range_kg, PersonalProfileRules.weightKilogramsRange.first, PersonalProfileRules.weightKilogramsRange.last)
                 } else {
-                    "${PersonalProfileRules.weightPoundsRange.first}-${PersonalProfileRules.weightPoundsRange.last} lb"
+                    stringResource(R.string.setup_weight_range_lb, PersonalProfileRules.weightPoundsRange.first, PersonalProfileRules.weightPoundsRange.last)
                 },
                 min = valueRange.first,
                 max = valueRange.last,
@@ -442,21 +445,21 @@ private fun ConfirmationSetupStep(
     onStart: () -> Unit,
 ) {
     SetupStepScaffold(
-        title = "Profile ready",
+        title = stringResource(R.string.setup_profile_ready_title),
         body = if (profile == PersonalProfile()) {
-            "You can add your baseline later from profile settings."
+            stringResource(R.string.setup_profile_ready_empty)
         } else {
-            "Your biometric baseline is set."
+            stringResource(R.string.setup_profile_ready_set)
         },
         actions = {
             PrimaryActionButton(
-                text = "Start RepCount",
+                text = stringResource(R.string.setup_start_repcount),
                 icon = CheckIcon,
                 modifier = Modifier.fillMaxWidth(),
                 onClick = onStart,
             )
             GhostActionButton(
-                text = "Edit details",
+                text = stringResource(R.string.setup_edit_details),
                 icon = ProfileIcon,
                 modifier = Modifier.fillMaxWidth(),
                 onClick = onEdit,
@@ -466,33 +469,33 @@ private fun ConfirmationSetupStep(
         Column(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(22.dp),
+            verticalArrangement = Arrangement.spacedBy(RepDimens.Dp22),
         ) {
             Box(
                 modifier = Modifier
-                    .size(88.dp)
+                    .size(RepDimens.Dp88)
                     .background(RepColors.Volt.copy(alpha = 0.14f), CircleShape)
-                    .border(BorderStroke(1.dp, RepColors.Volt.copy(alpha = 0.35f)), CircleShape),
+                    .border(BorderStroke(RepDimens.Dp1, RepColors.Volt.copy(alpha = 0.35f)), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(CheckIcon, contentDescription = null, tint = RepColors.Volt, modifier = Modifier.size(48.dp))
+                Icon(CheckIcon, contentDescription = null, tint = RepColors.Volt, modifier = Modifier.size(RepDimens.Dp48))
             }
             HudPanel(modifier = Modifier.fillMaxWidth()) {
                 SummaryGrid(profile = profile, heightUnit = heightUnit, weightUnit = weightUnit)
-                Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(RepDimens.Dp18))
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .border(BorderStroke(1.dp, RepColors.Outline.copy(alpha = 0.45f)), RoundedCornerShape(8.dp))
-                        .padding(12.dp),
+                        .border(BorderStroke(RepDimens.Dp1, RepColors.Outline.copy(alpha = 0.45f)), RoundedCornerShape(RepDimens.Dp8))
+                        .padding(RepDimens.Dp12),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Box(Modifier.size(8.dp).background(RepColors.Volt, CircleShape))
-                        Label("System calibrated", accent = true)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp8)) {
+                        Box(Modifier.size(RepDimens.Dp8).background(RepColors.Volt, CircleShape))
+                        Label(stringResource(R.string.setup_system_calibrated), accent = true)
                     }
-                    Icon(InsightsIcon, contentDescription = null, tint = RepColors.OnVariant, modifier = Modifier.size(18.dp))
+                    Icon(InsightsIcon, contentDescription = null, tint = RepColors.OnVariant, modifier = Modifier.size(RepDimens.Dp18))
                 }
             }
         }
@@ -510,7 +513,7 @@ private fun SetupStepScaffold(
         modifier = Modifier
             .fillMaxSize()
             .navigationBarsPadding()
-            .padding(horizontal = RepSpacing.Gutter, vertical = 24.dp),
+            .padding(horizontal = RepSpacing.Gutter, vertical = RepDimens.Dp24),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         Column(
@@ -526,7 +529,7 @@ private fun SetupStepScaffold(
                 style = MaterialTheme.typography.headlineMedium,
                 textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(RepDimens.Dp10))
             Text(
                 body,
                 color = RepColors.OnVariant,
@@ -534,15 +537,15 @@ private fun SetupStepScaffold(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(0.92f),
             )
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(RepDimens.Dp28))
             content()
         }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 20.dp),
+                .padding(top = RepDimens.Dp20),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(RepDimens.Dp12),
             content = actions,
         )
     }
@@ -559,21 +562,21 @@ private fun GenderOptionCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(if (compact) 72.dp else 92.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .height(if (compact) RepDimens.Dp72 else RepDimens.Dp92)
+            .clip(RoundedCornerShape(RepDimens.Dp8))
             .background(if (selected) RepColors.SurfaceLow else RepColors.SurfaceLowest)
             .border(
-                BorderStroke(1.dp, if (selected) RepColors.Volt else RepColors.Outline.copy(alpha = 0.55f)),
-                RoundedCornerShape(8.dp),
+                BorderStroke(RepDimens.Dp1, if (selected) RepColors.Volt else RepColors.Outline.copy(alpha = 0.55f)),
+                RoundedCornerShape(RepDimens.Dp8),
             )
             .clickable(role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 14.dp),
+            .padding(horizontal = RepDimens.Dp18, vertical = RepDimens.Dp14),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp16),
     ) {
         Box(
             modifier = Modifier
-                .size(if (compact) 44.dp else 56.dp)
+                .size(if (compact) RepDimens.Dp44 else RepDimens.Dp56)
                 .background(if (selected) RepColors.Volt.copy(alpha = 0.14f) else RepColors.SurfaceHigh, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
@@ -612,11 +615,11 @@ private fun NumericSelectorPanel(
             Label(label)
             StatusPill(text = rangeLabel, accent = true)
         }
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(RepDimens.Dp22))
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 132.dp),
+                .heightIn(min = RepDimens.Dp132),
             contentAlignment = Alignment.Center,
         ) {
             ValueRuler(
@@ -627,7 +630,7 @@ private fun NumericSelectorPanel(
                 onValueChange = onValueChange,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(132.dp),
+                    .height(RepDimens.Dp132),
             )
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.Center) {
                 Text(
@@ -638,17 +641,17 @@ private fun NumericSelectorPanel(
                     textAlign = TextAlign.Center,
                 )
                 if (unit.isNotBlank()) {
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(RepDimens.Dp8))
                     Text(
                         unit,
                         color = RepColors.OnVariant,
                         style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.padding(bottom = 10.dp),
+                        modifier = Modifier.padding(bottom = RepDimens.Dp10),
                     )
                 }
             }
         }
-        Spacer(Modifier.height(26.dp))
+        Spacer(Modifier.height(RepDimens.Dp26))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -656,15 +659,22 @@ private fun NumericSelectorPanel(
         ) {
             IconTileButton(
                 icon = RemoveIcon,
-                contentDescription = "Decrease $label",
-                modifier = Modifier.size(56.dp),
+                contentDescription = stringResource(R.string.cd_decrease, label),
+                modifier = Modifier.size(RepDimens.Dp56),
                 onClick = onDecrease,
             )
-            Label(if (onValueChange == null) "Tap to adjust" else "Drag or tap", accent = true)
+            Label(
+                if (onValueChange == null) {
+                    stringResource(R.string.setup_tap_to_adjust)
+                } else {
+                    stringResource(R.string.setup_drag_or_tap)
+                },
+                accent = true,
+            )
             IconTileButton(
                 icon = AddIcon,
-                contentDescription = "Increase $label",
-                modifier = Modifier.size(56.dp),
+                contentDescription = stringResource(R.string.cd_increase, label),
+                modifier = Modifier.size(RepDimens.Dp56),
                 onClick = onIncrease,
             )
         }
@@ -719,14 +729,14 @@ private fun ValueRuler(
             RepColors.Cyan.copy(alpha = 0.92f),
             Offset(centerX, 0f),
             Offset(centerX, size.height),
-            strokeWidth = 2.dp.toPx(),
+            strokeWidth = RepDimens.Dp2.toPx(),
             cap = StrokeCap.Round,
         )
         drawLine(
             RepColors.Volt.copy(alpha = 0.32f),
             Offset(0f, centerY),
             Offset(size.width, centerY),
-            strokeWidth = 1.dp.toPx(),
+            strokeWidth = RepDimens.Dp1.toPx(),
         )
         for (offset in -visibleTicks..visibleTicks) {
             val value = current + offset
@@ -748,7 +758,7 @@ private fun ValueRuler(
                 color,
                 Offset(x, centerY - height / 2f),
                 Offset(x, centerY + height / 2f),
-                strokeWidth = if (isMajor || offset == 0) 2.dp.toPx() else 1.dp.toPx(),
+                strokeWidth = if (isMajor || offset == 0) RepDimens.Dp2.toPx() else RepDimens.Dp1.toPx(),
                 cap = StrokeCap.Round,
             )
         }
@@ -765,23 +775,23 @@ private fun <T> UnitToggle(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(999.dp))
+            .clip(RoundedCornerShape(RepDimens.Pill))
             .background(RepColors.SurfaceHigh)
-            .border(BorderStroke(1.dp, RepColors.Outline.copy(alpha = 0.45f)), RoundedCornerShape(999.dp))
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+            .border(BorderStroke(RepDimens.Dp1, RepColors.Outline.copy(alpha = 0.45f)), RoundedCornerShape(RepDimens.Pill))
+            .padding(RepDimens.Dp4),
+        horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp4),
     ) {
         values.forEach { value ->
             val active = value == selected
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(42.dp)
-                    .clip(RoundedCornerShape(999.dp))
+                    .height(RepDimens.Dp42)
+                    .clip(RoundedCornerShape(RepDimens.Pill))
                     .background(if (active) RepColors.SurfaceBright else Color.Transparent)
                     .border(
-                        BorderStroke(1.dp, if (active) RepColors.OutlineStrong.copy(alpha = 0.55f) else Color.Transparent),
-                        RoundedCornerShape(999.dp),
+                        BorderStroke(RepDimens.Dp1, if (active) RepColors.OutlineStrong.copy(alpha = 0.55f) else Color.Transparent),
+                        RoundedCornerShape(RepDimens.Pill),
                     )
                     .clickable(role = Role.Button) { onSelected(value) },
                 contentAlignment = Alignment.Center,
@@ -798,14 +808,14 @@ private fun SummaryGrid(
     heightUnit: HeightUnit,
     weightUnit: WeightUnit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
-            SummaryMetric("Gender", profile.gender?.label ?: "Skipped", Modifier.weight(1f))
-            SummaryMetric("Age", profile.age?.let { "$it yrs" } ?: "Skipped", Modifier.weight(1f))
+    Column(verticalArrangement = Arrangement.spacedBy(RepDimens.Dp18)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp14), modifier = Modifier.fillMaxWidth()) {
+            SummaryMetric(stringResource(R.string.profile_gender), profile.gender?.displayLabel() ?: stringResource(R.string.setup_gender_skipped), Modifier.weight(1f))
+            SummaryMetric(stringResource(R.string.profile_age), profile.age?.let { stringResource(R.string.setup_age_value, it) } ?: stringResource(R.string.setup_gender_skipped), Modifier.weight(1f))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
-            SummaryMetric("Height", profile.height?.display(heightUnit) ?: "Skipped", Modifier.weight(1f))
-            SummaryMetric("Weight", profile.weight?.display(weightUnit) ?: "Skipped", Modifier.weight(1f))
+        Row(horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp14), modifier = Modifier.fillMaxWidth()) {
+            SummaryMetric(stringResource(R.string.profile_height), profile.height?.display(heightUnit) ?: stringResource(R.string.setup_gender_skipped), Modifier.weight(1f))
+            SummaryMetric(stringResource(R.string.profile_weight), profile.weight?.display(weightUnit) ?: stringResource(R.string.setup_gender_skipped), Modifier.weight(1f))
         }
     }
 }
@@ -817,11 +827,12 @@ private fun SummaryMetric(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
+        val skipped = stringResource(R.string.setup_gender_skipped)
         Label(label)
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(RepDimens.Dp4))
         Text(
             value,
-            color = if (value == "Skipped") RepColors.OnVariant else RepColors.OnSurface,
+            color = if (value == skipped) RepColors.OnVariant else RepColors.OnSurface,
             style = MaterialTheme.typography.titleMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -830,14 +841,24 @@ private fun SummaryMetric(
 }
 
 @Composable
+private fun GenderSelection.displayLabel(): String {
+    return when (this) {
+        GenderSelection.Male -> stringResource(R.string.gender_male)
+        GenderSelection.Female -> stringResource(R.string.gender_female)
+        GenderSelection.NonBinary -> stringResource(R.string.gender_non_binary)
+        GenderSelection.PreferNotToSay -> stringResource(R.string.gender_prefer_not_to_say)
+    }
+}
+
+@Composable
 private fun SkipAction(onClick: () -> Unit) {
     Text(
-        "SKIP FOR NOW",
+        stringResource(R.string.action_skip_for_now),
         color = RepColors.OnVariant,
         style = MaterialTheme.typography.labelSmall,
         modifier = Modifier
-            .clip(RoundedCornerShape(999.dp))
+            .clip(RoundedCornerShape(RepDimens.Pill))
             .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 10.dp),
+            .padding(horizontal = RepDimens.Dp18, vertical = RepDimens.Dp10),
     )
 }

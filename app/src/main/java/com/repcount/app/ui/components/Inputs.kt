@@ -1,5 +1,8 @@
 package com.repcount.app.ui.components
 
+import com.repcount.app.ui.design.RepDimens
+
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,7 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.dp
+import com.repcount.app.R
 import com.repcount.app.ui.design.RepColors
 
 @Composable
@@ -40,13 +43,13 @@ fun StepperModule(
     HudPanel(modifier = modifier) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Label(label)
-            Icon(icon, contentDescription = null, tint = RepColors.OnVariant, modifier = Modifier.size(18.dp))
+            Icon(icon, contentDescription = null, tint = RepColors.OnVariant, modifier = Modifier.size(RepDimens.Dp18))
         }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(RepDimens.Dp24))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            IconTileButton(RemoveIcon, "Decrease $label", modifier = Modifier.size(48.dp), onClick = onMinus)
+            IconTileButton(RemoveIcon, stringResource(R.string.cd_decrease, label), modifier = Modifier.size(RepDimens.Dp48), onClick = onMinus)
             Text(value.toString(), color = RepColors.OnSurface, style = MaterialTheme.typography.headlineLarge)
-            IconTileButton(AddIcon, "Increase $label", modifier = Modifier.size(48.dp), onClick = onPlus)
+            IconTileButton(AddIcon, stringResource(R.string.cd_increase, label), modifier = Modifier.size(RepDimens.Dp48), onClick = onPlus)
         }
     }
 }
@@ -64,8 +67,8 @@ fun SettingSwitchRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Icon(icon, contentDescription = null, tint = RepColors.OnVariant, modifier = Modifier.size(28.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp14)) {
+            Icon(icon, contentDescription = null, tint = RepColors.OnVariant, modifier = Modifier.size(RepDimens.Dp28))
             Column {
                 Text(title, color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium)
                 Label(subtitle)
@@ -93,21 +96,21 @@ fun SegmentedFilter(
 ) {
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(RepDimens.Dp12))
             .background(RepColors.SurfaceHighest)
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+            .padding(RepDimens.Dp4),
+        horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp4),
     ) {
         values.forEach { value ->
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(38.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .height(RepDimens.Dp38)
+                    .clip(RoundedCornerShape(RepDimens.Dp8))
                     .background(if (value == selected) RepColors.SurfaceLow else Color.Transparent)
                     .border(
-                        BorderStroke(1.dp, if (value == selected) RepColors.Outline.copy(alpha = 0.9f) else Color.Transparent),
-                        RoundedCornerShape(8.dp),
+                        BorderStroke(RepDimens.Dp1, if (value == selected) RepColors.Outline.copy(alpha = 0.9f) else Color.Transparent),
+                        RoundedCornerShape(RepDimens.Dp8),
                     )
                     .clickable { onSelected(value) },
                 contentAlignment = Alignment.Center,

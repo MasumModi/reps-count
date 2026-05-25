@@ -1,5 +1,7 @@
 package com.repcount.app.ui.screens
 
+import com.repcount.app.ui.design.RepDimens
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -41,9 +43,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import com.repcount.app.R
 import com.repcount.app.domain.workout.WorkoutSession
 import com.repcount.app.domain.workout.WorkoutStatsCalculator
 import com.repcount.app.ui.components.AppFrame
@@ -72,7 +75,7 @@ fun HomeScreen(
 ) {
     val stats = remember(sessions) { WorkoutStatsCalculator.dashboardStats(sessions) }
     AppFrame(
-        title = "RepCount",
+        title = stringResource(R.string.app_name),
         trailingIcon = FireIcon,
         onTrailing = onPremium,
         activeNav = NavItem.Home,
@@ -84,7 +87,7 @@ fun HomeScreen(
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(RepSpacing.Gutter),
-            verticalArrangement = Arrangement.spacedBy(22.dp),
+            verticalArrangement = Arrangement.spacedBy(RepDimens.Dp22),
         ) {
             item {
                 TodayLoadModule(
@@ -96,39 +99,39 @@ fun HomeScreen(
             }
             item {
                 PrimaryActionButton(
-                    text = "Start Workout",
+                    text = stringResource(R.string.action_start_workout),
                     icon = StartIcon,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 28.dp),
+                        .padding(horizontal = RepDimens.Dp28),
                     onClick = onStartWorkout,
                 )
             }
             item {
-                SectionHeader("Programs", action = "View All")
-                Spacer(Modifier.height(12.dp))
+                SectionHeader(stringResource(R.string.home_programs), action = stringResource(R.string.action_view_all))
+                Spacer(Modifier.height(RepDimens.Dp12))
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp12),
                 ) {
-                    ProgramCard("Strength", "Hypertrophy", Icons.Filled.FitnessCenter)
-                    ProgramCard("HIIT", "Conditioning", Icons.AutoMirrored.Filled.DirectionsRun)
-                    ProgramCard("Mobility", "Recovery", Icons.Filled.SelfImprovement)
+                    ProgramCard(stringResource(R.string.home_program_strength), stringResource(R.string.home_program_hypertrophy), Icons.Filled.FitnessCenter)
+                    ProgramCard(stringResource(R.string.home_program_hiit), stringResource(R.string.home_program_conditioning), Icons.AutoMirrored.Filled.DirectionsRun)
+                    ProgramCard(stringResource(R.string.home_program_mobility), stringResource(R.string.home_program_recovery), Icons.Filled.SelfImprovement)
                 }
             }
             item {
-                SectionHeader("Recent Logs", action = "History", onAction = onHistory)
-                Spacer(Modifier.height(12.dp))
+                SectionHeader(stringResource(R.string.home_recent_logs), action = stringResource(R.string.nav_history), onAction = onHistory)
+                Spacer(Modifier.height(RepDimens.Dp12))
                 if (sessions.isEmpty()) {
                     EmptyState(
-                        title = "No logs yet",
-                        body = "Your squat sessions will appear here after the first tracked workout.",
+                        title = stringResource(R.string.home_no_logs_title),
+                        body = stringResource(R.string.home_no_logs_body),
                         icon = Icons.AutoMirrored.Outlined.TrendingUp,
                     )
                 } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(RepDimens.Dp10)) {
                         sessions.take(3).forEach { session ->
                             RecentSessionRow(session = session, onClick = onHistory)
                         }
@@ -153,37 +156,40 @@ private fun TodayLoadModule(
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopEnd) {
             Row(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(4.dp))
+                    .clip(RoundedCornerShape(RepDimens.Dp4))
                     .background(RepColors.SurfaceHigh)
-                    .border(1.dp, RepColors.Outline.copy(alpha = 0.5f), RoundedCornerShape(4.dp))
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                    .border(RepDimens.Dp1, RepColors.Outline.copy(alpha = 0.5f), RoundedCornerShape(RepDimens.Dp4))
+                    .padding(horizontal = RepDimens.Dp10, vertical = RepDimens.Dp6),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp5),
             ) {
-                Icon(FireIcon, contentDescription = null, tint = RepColors.Volt, modifier = Modifier.size(16.dp))
-                Label("$streak Day Streak", accent = true)
+                Icon(FireIcon, contentDescription = null, tint = RepColors.Volt, modifier = Modifier.size(RepDimens.Dp16))
+                Label(stringResource(R.string.home_day_streak, streak), accent = true)
             }
         }
-        Box(modifier = Modifier.size(214.dp), contentAlignment = Alignment.Center) {
+        Box(modifier = Modifier.size(RepDimens.Dp214), contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxWidth().fillMaxHeight()) {
-                drawCircle(RepColors.SurfaceHighest, style = Stroke(width = 11.dp.toPx()))
+                drawCircle(RepColors.SurfaceHighest, style = Stroke(width = RepDimens.Dp11.toPx()))
                 drawArc(
                     color = RepColors.Volt,
                     startAngle = -90f,
                     sweepAngle = progress * 360f,
                     useCenter = false,
-                    style = Stroke(width = 16.dp.toPx(), cap = StrokeCap.Round),
+                    style = Stroke(width = RepDimens.Dp16.toPx(), cap = StrokeCap.Round),
                 )
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Label("Today's Load")
+                Label(stringResource(R.string.home_todays_load))
                 Text(load.toString(), color = RepColors.OnSurface, style = MaterialTheme.typography.displayLarge)
-                Label("LBS")
+                Label(stringResource(R.string.home_lbs))
             }
         }
         Text(
-            if (reps == 0) "Start your first tracked set to build today's volume."
-            else "$reps clean reps logged today.",
+            if (reps == 0) {
+                stringResource(R.string.home_start_first_set)
+            } else {
+                stringResource(R.string.home_clean_reps_logged, reps)
+            },
             color = RepColors.OnVariant,
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
@@ -199,9 +205,9 @@ private fun ProgramCard(
 ) {
     Box(
         modifier = Modifier
-            .width(240.dp)
-            .height(132.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .width(RepDimens.Dp240)
+            .height(RepDimens.Dp132)
+            .clip(RoundedCornerShape(RepDimens.Dp8))
             .background(
                 Brush.linearGradient(
                     listOf(
@@ -211,10 +217,10 @@ private fun ProgramCard(
                     ),
                 ),
             )
-            .border(1.dp, RepColors.Outline.copy(alpha = 0.55f), RoundedCornerShape(8.dp))
-            .padding(14.dp),
+            .border(RepDimens.Dp1, RepColors.Outline.copy(alpha = 0.55f), RoundedCornerShape(RepDimens.Dp8))
+            .padding(RepDimens.Dp14),
     ) {
-        Canvas(Modifier.fillMaxWidth().height(132.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(RepDimens.Dp132)) {
             repeat(5) { index ->
                 val x = size.width * (index + 1) / 6f
                 drawLine(
@@ -225,7 +231,7 @@ private fun ProgramCard(
                 )
             }
         }
-        Icon(icon, contentDescription = null, tint = RepColors.OnVariant.copy(alpha = 0.42f), modifier = Modifier.align(Alignment.TopEnd).size(42.dp))
+        Icon(icon, contentDescription = null, tint = RepColors.OnVariant.copy(alpha = 0.42f), modifier = Modifier.align(Alignment.TopEnd).size(RepDimens.Dp42))
         Column(modifier = Modifier.align(Alignment.BottomStart)) {
             Label(category, accent = true)
             Text(title, color = RepColors.OnSurface, style = MaterialTheme.typography.headlineLarge)
@@ -242,11 +248,11 @@ private fun RecentSessionRow(session: WorkoutSession, onClick: () -> Unit) {
             .clickable { onClick() },
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp12)) {
                 Box(
                     Modifier
-                        .size(46.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .size(RepDimens.Dp46)
+                        .clip(RoundedCornerShape(RepDimens.Dp8))
                         .background(RepColors.SurfaceHighest),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -254,19 +260,19 @@ private fun RecentSessionRow(session: WorkoutSession, onClick: () -> Unit) {
                 }
                 Column {
                     Text(session.exercise, color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium)
-                    Label("${formatDuration(session.durationSeconds)} - ${formatShortDate(session.startedAtMillis)}")
+                    Label(stringResource(R.string.home_session_duration_date, formatDuration(session.durationSeconds), formatShortDate(session.startedAtMillis)))
                 }
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text("${session.totalReps}", color = RepColors.Volt, style = MaterialTheme.typography.headlineLarge)
-                Label("reps")
+                Text(session.totalReps.toString(), color = RepColors.Volt, style = MaterialTheme.typography.headlineLarge)
+                Label(stringResource(R.string.label_reps))
             }
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(RepDimens.Dp12))
         TelemetryBars(
             values = session.setReps.map { it / session.targetReps.toFloat().coerceAtLeast(1f) }.ifEmpty { listOf(0.2f, 0.4f, 0.3f) },
             activeIndex = session.setReps.indices.maxByOrNull { session.setReps[it] },
-            height = 28.dp,
+            height = RepDimens.Dp28,
         )
     }
 }

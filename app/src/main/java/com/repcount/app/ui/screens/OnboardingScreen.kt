@@ -1,5 +1,7 @@
 package com.repcount.app.ui.screens
 
+import com.repcount.app.ui.design.RepDimens
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -26,9 +28,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.repcount.app.R
 import com.repcount.app.ui.components.ForwardIcon
@@ -43,19 +45,19 @@ import kotlinx.coroutines.launch
 fun OnboardingScreen(onComplete: () -> Unit) {
     val pages = listOf(
         OnboardingPage(
-            title = "Count Every Rep.\nPerfect Every Set.",
-            body = "AI-powered tracking that lets you focus on form and breathing.",
-            status = "Vision Ready",
+            title = stringResource(R.string.onboarding_title_count),
+            body = stringResource(R.string.onboarding_body_count),
+            status = stringResource(R.string.onboarding_status_vision_ready),
         ),
         OnboardingPage(
-            title = "Position Your Phone",
-            body = "Place the front camera 5-8 feet away with your full body visible.",
-            status = "Full Body Frame",
+            title = stringResource(R.string.onboarding_title_position),
+            body = stringResource(R.string.onboarding_body_position),
+            status = stringResource(R.string.onboarding_status_full_body_frame),
         ),
         OnboardingPage(
-            title = "Train With Precision",
-            body = "RepCount reads squat depth, counts clean reps, and gives cues without saving video.",
-            status = "On-Device AI",
+            title = stringResource(R.string.onboarding_title_precision),
+            body = stringResource(R.string.onboarding_body_precision),
+            status = stringResource(R.string.onboarding_status_on_device_ai),
         ),
     )
     val pagerState = rememberPagerState(pageCount = { pages.size })
@@ -87,19 +89,23 @@ fun OnboardingScreen(onComplete: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 StatusPill(text = pages[currentPage].status, accent = true)
-                Spacer(Modifier.height(24.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Spacer(Modifier.height(RepDimens.Dp24))
+                Row(horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp10)) {
                     pages.indices.forEach { index ->
                         Box(
                             modifier = Modifier
-                                .size(if (index == currentPage) 10.dp else 8.dp)
+                                .size(if (index == currentPage) RepDimens.Dp10 else RepDimens.Dp8)
                                 .background(if (index == currentPage) RepColors.Volt else RepColors.SurfaceHigh, CircleShape),
                         )
                     }
                 }
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(RepDimens.Dp24))
                 PrimaryActionButton(
-                    text = if (currentPage == pages.lastIndex) "Get Started" else "Next",
+                    text = if (currentPage == pages.lastIndex) {
+                        stringResource(R.string.action_get_started)
+                    } else {
+                        stringResource(R.string.action_next)
+                    },
                     icon = ForwardIcon,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
@@ -140,7 +146,7 @@ private fun OnboardingPageContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = RepSpacing.Gutter)
-                .padding(top = 96.dp, bottom = 208.dp),
+                .padding(top = RepDimens.Dp96, bottom = RepDimens.Dp208),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Bottom,
         ) {
@@ -151,7 +157,7 @@ private fun OnboardingPageContent(
                 textAlign = TextAlign.Center,
                 fontWeight = FontWeight.Bold,
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(RepDimens.Dp12))
             Text(
                 page.body,
                 color = RepColors.OnVariant,

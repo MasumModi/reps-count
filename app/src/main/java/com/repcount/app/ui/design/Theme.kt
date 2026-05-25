@@ -41,6 +41,58 @@ object RepSpacing {
     val ScreenMax = 520.dp
 }
 
+object RepDimens {
+    val Dp1 = 1.dp
+    val Dp2 = 2.dp
+    val Dp3 = 3.dp
+    val Dp4 = 4.dp
+    val Dp5 = 5.dp
+    val Dp6 = 6.dp
+    val Dp8 = 8.dp
+    val Dp9 = 9.dp
+    val Dp10 = 10.dp
+    val Dp11 = 11.dp
+    val Dp12 = 12.dp
+    val Dp14 = 14.dp
+    val Dp16 = 16.dp
+    val Dp18 = 18.dp
+    val Dp20 = 20.dp
+    val Dp22 = 22.dp
+    val Dp24 = 24.dp
+    val Dp26 = 26.dp
+    val Dp28 = 28.dp
+    val Dp32 = 32.dp
+    val Dp34 = 34.dp
+    val Dp36 = 36.dp
+    val Dp38 = 38.dp
+    val Dp42 = 42.dp
+    val Dp44 = 44.dp
+    val Dp46 = 46.dp
+    val Dp48 = 48.dp
+    val Dp52 = 52.dp
+    val Dp56 = 56.dp
+    val Dp62 = 62.dp
+    val Dp64 = 64.dp
+    val Dp68 = 68.dp
+    val Dp72 = 72.dp
+    val Dp76 = 76.dp
+    val Dp78 = 78.dp
+    val Dp88 = 88.dp
+    val Dp92 = 92.dp
+    val Dp96 = 96.dp
+    val Dp110 = 110.dp
+    val Dp132 = 132.dp
+    val Dp150 = 150.dp
+    val Dp178 = 178.dp
+    val Dp206 = 206.dp
+    val Dp208 = 208.dp
+    val Dp214 = 214.dp
+    val Dp240 = 240.dp
+    val Dp286 = 286.dp
+    val Dp520 = 520.dp
+    val Pill = 999.dp
+}
+
 @Composable
 fun RepCountTheme(content: @Composable () -> Unit) {
     MaterialTheme(
@@ -100,11 +152,11 @@ fun RepCountTheme(content: @Composable () -> Unit) {
             ),
         ),
         shapes = Shapes(
-            extraSmall = RoundedCornerShape(2.dp),
-            small = RoundedCornerShape(4.dp),
-            medium = RoundedCornerShape(6.dp),
-            large = RoundedCornerShape(8.dp),
-            extraLarge = RoundedCornerShape(12.dp),
+            extraSmall = RoundedCornerShape(RepDimens.Dp2),
+            small = RoundedCornerShape(RepDimens.Dp4),
+            medium = RoundedCornerShape(RepDimens.Dp6),
+            large = RoundedCornerShape(RepDimens.Dp8),
+            extraLarge = RoundedCornerShape(RepDimens.Dp12),
         ),
         content = content,
     )

@@ -1,5 +1,7 @@
 package com.repcount.app.ui.screens
 
+import com.repcount.app.ui.design.RepDimens
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -40,9 +42,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import com.repcount.app.R
 import com.repcount.app.domain.workout.WorkoutSession
 import com.repcount.app.domain.profile.GenderSelection
 import com.repcount.app.domain.profile.HeightUnit
@@ -80,7 +83,7 @@ fun ProfileScreen(
     }
 
     AppFrame(
-        title = "Profile",
+        title = stringResource(R.string.nav_profile),
         trailingIcon = Icons.Filled.Settings,
         onTrailing = onEditProfile,
         activeNav = NavItem.Profile,
@@ -92,7 +95,7 @@ fun ProfileScreen(
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(RepSpacing.Gutter),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+            verticalArrangement = Arrangement.spacedBy(RepDimens.Dp18),
         ) {
             item {
                 ProfileHeader(profile = profile)
@@ -123,22 +126,22 @@ private fun ProfileHeader(profile: PersonalProfile) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp14),
     ) {
         Box(
             modifier = Modifier
-                .size(68.dp)
+                .size(RepDimens.Dp68)
                 .clip(CircleShape)
                 .background(RepColors.SurfaceHighest)
-                .border(1.dp, RepColors.Volt.copy(alpha = 0.35f), CircleShape),
+                .border(RepDimens.Dp1, RepColors.Volt.copy(alpha = 0.35f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(ProfileIcon, contentDescription = null, tint = RepColors.Volt, modifier = Modifier.size(34.dp))
+            Icon(ProfileIcon, contentDescription = null, tint = RepColors.Volt, modifier = Modifier.size(RepDimens.Dp34))
         }
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("RepCount Athlete", color = RepColors.OnSurface, style = MaterialTheme.typography.headlineMedium)
+        Column(verticalArrangement = Arrangement.spacedBy(RepDimens.Dp6)) {
+            Text(stringResource(R.string.profile_athlete_name), color = RepColors.OnSurface, style = MaterialTheme.typography.headlineMedium)
             StatusPill(
-                text = if (profile.hasBaselineData()) "Baseline Set" else "Baseline Needed",
+                text = if (profile.hasBaselineData()) stringResource(R.string.profile_baseline_set) else stringResource(R.string.profile_baseline_needed),
                 accent = profile.hasBaselineData(),
             )
         }
@@ -156,17 +159,17 @@ private fun PersonalBaselinePanel(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Label("Personal Baseline", accent = profile.hasBaselineData())
-            IconButton(onClick = onEditProfile, modifier = Modifier.size(36.dp)) {
-                Icon(Icons.Filled.Settings, contentDescription = "Edit profile", tint = RepColors.OnVariant, modifier = Modifier.size(20.dp))
+            Label(stringResource(R.string.profile_personal_baseline), accent = profile.hasBaselineData())
+            IconButton(onClick = onEditProfile, modifier = Modifier.size(RepDimens.Dp36)) {
+                Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.cd_edit_profile), tint = RepColors.OnVariant, modifier = Modifier.size(RepDimens.Dp20))
             }
         }
-        Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            BaselineMetric("Gender", profile.gender.shortLabel(), Modifier.weight(1f))
-            BaselineMetric("Age", profile.age?.toString() ?: "--", Modifier.weight(1f))
-            BaselineMetric("Height", profile.height?.display(HeightUnit.Metric) ?: "--", Modifier.weight(1f))
-            BaselineMetric("Weight", profile.weight?.display(WeightUnit.Kilograms) ?: "--", Modifier.weight(1f))
+        Spacer(Modifier.height(RepDimens.Dp8))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp8)) {
+            BaselineMetric(stringResource(R.string.profile_gender), profile.gender.shortLabel(), Modifier.weight(1f))
+            BaselineMetric(stringResource(R.string.profile_age), profile.age?.toString() ?: stringResource(R.string.placeholder_empty), Modifier.weight(1f))
+            BaselineMetric(stringResource(R.string.profile_height), profile.height?.display(HeightUnit.Metric) ?: stringResource(R.string.placeholder_empty), Modifier.weight(1f))
+            BaselineMetric(stringResource(R.string.profile_weight), profile.weight?.display(WeightUnit.Kilograms) ?: stringResource(R.string.placeholder_empty), Modifier.weight(1f))
         }
     }
 }
@@ -179,10 +182,10 @@ private fun BaselineMetric(
 ) {
     Column(
         modifier = modifier
-            .height(72.dp)
-            .clip(RoundedCornerShape(6.dp))
+            .height(RepDimens.Dp72)
+            .clip(RoundedCornerShape(RepDimens.Dp6))
             .background(RepColors.SurfaceHighest.copy(alpha = 0.54f))
-            .padding(horizontal = 8.dp, vertical = 10.dp),
+            .padding(horizontal = RepDimens.Dp8, vertical = RepDimens.Dp10),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -199,9 +202,9 @@ private fun BaselineMetric(
 
 @Composable
 private fun FitnessSnapshot(stats: ProfileStats) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader("Fitness Snapshot")
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+    Column(verticalArrangement = Arrangement.spacedBy(RepDimens.Dp12)) {
+        SectionHeader(stringResource(R.string.profile_fitness_snapshot))
+        Row(horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp12), modifier = Modifier.fillMaxWidth()) {
             MomentumCard(stats = stats, modifier = Modifier.weight(1f))
             ProgressStack(stats = stats, modifier = Modifier.weight(1f))
         }
@@ -212,19 +215,19 @@ private fun FitnessSnapshot(stats: ProfileStats) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 FocusMetric(
-                    label = "Top Exercise",
-                    value = stats.topExercise ?: "No Data",
+                    label = stringResource(R.string.profile_top_exercise),
+                    value = stats.topExercise ?: stringResource(R.string.profile_no_data),
                     icon = Icons.Filled.FitnessCenter,
                     modifier = Modifier.weight(1f),
                 )
                 Box(
                     modifier = Modifier
-                        .width(1.dp)
-                        .height(44.dp)
+                        .width(RepDimens.Dp1)
+                        .height(RepDimens.Dp44)
                         .background(RepColors.Outline.copy(alpha = 0.35f)),
                 )
                 FocusMetric(
-                    label = "Focus Area",
+                    label = stringResource(R.string.profile_focus_area),
                     value = stats.focusArea,
                     icon = Icons.Outlined.Insights,
                     modifier = Modifier.weight(1f),
@@ -241,22 +244,22 @@ private fun MomentumCard(
     modifier: Modifier = Modifier,
 ) {
     HudPanel(modifier = modifier) {
-        Label("Momentum")
-        Spacer(Modifier.height(10.dp))
+        Label(stringResource(R.string.profile_momentum))
+        Spacer(Modifier.height(RepDimens.Dp10))
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             CircularScore(
                 score = stats.momentumScore,
-                modifier = Modifier.size(110.dp),
+                modifier = Modifier.size(RepDimens.Dp110),
                 color = if (stats.momentumScore >= 70) RepColors.Cyan else RepColors.Volt,
             )
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(RepDimens.Dp10))
         StatusPill(
             text = when {
-                stats.totalWorkouts == 0 -> "No Data"
-                stats.momentumScore >= 75 -> "Strong"
-                stats.momentumScore >= 45 -> "Building"
-                else -> "Restart"
+                stats.totalWorkouts == 0 -> stringResource(R.string.profile_no_data)
+                stats.momentumScore >= 75 -> stringResource(R.string.profile_status_strong)
+                stats.momentumScore >= 45 -> stringResource(R.string.profile_status_building)
+                else -> stringResource(R.string.profile_status_restart)
             },
             accent = stats.momentumScore >= 45,
             cyan = stats.momentumScore >= 75,
@@ -272,14 +275,14 @@ private fun CircularScore(
     color: Color = RepColors.Volt,
 ) {
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(110.dp)) {
-            drawCircle(RepColors.SurfaceHighest, style = Stroke(width = 9.dp.toPx()))
+        Canvas(Modifier.size(RepDimens.Dp110)) {
+            drawCircle(RepColors.SurfaceHighest, style = Stroke(width = RepDimens.Dp9.toPx()))
             drawArc(
                 color = color,
                 startAngle = -90f,
                 sweepAngle = score.coerceIn(0, 100) / 100f * 360f,
                 useCenter = false,
-                style = Stroke(width = 12.dp.toPx(), cap = StrokeCap.Round),
+                style = Stroke(width = RepDimens.Dp12.toPx(), cap = StrokeCap.Round),
             )
         }
         Text(
@@ -297,11 +300,11 @@ private fun ProgressStack(
     modifier: Modifier = Modifier,
 ) {
     HudPanel(modifier = modifier) {
-        ProgressLine("Volume", stats.volumeScore, RepColors.Volt)
-        Spacer(Modifier.height(14.dp))
-        ProgressLine("Consistency", stats.consistencyScore, RepColors.Volt)
-        Spacer(Modifier.height(14.dp))
-        ProgressLine("Recency", stats.recencyScore, RepColors.Cyan)
+        ProgressLine(stringResource(R.string.profile_volume), stats.volumeScore, RepColors.Volt)
+        Spacer(Modifier.height(RepDimens.Dp14))
+        ProgressLine(stringResource(R.string.profile_consistency), stats.consistencyScore, RepColors.Volt)
+        Spacer(Modifier.height(RepDimens.Dp14))
+        ProgressLine(stringResource(R.string.profile_recency), stats.recencyScore, RepColors.Cyan)
     }
 }
 
@@ -314,21 +317,21 @@ private fun ProgressLine(
     Column {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Label(label)
-            Label("${value.coerceIn(0, 100)}%", accent = color == RepColors.Volt)
+            Label(stringResource(R.string.profile_percent, value.coerceIn(0, 100)), accent = color == RepColors.Volt)
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(RepDimens.Dp6))
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(6.dp)
-                .clip(RoundedCornerShape(3.dp))
+                .height(RepDimens.Dp6)
+                .clip(RoundedCornerShape(RepDimens.Dp3))
                 .background(RepColors.SurfaceHighest),
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth(value.coerceIn(0, 100) / 100f)
-                    .height(6.dp)
-                    .background(color, RoundedCornerShape(3.dp)),
+                    .height(RepDimens.Dp6)
+                    .background(color, RoundedCornerShape(RepDimens.Dp3)),
             )
         }
     }
@@ -345,16 +348,16 @@ private fun FocusMetric(
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp10),
     ) {
         Box(
             modifier = Modifier
-                .size(36.dp)
-                .clip(RoundedCornerShape(6.dp))
+                .size(RepDimens.Dp36)
+                .clip(RoundedCornerShape(RepDimens.Dp6))
                 .background(if (accent) RepColors.Volt.copy(alpha = 0.14f) else RepColors.SurfaceHighest),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, contentDescription = null, tint = if (accent) RepColors.Volt else RepColors.OnVariant, modifier = Modifier.size(20.dp))
+            Icon(icon, contentDescription = null, tint = if (accent) RepColors.Volt else RepColors.OnVariant, modifier = Modifier.size(RepDimens.Dp20))
         }
         Column {
             Label(label)
@@ -370,22 +373,22 @@ private fun ActivitySummary(
     onHistory: () -> Unit,
 ) {
     HudPanel {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            SummaryStat("Workouts", stats.totalWorkouts.toString(), Modifier.weight(1f))
-            SummaryStat("Reps", compactNumber(stats.totalReps), Modifier.weight(1f), accent = true)
-            SummaryStat("Streak", stats.currentStreakDays.toString(), Modifier.weight(1f), icon = Icons.Filled.LocalFireDepartment)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp10)) {
+            SummaryStat(stringResource(R.string.profile_workouts), stats.totalWorkouts.toString(), Modifier.weight(1f))
+            SummaryStat(stringResource(R.string.label_reps), compactNumber(stats.totalReps), Modifier.weight(1f), accent = true)
+            SummaryStat(stringResource(R.string.profile_streak), stats.currentStreakDays.toString(), Modifier.weight(1f), icon = Icons.Filled.LocalFireDepartment)
         }
-        Spacer(Modifier.height(18.dp))
-        SectionHeader("Recent Activity", action = if (stats.recentSessions.isEmpty()) null else "History", onAction = onHistory)
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(RepDimens.Dp18))
+        SectionHeader(stringResource(R.string.profile_recent_activity), action = if (stats.recentSessions.isEmpty()) null else stringResource(R.string.nav_history), onAction = onHistory)
+        Spacer(Modifier.height(RepDimens.Dp10))
         if (stats.recentSessions.isEmpty()) {
             EmptyState(
-                title = "No saved workouts",
-                body = "Complete a tracked workout and your saved activity will appear here.",
+                title = stringResource(R.string.profile_empty_workouts_title),
+                body = stringResource(R.string.profile_empty_workouts_body),
                 icon = Icons.Filled.History,
             )
         } else {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(RepDimens.Dp12)) {
                 stats.recentSessions.forEach { session ->
                     RecentActivityRow(session = session, nowMillis = nowMillis, onClick = onHistory)
                 }
@@ -402,8 +405,8 @@ private fun SummaryStat(
     accent: Boolean = false,
     icon: ImageVector? = null,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(RepDimens.Dp4)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp4)) {
             Text(
                 value,
                 color = if (accent) RepColors.Volt else RepColors.OnSurface,
@@ -412,7 +415,7 @@ private fun SummaryStat(
                 maxLines = 1,
             )
             if (icon != null) {
-                Icon(icon, contentDescription = null, tint = RepColors.Volt, modifier = Modifier.size(18.dp))
+                Icon(icon, contentDescription = null, tint = RepColors.Volt, modifier = Modifier.size(RepDimens.Dp18))
             }
         }
         Label(label)
@@ -428,26 +431,26 @@ private fun RecentActivityRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(RepDimens.Dp8))
             .clickable(onClick = onClick)
             .background(RepColors.SurfaceHighest.copy(alpha = 0.45f))
-            .padding(12.dp),
+            .padding(RepDimens.Dp12),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp10)) {
             Box(
                 modifier = Modifier
-                    .size(36.dp)
+                    .size(RepDimens.Dp36)
                     .clip(CircleShape)
                     .background(RepColors.SurfaceHigh),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Filled.FitnessCenter, contentDescription = null, tint = RepColors.OnSurface, modifier = Modifier.size(18.dp))
+                Icon(Icons.Filled.FitnessCenter, contentDescription = null, tint = RepColors.OnSurface, modifier = Modifier.size(RepDimens.Dp18))
             }
             Column {
                 Text(session.exercise, color = RepColors.OnSurface, style = MaterialTheme.typography.bodyMedium)
-                Label("${session.totalReps} reps - ${formatDuration(session.durationSeconds)}")
+                Label(stringResource(R.string.profile_activity_summary, session.totalReps, formatDuration(session.durationSeconds)))
             }
         }
         Label(relativeActivityDate(session.startedAtMillis, nowMillis))
@@ -461,32 +464,32 @@ private fun ProfileActions(
     onHistory: () -> Unit,
     onPremium: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader("Account")
+    Column(verticalArrangement = Arrangement.spacedBy(RepDimens.Dp12)) {
+        SectionHeader(stringResource(R.string.profile_account))
         HudPanel {
             ActionRow(
-                title = "Personal setup",
-                value = "Edit",
+                title = stringResource(R.string.profile_personal_setup),
+                value = stringResource(R.string.action_edit),
                 icon = ProfileIcon,
                 onClick = onEditProfile,
             )
             ActionDivider()
             ActionRow(
-                title = "Workout history",
-                value = "${stats.totalWorkouts} saved",
+                title = stringResource(R.string.profile_workout_history),
+                value = stringResource(R.string.profile_saved_count, stats.totalWorkouts),
                 icon = Icons.Filled.History,
                 onClick = onHistory,
             )
             ActionDivider()
             ActionRow(
-                title = "Premium",
-                value = "Manage",
+                title = stringResource(R.string.premium_title),
+                value = stringResource(R.string.action_manage),
                 icon = Icons.Filled.CheckCircle,
                 onClick = onPremium,
             )
             ActionDivider()
             ActionRow(
-                title = "Average workout",
+                title = stringResource(R.string.profile_average_workout),
                 value = if (stats.averageWorkoutSeconds == 0L) "--" else formatDuration(stats.averageWorkoutSeconds),
                 icon = Icons.Outlined.Timer,
                 onClick = onHistory,
@@ -505,19 +508,19 @@ private fun ActionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(RepDimens.Dp6))
             .clickable(onClick = onClick)
-            .padding(vertical = 12.dp),
+            .padding(vertical = RepDimens.Dp12),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Icon(icon, contentDescription = null, tint = RepColors.OnVariant, modifier = Modifier.size(22.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp12)) {
+            Icon(icon, contentDescription = null, tint = RepColors.OnVariant, modifier = Modifier.size(RepDimens.Dp22))
             Text(title, color = RepColors.OnSurface, style = MaterialTheme.typography.bodyMedium)
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp6)) {
             Label(value)
-            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = RepColors.OnVariant, modifier = Modifier.size(18.dp))
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = RepColors.OnVariant, modifier = Modifier.size(RepDimens.Dp18))
         }
     }
 }
@@ -527,7 +530,7 @@ private fun ActionDivider() {
     Spacer(
         Modifier
             .fillMaxWidth()
-            .height(1.dp)
+            .height(RepDimens.Dp1)
             .background(RepColors.Outline.copy(alpha = 0.35f)),
     )
 }
@@ -546,10 +549,10 @@ private fun StatusPill(
     }
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(4.dp))
+            .clip(RoundedCornerShape(RepDimens.Dp4))
             .background(color.copy(alpha = 0.12f))
-            .border(1.dp, color.copy(alpha = 0.28f), RoundedCornerShape(4.dp))
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .border(RepDimens.Dp1, color.copy(alpha = 0.28f), RoundedCornerShape(RepDimens.Dp4))
+            .padding(horizontal = RepDimens.Dp8, vertical = RepDimens.Dp4),
     ) {
         Text(text.uppercase(Locale.US), color = color, style = MaterialTheme.typography.labelSmall)
     }
@@ -559,34 +562,37 @@ private fun PersonalProfile.hasBaselineData(): Boolean {
     return gender != null || age != null || height != null || weight != null
 }
 
+@Composable
 private fun GenderSelection?.shortLabel(): String {
     return when (this) {
-        GenderSelection.Male -> "M"
-        GenderSelection.Female -> "F"
-        GenderSelection.NonBinary -> "NB"
-        GenderSelection.PreferNotToSay -> "--"
-        null -> "--"
+        GenderSelection.Male -> stringResource(R.string.profile_gender_m)
+        GenderSelection.Female -> stringResource(R.string.profile_gender_f)
+        GenderSelection.NonBinary -> stringResource(R.string.profile_gender_nb)
+        GenderSelection.PreferNotToSay -> stringResource(R.string.placeholder_empty)
+        null -> stringResource(R.string.placeholder_empty)
     }
 }
 
+@Composable
 private fun compactNumber(value: Int): String {
     if (value < 1_000) return value.toString()
     val thousands = value / 1_000f
     return if (value % 1_000 == 0) {
-        "${value / 1_000}k"
+        stringResource(R.string.compact_thousands_int, value / 1_000)
     } else {
-        String.format(Locale.US, "%.1fk", thousands)
+        stringResource(R.string.compact_thousands_decimal, thousands)
     }
 }
 
+@Composable
 private fun relativeActivityDate(millis: Long, nowMillis: Long): String {
     val today = dayStart(nowMillis)
     val activityDay = dayStart(millis)
     val daysAgo = ((today - activityDay) / DayMillis).coerceAtLeast(0)
     return when (daysAgo) {
-        0L -> "Today"
-        1L -> "Yesterday"
-        in 2L..6L -> "${daysAgo}d ago"
+        0L -> stringResource(R.string.profile_today)
+        1L -> stringResource(R.string.profile_yesterday)
+        in 2L..6L -> stringResource(R.string.profile_days_ago, daysAgo)
         else -> formatShortDate(millis)
     }
 }

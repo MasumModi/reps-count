@@ -1,5 +1,7 @@
 package com.repcount.app.ui.screens
 
+import com.repcount.app.ui.design.RepDimens
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,8 +34,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import com.repcount.app.R
 import com.repcount.app.domain.workout.WorkoutSession
 import com.repcount.app.ui.components.AppFrame
 import com.repcount.app.ui.components.EmptyState
@@ -55,9 +58,12 @@ fun HistoryScreen(
     onStartWorkout: () -> Unit,
     onProfile: () -> Unit,
 ) {
-    var filter by remember { mutableStateOf("Week") }
+    val weekFilter = stringResource(R.string.history_filter_week)
+    val monthFilter = stringResource(R.string.history_filter_month)
+    val yearFilter = stringResource(R.string.history_filter_year)
+    var filter by remember { mutableStateOf(weekFilter) }
     AppFrame(
-        title = "RepCount",
+        title = stringResource(R.string.app_name),
         onBack = onBack,
         trailingIcon = SearchIcon,
         activeNav = NavItem.History,
@@ -68,26 +74,26 @@ fun HistoryScreen(
     ) {
         LazyColumn(
             contentPadding = PaddingValues(RepSpacing.Gutter),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(RepDimens.Dp16),
         ) {
             item {
                 SearchChrome()
             }
             item {
                 SegmentedFilter(
-                    values = listOf("Week", "Month", "Year"),
+                    values = listOf(weekFilter, monthFilter, yearFilter),
                     selected = filter,
                     onSelected = { filter = it },
                 )
             }
             item {
-                Label("This $filter")
+                Label(stringResource(R.string.history_this_filter, filter))
             }
             if (sessions.isEmpty()) {
                 item {
                     EmptyState(
-                        title = "No workout history",
-                        body = "Finish a tracked squat workout and it will show up here with set telemetry.",
+                        title = stringResource(R.string.history_empty_title),
+                        body = stringResource(R.string.history_empty_body),
                         icon = Icons.Outlined.Timeline,
                     )
                 }
@@ -105,14 +111,14 @@ private fun SearchChrome() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(52.dp)
-            .border(1.dp, RepColors.Outline.copy(alpha = 0.55f), RoundedCornerShape(8.dp))
-            .padding(horizontal = 14.dp),
+            .height(RepDimens.Dp52)
+            .border(RepDimens.Dp1, RepColors.Outline.copy(alpha = 0.55f), RoundedCornerShape(RepDimens.Dp8))
+            .padding(horizontal = RepDimens.Dp14),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp10),
     ) {
         Icon(Icons.Outlined.Search, contentDescription = null, tint = RepColors.OnVariant)
-        Text("Search workout history...", color = RepColors.OnVariant.copy(alpha = 0.72f), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.history_search_placeholder), color = RepColors.OnVariant.copy(alpha = 0.72f), style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -120,28 +126,28 @@ private fun SearchChrome() {
 private fun HistoryCard(session: WorkoutSession) {
     HudPanel {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp12)) {
                 Box(
                     modifier = Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .size(RepDimens.Dp44)
+                        .clip(RoundedCornerShape(RepDimens.Dp8))
                         .background(RepColors.SurfaceHighest),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(Icons.Filled.FitnessCenter, contentDescription = null, tint = RepColors.Volt)
                 }
                 Column {
-                    Text("Leg Day", color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Label("${formatDuration(session.durationSeconds)} - ${session.totalReps} reps")
+                    Text(stringResource(R.string.history_default_workout_title), color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Label(stringResource(R.string.history_duration_reps, formatDuration(session.durationSeconds), session.totalReps))
                 }
             }
             Label(formatDateTime(session.startedAtMillis))
         }
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(RepDimens.Dp14))
         TelemetryBars(
             values = session.setReps.map { it / session.targetReps.toFloat().coerceAtLeast(1f) }.ifEmpty { listOf(0.3f, 0.5f, 0.7f) },
             activeIndex = session.setReps.indices.maxByOrNull { session.setReps[it] },
-            height = 34.dp,
+            height = RepDimens.Dp34,
         )
     }
 }

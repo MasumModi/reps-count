@@ -1,5 +1,7 @@
 package com.repcount.app.ui.screens
 
+import com.repcount.app.ui.design.RepDimens
+
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.SystemClock
@@ -41,10 +43,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.repcount.app.R
 import com.repcount.app.domain.workout.WorkoutConfig
 import com.repcount.app.domain.tracking.BodyPose
 import com.repcount.app.domain.tracking.PoseMetrics
@@ -89,6 +92,22 @@ fun ActiveTrackingScreen(
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    val fullBodyInFrame = stringResource(R.string.tracking_full_body_in_frame)
+    val three = stringResource(R.string.tracking_three)
+    val two = stringResource(R.string.tracking_two)
+    val one = stringResource(R.string.tracking_one)
+    val go = stringResource(R.string.tracking_go)
+    val ready = stringResource(R.string.tracking_ready)
+    val pausedText = stringResource(R.string.tracking_paused)
+    val holdStill = stringResource(R.string.tracking_hold_still)
+    val goLower = stringResource(R.string.tracking_go_lower)
+    val goodRep = stringResource(R.string.tracking_good_rep)
+    val setComplete = stringResource(R.string.tracking_set_complete)
+    val workoutCompleted = stringResource(R.string.tracking_workout_completed)
+    val userNotDetected = stringResource(R.string.tracking_user_not_detected)
+    val poseTrackerUnavailable = stringResource(R.string.tracking_pose_tracker_unavailable)
+    val frontCameraActive = stringResource(R.string.cd_front_camera_active)
+    val startingIn3 = stringResource(R.string.tracking_starting_in, 3)
     var hasCameraPermission by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
     }
@@ -103,7 +122,7 @@ fun ActiveTrackingScreen(
             RepCounterOutput(
                 repCount = 0,
                 phase = SquatPhase.WAITING_FOR_BODY,
-                message = "Full body in frame",
+                message = fullBodyInFrame,
                 completedRep = false,
                 averageKneeAngle = null,
                 depthPercent = null,
@@ -114,8 +133,18 @@ fun ActiveTrackingScreen(
     var paused by remember(setIndex) { mutableStateOf(false) }
     var setFinished by remember(setIndex) { mutableStateOf(false) }
     var pendingSetCompletionReps by remember(setIndex) { mutableStateOf<Int?>(null) }
+    val completionCue = if (setIndex >= config.targetSets) {
+        stringResource(R.string.tracking_completed_spoken, pendingSetCompletionReps ?: 0)
+    } else {
+        stringResource(R.string.tracking_set_complete_spoken, pendingSetCompletionReps ?: 0)
+    }
     var readiness by remember(setIndex) { mutableStateOf(TrackingReadiness.WaitingForBody) }
     var countdownSeconds by remember(setIndex) { mutableIntStateOf(3) }
+    val countdownStatusText = countdownMessage(
+        seconds = countdownSeconds,
+        go = go,
+        startingIn = stringResource(R.string.tracking_starting_in, countdownSeconds),
+    )
     var lastUserNotDetectedCueAtMillis by remember(setIndex) { mutableStateOf(0L) }
     var trackingError by remember { mutableStateOf<String?>(null) }
     var ttsReady by remember { mutableStateOf(false) }
@@ -139,7 +168,7 @@ fun ActiveTrackingScreen(
     }
     LaunchedEffect(readiness, paused, setIndex) {
         if (readiness != TrackingReadiness.CountingDown || paused) return@LaunchedEffect
-        for ((number, word) in listOf(3 to "Three", 2 to "Two", 1 to "One")) {
+        for ((number, word) in listOf(3 to three, 2 to two, 1 to one)) {
             val stepStartedAtMillis = SystemClock.elapsedRealtime()
             countdownSeconds = number
             if (currentAudioCues && currentTtsReady) {
@@ -150,17 +179,17 @@ fun ActiveTrackingScreen(
         }
         countdownSeconds = 0
         if (currentAudioCues && currentTtsReady) {
-            tts.speak("Go", TextToSpeech.QUEUE_FLUSH, null, "countdown-$setIndex-go")
+            tts.speak(go, TextToSpeech.QUEUE_FLUSH, null, "countdown-$setIndex-go")
         }
         counter.resetTrackingState()
         readiness = TrackingReadiness.Tracking
-        output = output.copy(message = "Ready")
+        output = output.copy(message = ready)
     }
     LaunchedEffect(pendingSetCompletionReps, setIndex, config.targetSets) {
         val completedReps = pendingSetCompletionReps ?: return@LaunchedEffect
         if (currentAudioCues && currentTtsReady) {
             tts.speakAndAwait(
-                text = completionCue(completedReps, setIndex, config.targetSets),
+                text = completionCue,
                 utteranceId = "completion-$setIndex-$completedReps",
             )
             delay(250L)
@@ -171,18 +200,18 @@ fun ActiveTrackingScreen(
     }
 
     val statusText = when {
-        paused -> "Paused"
+        paused -> pausedText
         pendingSetCompletionReps != null -> output.message
-        readiness == TrackingReadiness.WaitingForBody && !metrics.visible -> "Full body in frame"
-        readiness == TrackingReadiness.WaitingForBody -> "Hold still"
-        readiness == TrackingReadiness.CountingDown -> countdownMessage(countdownSeconds)
+        readiness == TrackingReadiness.WaitingForBody && !metrics.visible -> fullBodyInFrame
+        readiness == TrackingReadiness.WaitingForBody -> holdStill
+        readiness == TrackingReadiness.CountingDown -> countdownStatusText
         else -> output.message
     }
-    val statusDanger = statusText == "Go lower" || statusText == "Full body in frame"
-    val statusAccent = statusText == "Good rep" ||
-        statusText == "Set complete" ||
-        statusText == "Workout completed" ||
-        statusText == "Go"
+    val statusDanger = statusText == goLower || statusText == fullBodyInFrame
+    val statusAccent = statusText == goodRep ||
+        statusText == setComplete ||
+        statusText == workoutCompleted ||
+        statusText == go
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         if (hasCameraPermission) {
@@ -212,7 +241,7 @@ fun ActiveTrackingScreen(
                         }
                         readiness = TrackingReadiness.WaitingForBody
                         countdownSeconds = 3
-                        output = output.copy(message = "Full body in frame")
+                        output = output.copy(message = fullBodyInFrame)
                         val nowMillis = SystemClock.elapsedRealtime()
                         if (
                             currentAudioCues &&
@@ -220,7 +249,7 @@ fun ActiveTrackingScreen(
                             nowMillis - lastUserNotDetectedCueAtMillis >= USER_NOT_DETECTED_CUE_INTERVAL_MILLIS
                         ) {
                             lastUserNotDetectedCueAtMillis = nowMillis
-                            tts.speak("User not detected", TextToSpeech.QUEUE_FLUSH, null, "user-not-detected-$nowMillis")
+                            tts.speak(userNotDetected, TextToSpeech.QUEUE_FLUSH, null, "user-not-detected-$nowMillis")
                         }
                         return@CameraPoseView
                     }
@@ -228,12 +257,14 @@ fun ActiveTrackingScreen(
                     if (readiness == TrackingReadiness.WaitingForBody) {
                         readiness = TrackingReadiness.CountingDown
                         countdownSeconds = 3
-                        output = output.copy(message = "Starting in 3")
+                        output = output.copy(message = startingIn3)
                         return@CameraPoseView
                     }
 
                     if (readiness == TrackingReadiness.CountingDown) {
-                        output = output.copy(message = countdownMessage(countdownSeconds))
+                        output = output.copy(
+                            message = countdownStatusText,
+                        )
                         return@CameraPoseView
                     }
 
@@ -250,12 +281,12 @@ fun ActiveTrackingScreen(
                     if (!setFinished && nextOutput.repCount >= config.targetReps) {
                         setFinished = true
                         output = nextOutput.copy(
-                            message = if (setIndex >= config.targetSets) "Workout completed" else "Set complete",
+                            message = if (setIndex >= config.targetSets) workoutCompleted else setComplete,
                         )
                         pendingSetCompletionReps = nextOutput.repCount
                     }
                 },
-                onError = { trackingError = it.localizedMessage ?: "Pose tracker unavailable" },
+                onError = { trackingError = it.localizedMessage ?: poseTrackerUnavailable },
             )
             PoseSkeletonOverlay(pose = pose, modifier = Modifier.fillMaxSize())
         } else {
@@ -285,15 +316,15 @@ fun ActiveTrackingScreen(
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
                 TrackingMetricPanel(
-                    label = "Barbell Squat",
+                    label = stringResource(R.string.tracking_barbell_squat),
                     primary = repCount.toString(),
-                    secondary = "Reps",
+                    secondary = stringResource(R.string.label_reps),
                     accent = true,
                 )
                 TrackingMetricPanel(
-                    label = "Set",
+                    label = stringResource(R.string.tracking_set),
                     primary = setIndex.toString(),
-                    secondary = "/${config.targetSets}",
+                    secondary = stringResource(R.string.tracking_target_sets, config.targetSets),
                     alignEnd = true,
                 )
             }
@@ -304,25 +335,25 @@ fun ActiveTrackingScreen(
                     danger = statusDanger,
                     accent = statusAccent,
                 )
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(RepDimens.Dp10))
                 trackingError?.let {
                     StatusPill(text = it, danger = true)
                 }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(RepDimens.Dp12)) {
                 AngleStrip(metrics = metrics, paused = paused)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    IconTileButton(StopIcon, "End workout", danger = true, onClick = { onEndWorkout(repCount) })
+                    IconTileButton(StopIcon, stringResource(R.string.cd_end_workout), danger = true, onClick = { onEndWorkout(repCount) })
                     IconTileButton(
                         icon = if (paused) PlayIcon else PauseIcon,
-                        contentDescription = if (paused) "Resume" else "Pause",
-                        modifier = Modifier.size(88.dp),
+                        contentDescription = if (paused) stringResource(R.string.cd_resume) else stringResource(R.string.cd_pause),
+                        modifier = Modifier.size(RepDimens.Dp88),
                         selected = true,
                         onClick = { paused = !paused },
                     )
-                    IconTileButton(Icons.Outlined.Cameraswitch, "Front camera active", onClick = {
-                        trackingError = "Front camera active"
+                    IconTileButton(Icons.Outlined.Cameraswitch, frontCameraActive, onClick = {
+                        trackingError = frontCameraActive
                     })
                 }
             }
@@ -345,9 +376,9 @@ private fun TrackingMetricPanel(
     ) {
         Column(horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start) {
             Label(label, accent = accent)
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp8)) {
                 Text(primary, color = if (accent) RepColors.Volt else RepColors.OnSurface, style = MaterialTheme.typography.displayLarge)
-                Text(secondary, color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 10.dp))
+                Text(secondary, color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = RepDimens.Dp10))
             }
         }
     }
@@ -358,7 +389,7 @@ private fun AngleStrip(metrics: PoseMetrics, paused: Boolean) {
     HudPanel(modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column {
-                Label("Depth Signal")
+                Label(stringResource(R.string.tracking_depth_signal))
                 Text(
                     metrics.depthLabel(),
                     color = RepColors.OnSurface,
@@ -366,9 +397,9 @@ private fun AngleStrip(metrics: PoseMetrics, paused: Boolean) {
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
-                Label(if (paused) "Mode" else "Confidence")
+                Label(if (paused) stringResource(R.string.tracking_mode) else stringResource(R.string.tracking_confidence))
                 Text(
-                    if (paused) "PAUSED" else "${(metrics.confidence * 100).toInt()}%",
+                    if (paused) stringResource(R.string.tracking_paused_caps) else stringResource(R.string.profile_percent, (metrics.confidence * 100).toInt()),
                     color = if (metrics.visible) RepColors.Volt else RepColors.OnVariant,
                     style = MaterialTheme.typography.titleMedium,
                 )
@@ -377,26 +408,19 @@ private fun AngleStrip(metrics: PoseMetrics, paused: Boolean) {
     }
 }
 
+@Composable
 private fun PoseMetrics.depthLabel(): String {
     val hipRatio = hipToKneeRatio
     val angle = averageKneeAngle
     return when {
-        hipRatio != null && angle != null -> "${angle.toInt()}° knee - hip ${String.format(Locale.US, "%.2f", hipRatio)}"
-        angle != null -> "${angle.toInt()}° knee angle"
-        else -> "Waiting for landmarks"
+        hipRatio != null && angle != null -> stringResource(R.string.tracking_knee_hip, angle.toInt(), String.format(Locale.US, "%.2f", hipRatio))
+        angle != null -> stringResource(R.string.tracking_knee_angle, angle.toInt())
+        else -> stringResource(R.string.tracking_waiting_for_landmarks)
     }
 }
 
-private fun countdownMessage(seconds: Int): String {
-    return if (seconds <= 0) "Go" else "Starting in $seconds"
-}
-
-private fun completionCue(reps: Int, setIndex: Int, targetSets: Int): String {
-    return if (setIndex >= targetSets) {
-        "$reps. Workout completed."
-    } else {
-        "$reps. Set complete."
-    }
+private fun countdownMessage(seconds: Int, go: String, startingIn: String): String {
+    return if (seconds <= 0) go else startingIn
 }
 
 private suspend fun TextToSpeech.speakAndAwait(text: String, utteranceId: String): Boolean {
@@ -446,17 +470,17 @@ private suspend fun TextToSpeech.speakAndAwait(text: String, utteranceId: String
 @Composable
 private fun PermissionGate(onRequest: () -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        HudPanel(modifier = Modifier.padding(24.dp)) {
-            Icon(CameraIcon, contentDescription = null, tint = RepColors.Volt, modifier = Modifier.size(34.dp))
-            Spacer(Modifier.height(12.dp))
-            Text("Camera Access Required", color = RepColors.OnSurface, style = MaterialTheme.typography.headlineMedium)
+        HudPanel(modifier = Modifier.padding(RepDimens.Dp24)) {
+            Icon(CameraIcon, contentDescription = null, tint = RepColors.Volt, modifier = Modifier.size(RepDimens.Dp34))
+            Spacer(Modifier.height(RepDimens.Dp12))
+            Text(stringResource(R.string.tracking_camera_required), color = RepColors.OnSurface, style = MaterialTheme.typography.headlineMedium)
             Text(
-                "RepCount uses the front camera for on-device pose tracking. Video is not saved.",
+                stringResource(R.string.tracking_camera_required_body),
                 color = RepColors.OnVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )
-            Spacer(Modifier.height(18.dp))
-            PrimaryActionButton("Allow Camera", CameraIcon, Modifier.fillMaxWidth(), onClick = onRequest)
+            Spacer(Modifier.height(RepDimens.Dp18))
+            PrimaryActionButton(stringResource(R.string.action_allow_camera), CameraIcon, Modifier.fillMaxWidth(), onClick = onRequest)
         }
     }
 }

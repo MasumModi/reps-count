@@ -1,4 +1,4 @@
-package com.repcount.app.profile
+package com.repcount.app.domain.profile
 
 import java.util.Locale
 import kotlin.math.roundToInt

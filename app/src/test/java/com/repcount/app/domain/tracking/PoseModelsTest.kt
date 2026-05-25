@@ -1,4 +1,4 @@
-package com.repcount.app.tracking
+package com.repcount.app.domain.tracking
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

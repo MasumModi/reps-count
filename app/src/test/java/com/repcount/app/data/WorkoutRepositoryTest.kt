@@ -1,5 +1,9 @@
 package com.repcount.app.data
 
+import com.repcount.app.domain.workout.CompletedWorkout
+import com.repcount.app.domain.workout.WorkoutConfig
+import com.repcount.app.domain.workout.WorkoutSession
+import com.repcount.app.domain.workout.WorkoutStatsCalculator
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first

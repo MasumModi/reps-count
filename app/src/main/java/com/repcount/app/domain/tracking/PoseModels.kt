@@ -1,4 +1,4 @@
-package com.repcount.app.tracking
+package com.repcount.app.domain.tracking
 
 import kotlin.math.abs
 import kotlin.math.acos

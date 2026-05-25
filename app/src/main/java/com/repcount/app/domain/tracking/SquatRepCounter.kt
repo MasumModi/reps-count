@@ -1,4 +1,4 @@
-package com.repcount.app.tracking
+package com.repcount.app.domain.tracking
 
 enum class SquatPhase {
     WAITING_FOR_BODY,

@@ -45,11 +45,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import com.repcount.app.data.WorkoutConfig
-import com.repcount.app.tracking.BodyPose
-import com.repcount.app.tracking.PoseMetrics
-import com.repcount.app.tracking.RepCounterOutput
-import com.repcount.app.tracking.SquatRepCounter
+import com.repcount.app.domain.workout.WorkoutConfig
+import com.repcount.app.domain.tracking.BodyPose
+import com.repcount.app.domain.tracking.PoseMetrics
+import com.repcount.app.domain.tracking.RepCounterOutput
+import com.repcount.app.domain.tracking.SquatPhase
+import com.repcount.app.domain.tracking.SquatRepCounter
 import com.repcount.app.ui.components.CameraIcon
 import com.repcount.app.ui.components.GhostActionButton
 import com.repcount.app.ui.components.HudPanel
@@ -101,7 +102,7 @@ fun ActiveTrackingScreen(
         mutableStateOf(
             RepCounterOutput(
                 repCount = 0,
-                phase = com.repcount.app.tracking.SquatPhase.WAITING_FOR_BODY,
+                phase = SquatPhase.WAITING_FOR_BODY,
                 message = "Full body in frame",
                 completedRep = false,
                 averageKneeAngle = null,

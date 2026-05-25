@@ -1,4 +1,4 @@
-package com.repcount.app.tracking
+package com.repcount.app.data.tracking
 
 import android.os.Handler
 import android.os.Looper
@@ -10,6 +10,8 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.pose.PoseLandmark
 import com.google.mlkit.vision.pose.accurate.AccuratePoseDetectorOptions
 import com.google.mlkit.vision.pose.PoseDetection
+import com.repcount.app.domain.tracking.BodyPose
+import com.repcount.app.domain.tracking.PosePoint
 import java.util.concurrent.Executor
 import java.util.concurrent.atomic.AtomicBoolean
 

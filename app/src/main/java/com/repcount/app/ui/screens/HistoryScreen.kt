@@ -34,7 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.repcount.app.data.WorkoutSession
+import com.repcount.app.domain.workout.WorkoutSession
 import com.repcount.app.ui.components.AppFrame
 import com.repcount.app.ui.components.EmptyState
 import com.repcount.app.ui.components.HudPanel
@@ -53,6 +53,7 @@ fun HistoryScreen(
     sessions: List<WorkoutSession>,
     onBack: () -> Unit,
     onStartWorkout: () -> Unit,
+    onProfile: () -> Unit,
 ) {
     var filter by remember { mutableStateOf("Week") }
     AppFrame(
@@ -63,7 +64,7 @@ fun HistoryScreen(
         onHome = onBack,
         onHistory = {},
         onWorkout = onStartWorkout,
-        onProfile = onBack,
+        onProfile = onProfile,
     ) {
         LazyColumn(
             contentPadding = PaddingValues(RepSpacing.Gutter),

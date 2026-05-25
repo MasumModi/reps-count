@@ -27,9 +27,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.repcount.app.tracking.BodyPose
-import com.repcount.app.tracking.PoseAnalyzer
-import com.repcount.app.tracking.PosePoint
+import com.repcount.app.domain.tracking.BodyPose
+import com.repcount.app.data.tracking.PoseAnalyzer
+import com.repcount.app.domain.tracking.PosePoint
 import com.repcount.app.ui.design.RepColors
 import java.util.concurrent.Executors
 import kotlin.math.max

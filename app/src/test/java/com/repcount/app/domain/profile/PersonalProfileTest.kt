@@ -1,4 +1,4 @@
-package com.repcount.app.profile
+package com.repcount.app.domain.profile
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

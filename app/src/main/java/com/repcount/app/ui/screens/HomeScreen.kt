@@ -44,8 +44,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.repcount.app.data.WorkoutSession
-import com.repcount.app.data.WorkoutStatsCalculator
+import com.repcount.app.domain.workout.WorkoutSession
+import com.repcount.app.domain.workout.WorkoutStatsCalculator
 import com.repcount.app.ui.components.AppFrame
 import com.repcount.app.ui.components.EmptyState
 import com.repcount.app.ui.components.FireIcon
@@ -67,6 +67,7 @@ fun HomeScreen(
     sessions: List<WorkoutSession>,
     onStartWorkout: () -> Unit,
     onHistory: () -> Unit,
+    onProfile: () -> Unit,
     onPremium: () -> Unit,
 ) {
     val stats = remember(sessions) { WorkoutStatsCalculator.dashboardStats(sessions) }
@@ -78,7 +79,7 @@ fun HomeScreen(
         onHome = {},
         onHistory = onHistory,
         onWorkout = onStartWorkout,
-        onProfile = onPremium,
+        onProfile = onProfile,
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),

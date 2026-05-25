@@ -86,6 +86,8 @@ fun OnboardingScreen(onComplete: () -> Unit) {
                     .padding(RepSpacing.Gutter),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                StatusPill(text = pages[currentPage].status, accent = true)
+                Spacer(Modifier.height(24.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     pages.indices.forEach { index ->
                         Box(
@@ -138,12 +140,10 @@ private fun OnboardingPageContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = RepSpacing.Gutter)
-                .padding(top = 96.dp, bottom = 174.dp),
+                .padding(top = 96.dp, bottom = 208.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Bottom,
         ) {
-            StatusPill(text = page.status, accent = true)
-            Spacer(Modifier.height(18.dp))
             Text(
                 page.title,
                 color = RepColors.OnSurface,

@@ -1,4 +1,4 @@
-package com.repcount.app.settings
+package com.repcount.app.data.settings
 
 import android.content.Context
 import androidx.datastore.preferences.core.Preferences
@@ -7,11 +7,11 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.repcount.app.profile.GenderSelection
-import com.repcount.app.profile.HeightValue
-import com.repcount.app.profile.PersonalProfile
-import com.repcount.app.profile.PersonalProfileRules
-import com.repcount.app.profile.WeightValue
+import com.repcount.app.domain.profile.GenderSelection
+import com.repcount.app.domain.profile.HeightValue
+import com.repcount.app.domain.profile.PersonalProfile
+import com.repcount.app.domain.profile.PersonalProfileRules
+import com.repcount.app.domain.profile.WeightValue
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 

@@ -5,7 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import com.repcount.app.data.RepCountDatabase
 import com.repcount.app.data.WorkoutRepository
-import com.repcount.app.settings.SettingsRepository
+import com.repcount.app.data.settings.SettingsRepository
 import com.repcount.app.ui.RepCountApp
 import com.repcount.app.ui.design.RepCountTheme
 

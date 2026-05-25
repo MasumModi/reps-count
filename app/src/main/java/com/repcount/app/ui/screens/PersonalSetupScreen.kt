@@ -52,13 +52,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.repcount.app.profile.GenderSelection
-import com.repcount.app.profile.HeightUnit
-import com.repcount.app.profile.HeightValue
-import com.repcount.app.profile.PersonalProfile
-import com.repcount.app.profile.PersonalProfileRules
-import com.repcount.app.profile.WeightUnit
-import com.repcount.app.profile.WeightValue
+import com.repcount.app.domain.profile.GenderSelection
+import com.repcount.app.domain.profile.HeightUnit
+import com.repcount.app.domain.profile.HeightValue
+import com.repcount.app.domain.profile.PersonalProfile
+import com.repcount.app.domain.profile.PersonalProfileRules
+import com.repcount.app.domain.profile.WeightUnit
+import com.repcount.app.domain.profile.WeightValue
 import com.repcount.app.ui.components.AddIcon
 import com.repcount.app.ui.components.CheckIcon
 import com.repcount.app.ui.components.ForwardIcon
@@ -80,19 +80,28 @@ import kotlin.math.abs
 
 @Composable
 fun PersonalSetupScreen(
+    initialProfile: PersonalProfile = PersonalProfile(),
     onBackToOnboarding: () -> Unit,
     onComplete: (PersonalProfile) -> Unit,
 ) {
     var step by rememberSaveable { mutableStateOf(PersonalSetupStep.Gender) }
-    var gender by rememberSaveable { mutableStateOf<GenderSelection?>(null) }
-    var ageValue by rememberSaveable { mutableIntStateOf(PersonalProfileRules.defaultAge) }
-    var selectedAge by rememberSaveable { mutableStateOf<Int?>(null) }
-    var heightCentimetersValue by rememberSaveable { mutableIntStateOf(PersonalProfileRules.defaultHeightCentimeters) }
-    var selectedHeightCentimeters by rememberSaveable { mutableStateOf<Int?>(null) }
-    var heightUnit by rememberSaveable { mutableStateOf(HeightUnit.Imperial) }
-    var weightGramsValue by rememberSaveable { mutableIntStateOf(PersonalProfileRules.defaultWeightGrams) }
-    var selectedWeightGrams by rememberSaveable { mutableStateOf<Int?>(null) }
-    var weightUnit by rememberSaveable { mutableStateOf(WeightUnit.Pounds) }
+    var gender by rememberSaveable { mutableStateOf(initialProfile.gender) }
+    var ageValue by rememberSaveable { mutableIntStateOf(initialProfile.age ?: PersonalProfileRules.defaultAge) }
+    var selectedAge by rememberSaveable { mutableStateOf(initialProfile.age) }
+    var heightCentimetersValue by rememberSaveable {
+        mutableIntStateOf(initialProfile.height?.centimeters ?: PersonalProfileRules.defaultHeightCentimeters)
+    }
+    var selectedHeightCentimeters by rememberSaveable { mutableStateOf(initialProfile.height?.centimeters) }
+    var heightUnit by rememberSaveable {
+        mutableStateOf(if (initialProfile.height != null) HeightUnit.Metric else HeightUnit.Imperial)
+    }
+    var weightGramsValue by rememberSaveable {
+        mutableIntStateOf(initialProfile.weight?.grams ?: PersonalProfileRules.defaultWeightGrams)
+    }
+    var selectedWeightGrams by rememberSaveable { mutableStateOf(initialProfile.weight?.grams) }
+    var weightUnit by rememberSaveable {
+        mutableStateOf(if (initialProfile.weight != null) WeightUnit.Kilograms else WeightUnit.Pounds)
+    }
 
     fun goBack() {
         step = when (step) {

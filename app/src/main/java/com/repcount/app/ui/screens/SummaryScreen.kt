@@ -26,8 +26,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.repcount.app.data.CompletedWorkout
-import com.repcount.app.data.WorkoutConfig
+import com.repcount.app.domain.workout.CompletedWorkout
+import com.repcount.app.domain.workout.WorkoutConfig
 import com.repcount.app.data.WorkoutRepository
 import com.repcount.app.ui.components.AppFrame
 import com.repcount.app.ui.components.GhostActionButton

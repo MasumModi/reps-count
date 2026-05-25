@@ -1,4 +1,4 @@
-package com.repcount.app.data
+package com.repcount.app.domain.workout
 
 data class WorkoutConfig(
     val exercise: String = "Squats",

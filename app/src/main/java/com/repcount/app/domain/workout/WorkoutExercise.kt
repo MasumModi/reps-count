@@ -1,44 +1,144 @@
 package com.repcount.app.domain.workout
 
-enum class ExerciseEquipment {
-    Bodyweight,
-    Dumbbell,
-}
-
-enum class ExerciseBodyArea {
-    UpperBody,
-    LowerBody,
-    Chest,
-    Triceps,
+enum class ExerciseCategory {
     Legs,
+    Chest,
+    Back,
+    Shoulders,
+    Arms,
+    Core,
 }
 
 enum class WorkoutExercise(
     val id: String,
     val displayName: String,
-    val equipment: ExerciseEquipment,
-    val bodyAreas: Set<ExerciseBodyArea>,
+    val category: ExerciseCategory,
     val aiTrackingSupported: Boolean,
 ) {
     Squats(
         id = "squats",
         displayName = "Squats",
-        equipment = ExerciseEquipment.Bodyweight,
-        bodyAreas = setOf(ExerciseBodyArea.LowerBody, ExerciseBodyArea.Legs),
-        aiTrackingSupported = true,
-    ),
-    PushUps(
-        id = "push_ups",
-        displayName = "Push-ups",
-        equipment = ExerciseEquipment.Bodyweight,
-        bodyAreas = setOf(ExerciseBodyArea.UpperBody, ExerciseBodyArea.Chest, ExerciseBodyArea.Triceps),
+        category = ExerciseCategory.Legs,
         aiTrackingSupported = true,
     ),
     Lunges(
         id = "lunges",
         displayName = "Lunges",
-        equipment = ExerciseEquipment.Bodyweight,
-        bodyAreas = setOf(ExerciseBodyArea.LowerBody, ExerciseBodyArea.Legs),
+        category = ExerciseCategory.Legs,
+        aiTrackingSupported = false,
+    ),
+    ReverseLunges(
+        id = "reverse_lunges",
+        displayName = "Reverse Lunges",
+        category = ExerciseCategory.Legs,
+        aiTrackingSupported = false,
+    ),
+    SplitSquats(
+        id = "split_squats",
+        displayName = "Split Squats",
+        category = ExerciseCategory.Legs,
+        aiTrackingSupported = false,
+    ),
+    PushUps(
+        id = "push_ups",
+        displayName = "Push-ups",
+        category = ExerciseCategory.Chest,
+        aiTrackingSupported = true,
+    ),
+    KneePushUps(
+        id = "knee_push_ups",
+        displayName = "Knee Push-ups",
+        category = ExerciseCategory.Chest,
+        aiTrackingSupported = false,
+    ),
+    InclinePushUps(
+        id = "incline_push_ups",
+        displayName = "Incline Push-ups",
+        category = ExerciseCategory.Chest,
+        aiTrackingSupported = false,
+    ),
+    WidePushUps(
+        id = "wide_push_ups",
+        displayName = "Wide Push-ups",
+        category = ExerciseCategory.Chest,
+        aiTrackingSupported = false,
+    ),
+    PullUps(
+        id = "pull_ups",
+        displayName = "Pull-ups",
+        category = ExerciseCategory.Back,
+        aiTrackingSupported = false,
+    ),
+    SupermanRaises(
+        id = "superman_raises",
+        displayName = "Superman Raises",
+        category = ExerciseCategory.Back,
+        aiTrackingSupported = false,
+    ),
+    BackExtensions(
+        id = "back_extensions",
+        displayName = "Back Extensions",
+        category = ExerciseCategory.Back,
+        aiTrackingSupported = false,
+    ),
+    PikePushUps(
+        id = "pike_push_ups",
+        displayName = "Pike Push-ups",
+        category = ExerciseCategory.Shoulders,
+        aiTrackingSupported = false,
+    ),
+    ShoulderTaps(
+        id = "shoulder_taps",
+        displayName = "Shoulder Taps",
+        category = ExerciseCategory.Shoulders,
+        aiTrackingSupported = false,
+    ),
+    WallShoulderTaps(
+        id = "wall_shoulder_taps",
+        displayName = "Wall Shoulder Taps",
+        category = ExerciseCategory.Shoulders,
+        aiTrackingSupported = false,
+    ),
+    TricepsDips(
+        id = "triceps_dips",
+        displayName = "Triceps Dips",
+        category = ExerciseCategory.Arms,
+        aiTrackingSupported = false,
+    ),
+    DiamondPushUps(
+        id = "diamond_push_ups",
+        displayName = "Diamond Push-ups",
+        category = ExerciseCategory.Arms,
+        aiTrackingSupported = false,
+    ),
+    PlankUpDowns(
+        id = "plank_up_downs",
+        displayName = "Plank Up-Downs",
+        category = ExerciseCategory.Arms,
+        aiTrackingSupported = false,
+    ),
+    SitUps(
+        id = "sit_ups",
+        displayName = "Sit-ups",
+        category = ExerciseCategory.Core,
+        aiTrackingSupported = false,
+    ),
+    Crunches(
+        id = "crunches",
+        displayName = "Crunches",
+        category = ExerciseCategory.Core,
+        aiTrackingSupported = false,
+    ),
+    LegRaises(
+        id = "leg_raises",
+        displayName = "Leg Raises",
+        category = ExerciseCategory.Core,
+        aiTrackingSupported = false,
+    ),
+    MountainClimbers(
+        id = "mountain_climbers",
+        displayName = "Mountain Climbers",
+        category = ExerciseCategory.Core,
         aiTrackingSupported = false,
     ),
     ;
@@ -67,26 +167,18 @@ object ExerciseCatalog {
     }
 
     fun filterExercises(
-        equipment: ExerciseEquipment? = null,
-        bodyArea: ExerciseBodyArea? = null,
-        aiSupportedOnly: Boolean = true,
+        category: ExerciseCategory? = null,
+        aiSupportedOnly: Boolean = false,
     ): List<WorkoutExercise> {
         return exercises.filter { exercise ->
             (!aiSupportedOnly || exercise.aiTrackingSupported) &&
-                (equipment == null || exercise.equipment == equipment) &&
-                (bodyArea == null || bodyArea in exercise.bodyAreas)
+                (category == null || exercise.category == category)
         }
     }
 
-    fun availableEquipmentFilters(aiSupportedOnly: Boolean = true): List<ExerciseEquipment> {
+    fun availableCategories(aiSupportedOnly: Boolean = false): List<ExerciseCategory> {
         return filterExercises(aiSupportedOnly = aiSupportedOnly)
-            .map { it.equipment }
-            .distinct()
-    }
-
-    fun availableBodyAreaFilters(aiSupportedOnly: Boolean = true): List<ExerciseBodyArea> {
-        return filterExercises(aiSupportedOnly = aiSupportedOnly)
-            .flatMap { it.bodyAreas }
+            .map { it.category }
             .distinct()
     }
 }

@@ -52,9 +52,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.repcount.app.R
-import com.repcount.app.domain.workout.ExerciseBodyArea
 import com.repcount.app.domain.workout.ExerciseCatalog
-import com.repcount.app.domain.workout.ExerciseEquipment
+import com.repcount.app.domain.workout.ExerciseCategory
 import com.repcount.app.domain.workout.RoutineExerciseConfig
 import com.repcount.app.domain.workout.WorkoutConfig
 import com.repcount.app.domain.workout.WorkoutExercise
@@ -125,6 +124,7 @@ fun WorkoutSetupScreen(
     }
     val filterOptions = exerciseFilterOptions()
     val filteredExercises = filteredExercises(selectedFilterKey)
+    val selectedExerciseVisible = selectedExercise in filteredExercises && selectedExercise.aiTrackingSupported
 
     AppFrame(
         title = stringResource(R.string.workout_setup_title),
@@ -157,9 +157,9 @@ fun WorkoutSetupScreen(
                     selectedFilterKey = selectedFilterKey,
                     onFilterSelected = { filterKey ->
                         selectedFilterKey = filterKey
-                        val visibleExercises = filteredExercises(filterKey)
-                        if (selectedExercise !in visibleExercises && visibleExercises.isNotEmpty()) {
-                            selectedExercise = visibleExercises.first()
+                        val supportedExercises = filteredExercises(filterKey).filter { it.aiTrackingSupported }
+                        if (selectedExercise !in supportedExercises && supportedExercises.isNotEmpty()) {
+                            selectedExercise = supportedExercises.first()
                         }
                     },
                     exercises = filteredExercises,
@@ -173,6 +173,7 @@ fun WorkoutSetupScreen(
                     onSetsChanged = { targetSets = it },
                     onRestChanged = { restSeconds = it },
                     onAudioCuesChanged = { audioCues = it },
+                    canStart = selectedExerciseVisible,
                     onStart = {
                         onStart(
                             WorkoutConfig(
@@ -231,6 +232,7 @@ private fun LazyListScope.quickStartItems(
     onSetsChanged: (Int) -> Unit,
     onRestChanged: (Int) -> Unit,
     onAudioCuesChanged: (Boolean) -> Unit,
+    canStart: Boolean,
     onStart: () -> Unit,
 ) {
     item {
@@ -263,6 +265,7 @@ private fun LazyListScope.quickStartItems(
             text = stringResource(R.string.action_start_ai_tracking),
             icon = StartIcon,
             modifier = Modifier.fillMaxWidth(),
+            enabled = canStart,
             onClick = onStart,
         )
     }
@@ -426,6 +429,7 @@ private fun ExercisePickerRow(
             ExerciseTile(
                 exercise = exercise,
                 selected = selectedExercise == exercise,
+                enabled = exercise.aiTrackingSupported,
                 onClick = { onExerciseSelected(exercise) },
             )
         }
@@ -436,6 +440,7 @@ private fun ExercisePickerRow(
 private fun ExerciseTile(
     exercise: WorkoutExercise,
     selected: Boolean,
+    enabled: Boolean,
     onClick: () -> Unit,
 ) {
     Column(
@@ -443,9 +448,17 @@ private fun ExerciseTile(
             .width(RepDimens.Dp132)
             .height(RepDimens.Dp132)
             .clip(RoundedCornerShape(RepDimens.Dp8))
-            .clickable(onClick = onClick)
-            .background(if (selected) RepColors.SurfaceHighest else RepColors.Surface)
-            .border(RepDimens.Dp1, if (selected) RepColors.Volt else RepColors.Outline.copy(alpha = 0.55f), RoundedCornerShape(RepDimens.Dp8))
+            .clickable(enabled = enabled, onClick = onClick)
+            .background(if (selected) RepColors.SurfaceHighest else RepColors.Surface.copy(alpha = if (enabled) 1f else 0.72f))
+            .border(
+                RepDimens.Dp1,
+                when {
+                    selected -> RepColors.Volt
+                    enabled -> RepColors.Outline.copy(alpha = 0.55f)
+                    else -> RepColors.Outline.copy(alpha = 0.28f)
+                },
+                RoundedCornerShape(RepDimens.Dp8),
+            )
             .padding(RepDimens.Dp14),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -456,11 +469,27 @@ private fun ExerciseTile(
                 .background(if (selected) RepColors.Volt.copy(alpha = 0.16f) else RepColors.SurfaceHighest),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(exerciseIcon(exercise), contentDescription = null, tint = if (selected) RepColors.Volt else RepColors.OnVariant)
+            Icon(
+                exerciseIcon(exercise),
+                contentDescription = null,
+                tint = when {
+                    selected -> RepColors.Volt
+                    enabled -> RepColors.OnVariant
+                    else -> RepColors.OnVariant.copy(alpha = 0.45f)
+                },
+            )
         }
         Column {
-            Label(exercise.equipmentLabel())
-            Text(exercise.label(), color = if (selected) RepColors.Volt else RepColors.OnSurface, style = MaterialTheme.typography.titleMedium)
+            Label(if (enabled) exercise.categoryLabel() else stringResource(R.string.workout_tracking_soon))
+            Text(
+                exercise.label(),
+                color = when {
+                    selected -> RepColors.Volt
+                    enabled -> RepColors.OnSurface
+                    else -> RepColors.OnVariant
+                },
+                style = MaterialTheme.typography.titleMedium,
+            )
         }
     }
 }
@@ -626,16 +655,18 @@ private fun RoutineBuilder(
         SectionHeader(stringResource(R.string.workout_add_exercise))
         Spacer(Modifier.height(RepDimens.Dp12))
         ExerciseAddRow(
-            exercises = ExerciseCatalog.aiSupportedExercises(),
+            exercises = ExerciseCatalog.exercises,
             onExerciseAdded = { exercise ->
-                onDraftExercisesChanged(
-                    draftExercises + RoutineExerciseConfig(
-                        exerciseId = exercise.id,
-                        targetReps = targetReps,
-                        targetSets = targetSets,
-                        restSeconds = restSeconds,
-                    ),
-                )
+                if (exercise.aiTrackingSupported) {
+                    onDraftExercisesChanged(
+                        draftExercises + RoutineExerciseConfig(
+                            exerciseId = exercise.id,
+                            targetReps = targetReps,
+                            targetSets = targetSets,
+                            restSeconds = restSeconds,
+                        ),
+                    )
+                }
             },
         )
         Spacer(Modifier.height(RepDimens.Dp18))
@@ -735,6 +766,7 @@ private fun ExerciseAddRow(
             ExerciseTile(
                 exercise = exercise,
                 selected = false,
+                enabled = exercise.aiTrackingSupported,
                 onClick = { onExerciseAdded(exercise) },
             )
         }
@@ -772,26 +804,20 @@ private fun RoutineTargetControl(
 @Composable
 private fun exerciseFilterOptions(): List<ExerciseFilterOption> {
     val options = mutableListOf(ExerciseFilterOption(AllFilterKey, stringResource(R.string.workout_filter_all)))
-    ExerciseCatalog.availableEquipmentFilters().forEach { equipment ->
-        options += ExerciseFilterOption("equipment:${equipment.name}", equipment.label())
-    }
-    ExerciseCatalog.availableBodyAreaFilters().forEach { bodyArea ->
-        options += ExerciseFilterOption("body:${bodyArea.name}", bodyArea.label())
+    ExerciseCatalog.availableCategories().forEach { category ->
+        options += ExerciseFilterOption("category:${category.name}", category.label())
     }
     return options
 }
 
 private fun filteredExercises(selectedFilterKey: String): List<WorkoutExercise> {
     if (selectedFilterKey == AllFilterKey) {
-        return ExerciseCatalog.aiSupportedExercises()
+        return ExerciseCatalog.exercises
     }
-    val equipment = selectedFilterKey.removePrefix("equipment:").takeIf { it != selectedFilterKey }?.let {
-        ExerciseEquipment.valueOf(it)
+    val category = selectedFilterKey.removePrefix("category:").takeIf { it != selectedFilterKey }?.let {
+        ExerciseCategory.valueOf(it)
     }
-    val bodyArea = selectedFilterKey.removePrefix("body:").takeIf { it != selectedFilterKey }?.let {
-        ExerciseBodyArea.valueOf(it)
-    }
-    return ExerciseCatalog.filterExercises(equipment = equipment, bodyArea = bodyArea)
+    return ExerciseCatalog.filterExercises(category = category)
 }
 
 private fun List<RoutineExerciseConfig>.updated(
@@ -802,10 +828,15 @@ private fun List<RoutineExerciseConfig>.updated(
 }
 
 private fun exerciseIcon(exercise: WorkoutExercise): ImageVector {
-    return when (exercise) {
-        WorkoutExercise.Squats -> Icons.Filled.AccessibilityNew
-        WorkoutExercise.PushUps -> Icons.Filled.SportsGymnastics
-        WorkoutExercise.Lunges -> Icons.Filled.FitnessCenter
+    return when (exercise.category) {
+        ExerciseCategory.Legs -> Icons.Filled.AccessibilityNew
+        ExerciseCategory.Chest,
+        ExerciseCategory.Shoulders,
+        ExerciseCategory.Arms,
+        -> Icons.Filled.SportsGymnastics
+        ExerciseCategory.Back,
+        ExerciseCategory.Core,
+        -> Icons.Filled.FitnessCenter
     }
 }
 
@@ -813,31 +844,42 @@ private fun exerciseIcon(exercise: WorkoutExercise): ImageVector {
 private fun WorkoutExercise.label(): String {
     return when (this) {
         WorkoutExercise.Squats -> stringResource(R.string.exercise_squats)
-        WorkoutExercise.PushUps -> stringResource(R.string.exercise_pushups)
         WorkoutExercise.Lunges -> stringResource(R.string.exercise_lunges)
+        WorkoutExercise.ReverseLunges -> stringResource(R.string.exercise_reverse_lunges)
+        WorkoutExercise.SplitSquats -> stringResource(R.string.exercise_split_squats)
+        WorkoutExercise.PushUps -> stringResource(R.string.exercise_pushups)
+        WorkoutExercise.KneePushUps -> stringResource(R.string.exercise_knee_pushups)
+        WorkoutExercise.InclinePushUps -> stringResource(R.string.exercise_incline_pushups)
+        WorkoutExercise.WidePushUps -> stringResource(R.string.exercise_wide_pushups)
+        WorkoutExercise.PullUps -> stringResource(R.string.exercise_pullups)
+        WorkoutExercise.SupermanRaises -> stringResource(R.string.exercise_superman_raises)
+        WorkoutExercise.BackExtensions -> stringResource(R.string.exercise_back_extensions)
+        WorkoutExercise.PikePushUps -> stringResource(R.string.exercise_pike_pushups)
+        WorkoutExercise.ShoulderTaps -> stringResource(R.string.exercise_shoulder_taps)
+        WorkoutExercise.WallShoulderTaps -> stringResource(R.string.exercise_wall_shoulder_taps)
+        WorkoutExercise.TricepsDips -> stringResource(R.string.exercise_triceps_dips)
+        WorkoutExercise.DiamondPushUps -> stringResource(R.string.exercise_diamond_pushups)
+        WorkoutExercise.PlankUpDowns -> stringResource(R.string.exercise_plank_up_downs)
+        WorkoutExercise.SitUps -> stringResource(R.string.exercise_situps)
+        WorkoutExercise.Crunches -> stringResource(R.string.exercise_crunches)
+        WorkoutExercise.LegRaises -> stringResource(R.string.exercise_leg_raises)
+        WorkoutExercise.MountainClimbers -> stringResource(R.string.exercise_mountain_climbers)
     }
 }
 
 @Composable
-private fun WorkoutExercise.equipmentLabel(): String {
-    return equipment.label()
+private fun WorkoutExercise.categoryLabel(): String {
+    return category.label()
 }
 
 @Composable
-private fun ExerciseEquipment.label(): String {
+private fun ExerciseCategory.label(): String {
     return when (this) {
-        ExerciseEquipment.Bodyweight -> stringResource(R.string.workout_filter_bodyweight)
-        ExerciseEquipment.Dumbbell -> stringResource(R.string.workout_filter_dumbbell)
-    }
-}
-
-@Composable
-private fun ExerciseBodyArea.label(): String {
-    return when (this) {
-        ExerciseBodyArea.UpperBody -> stringResource(R.string.workout_filter_upper_body)
-        ExerciseBodyArea.LowerBody -> stringResource(R.string.workout_filter_lower_body)
-        ExerciseBodyArea.Chest -> stringResource(R.string.workout_filter_chest)
-        ExerciseBodyArea.Triceps -> stringResource(R.string.workout_filter_triceps)
-        ExerciseBodyArea.Legs -> stringResource(R.string.workout_filter_legs)
+        ExerciseCategory.Legs -> stringResource(R.string.workout_filter_legs)
+        ExerciseCategory.Chest -> stringResource(R.string.workout_filter_chest)
+        ExerciseCategory.Back -> stringResource(R.string.workout_filter_back)
+        ExerciseCategory.Shoulders -> stringResource(R.string.workout_filter_shoulders)
+        ExerciseCategory.Arms -> stringResource(R.string.workout_filter_arms)
+        ExerciseCategory.Core -> stringResource(R.string.workout_filter_core)
     }
 }

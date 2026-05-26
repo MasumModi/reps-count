@@ -24,4 +24,9 @@ class ExerciseRepCounterTest {
 
         assertTrue(counter is SquatRepCounter)
     }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsExercisesWithoutRegisteredCounters() {
+        createExerciseRepCounter(exercise = "Lunges", targetReps = 12)
+    }
 }

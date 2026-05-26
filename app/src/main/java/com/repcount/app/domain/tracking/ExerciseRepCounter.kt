@@ -31,10 +31,13 @@ fun createExerciseRepCounter(
     exercise: String,
     targetReps: Int,
 ): ExerciseRepCounter {
-    return when (WorkoutExercise.fromDisplayName(exercise)) {
+    val workoutExercise = WorkoutExercise.fromDisplayName(exercise)
+    require(workoutExercise.aiTrackingSupported) {
+        "Exercise is not supported for AI tracking: ${workoutExercise.displayName}"
+    }
+    return when (workoutExercise) {
         WorkoutExercise.PushUps -> PushUpRepCounter(targetReps = targetReps)
-        WorkoutExercise.Squats,
-        WorkoutExercise.Lunges,
-        -> SquatRepCounter(targetReps = targetReps)
+        WorkoutExercise.Squats -> SquatRepCounter(targetReps = targetReps)
+        else -> error("No rep counter is registered for ${workoutExercise.displayName}")
     }
 }

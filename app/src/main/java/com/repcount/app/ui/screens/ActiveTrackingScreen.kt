@@ -440,9 +440,7 @@ private fun PoseMetrics.depthLabel(exercise: WorkoutExercise): String {
                 else -> stringResource(R.string.tracking_waiting_for_landmarks)
             }
         }
-        WorkoutExercise.Squats,
-        WorkoutExercise.Lunges,
-        -> {
+        WorkoutExercise.Squats -> {
             val hipRatio = hipToKneeRatio
             val angle = averageKneeAngle
             when {
@@ -451,6 +449,7 @@ private fun PoseMetrics.depthLabel(exercise: WorkoutExercise): String {
                 else -> stringResource(R.string.tracking_waiting_for_landmarks)
             }
         }
+        else -> stringResource(R.string.tracking_waiting_for_landmarks)
     }
 }
 

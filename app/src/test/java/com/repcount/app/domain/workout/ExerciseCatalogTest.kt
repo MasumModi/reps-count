@@ -7,31 +7,64 @@ import org.junit.Test
 
 class ExerciseCatalogTest {
     @Test
-    fun supportedCatalogExcludesExercisesThatNeedTrackingValidation() {
+    fun supportedCatalogOnlyIncludesExercisesWithRegisteredCounters() {
         val exercises = ExerciseCatalog.aiSupportedExercises()
 
-        assertTrue(WorkoutExercise.Squats in exercises)
-        assertTrue(WorkoutExercise.PushUps in exercises)
+        assertEquals(listOf(WorkoutExercise.Squats, WorkoutExercise.PushUps), exercises)
+        assertFalse(WorkoutExercise.KneePushUps in exercises)
         assertFalse(WorkoutExercise.Lunges in exercises)
     }
 
     @Test
-    fun availableFiltersOnlyComeFromSupportedExercises() {
-        assertEquals(listOf(ExerciseEquipment.Bodyweight), ExerciseCatalog.availableEquipmentFilters())
-        assertFalse(ExerciseEquipment.Dumbbell in ExerciseCatalog.availableEquipmentFilters())
-
-        val bodyAreas = ExerciseCatalog.availableBodyAreaFilters()
-        assertTrue(ExerciseBodyArea.Legs in bodyAreas)
-        assertTrue(ExerciseBodyArea.Chest in bodyAreas)
-        assertTrue(ExerciseBodyArea.Triceps in bodyAreas)
+    fun availableCategoriesComeFromFullExerciseCatalog() {
+        assertEquals(
+            listOf(
+                ExerciseCategory.Legs,
+                ExerciseCategory.Chest,
+                ExerciseCategory.Back,
+                ExerciseCategory.Shoulders,
+                ExerciseCategory.Arms,
+                ExerciseCategory.Core,
+            ),
+            ExerciseCatalog.availableCategories(),
+        )
     }
 
     @Test
-    fun filtersCatalogByBodyAreaAndSupportStatus() {
-        val chestExercises = ExerciseCatalog.filterExercises(bodyArea = ExerciseBodyArea.Chest)
-        val lowerBodyExercises = ExerciseCatalog.filterExercises(bodyArea = ExerciseBodyArea.LowerBody)
+    fun supportedCategoriesOnlyComeFromReadyExercises() {
+        assertEquals(
+            listOf(ExerciseCategory.Legs, ExerciseCategory.Chest),
+            ExerciseCatalog.availableCategories(aiSupportedOnly = true),
+        )
+    }
 
-        assertEquals(listOf(WorkoutExercise.PushUps), chestExercises)
-        assertEquals(listOf(WorkoutExercise.Squats), lowerBodyExercises)
+    @Test
+    fun filtersCatalogByBodyPartAndSupportStatus() {
+        val chestExercises = ExerciseCatalog.filterExercises(category = ExerciseCategory.Chest)
+        val supportedChestExercises = ExerciseCatalog.filterExercises(
+            category = ExerciseCategory.Chest,
+            aiSupportedOnly = true,
+        )
+
+        assertEquals(
+            listOf(
+                WorkoutExercise.PushUps,
+                WorkoutExercise.KneePushUps,
+                WorkoutExercise.InclinePushUps,
+                WorkoutExercise.WidePushUps,
+            ),
+            chestExercises,
+        )
+        assertEquals(listOf(WorkoutExercise.PushUps), supportedChestExercises)
+    }
+
+    @Test
+    fun catalogIncludesPlannedExercisesForEveryBodyPart() {
+        ExerciseCategory.entries.forEach { category ->
+            assertTrue(
+                "Expected exercises for $category",
+                ExerciseCatalog.filterExercises(category = category).isNotEmpty(),
+            )
+        }
     }
 }

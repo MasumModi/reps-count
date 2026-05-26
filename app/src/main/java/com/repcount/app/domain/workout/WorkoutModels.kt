@@ -1,7 +1,7 @@
 package com.repcount.app.domain.workout
 
 data class WorkoutConfig(
-    val exercise: String = "Squats",
+    val exercise: String = WorkoutExercise.Squats.displayName,
     val targetReps: Int = 12,
     val targetSets: Int = 3,
     val restSeconds: Int = 60,

@@ -1,6 +1,7 @@
 package com.repcount.app.domain.tracking
 
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -32,6 +33,23 @@ class PoseModelsTest {
         assertTrue(metrics.visible)
     }
 
+    @Test
+    fun visibleMetricsIncludeElbowAngleWhenArmsAreInFrame() {
+        val pose = fullBodyPose(
+            leftShoulder = point(400f, 100f),
+            leftElbow = point(400f, 200f),
+            leftWrist = point(400f, 300f),
+            rightShoulder = point(600f, 100f),
+            rightElbow = point(600f, 200f),
+            rightWrist = point(600f, 300f),
+        )
+
+        val metrics = pose.toMetrics()
+
+        assertTrue(metrics.visible)
+        assertEquals(180f, metrics.averageElbowAngle ?: 0f, 0.01f)
+    }
+
     private fun fullBodyPose(
         leftShoulder: PosePoint? = point(440f, 120f),
         rightShoulder: PosePoint? = point(560f, 120f),
@@ -41,6 +59,10 @@ class PoseModelsTest {
         rightKnee: PosePoint? = point(545f, 680f),
         leftAnkle: PosePoint? = point(455f, 950f),
         rightAnkle: PosePoint? = point(545f, 950f),
+        leftElbow: PosePoint? = null,
+        rightElbow: PosePoint? = null,
+        leftWrist: PosePoint? = null,
+        rightWrist: PosePoint? = null,
     ): BodyPose {
         return BodyPose(
             imageWidth = 1_000,
@@ -53,6 +75,10 @@ class PoseModelsTest {
             rightKnee = rightKnee,
             leftAnkle = leftAnkle,
             rightAnkle = rightAnkle,
+            leftElbow = leftElbow,
+            rightElbow = rightElbow,
+            leftWrist = leftWrist,
+            rightWrist = rightWrist,
         )
     }
 

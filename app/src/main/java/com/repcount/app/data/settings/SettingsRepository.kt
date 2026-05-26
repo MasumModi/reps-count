@@ -18,8 +18,8 @@ import kotlinx.coroutines.flow.map
 private val Context.settingsDataStore by preferencesDataStore(name = "repcount_settings")
 
 class SettingsRepository(private val context: Context) {
-    val onboardingComplete: Flow<Boolean> = context.settingsDataStore.data.map { preferences ->
-        preferences[Keys.ONBOARDING_COMPLETE] ?: false
+    val firstRunComplete: Flow<Boolean> = context.settingsDataStore.data.map { preferences ->
+        preferences[Keys.FIRST_RUN_COMPLETE] ?: false
     }
 
     val personalProfile: Flow<PersonalProfile> = context.settingsDataStore.data.map { preferences ->
@@ -33,9 +33,9 @@ class SettingsRepository(private val context: Context) {
         )
     }
 
-    suspend fun setOnboardingComplete(complete: Boolean) {
+    suspend fun setFirstRunComplete(complete: Boolean) {
         context.settingsDataStore.edit { preferences ->
-            preferences[Keys.ONBOARDING_COMPLETE] = complete
+            preferences[Keys.FIRST_RUN_COMPLETE] = complete
         }
     }
 
@@ -67,7 +67,8 @@ class SettingsRepository(private val context: Context) {
     }
 
     private object Keys {
-        val ONBOARDING_COMPLETE = booleanPreferencesKey("onboarding_complete")
+        // Keep the original key so existing completed installs do not re-enter first-run setup.
+        val FIRST_RUN_COMPLETE = booleanPreferencesKey("onboarding_complete")
         val GENDER = stringPreferencesKey("profile_gender")
         val AGE = intPreferencesKey("profile_age")
         val HEIGHT_CENTIMETERS = intPreferencesKey("profile_height_centimeters")

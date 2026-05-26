@@ -77,8 +77,13 @@ data class BodyPose(
         val ankleCenter = midpoint(leftAnklePoint, rightAnklePoint)
         val shoulderCenter = midpoint(leftShoulderPoint, rightShoulderPoint)
         val bodyHeight = abs(ankleCenter.y - shoulderCenter.y).coerceAtLeast(1f)
+        val bodyLength = hypot(ankleCenter.x - shoulderCenter.x, ankleCenter.y - shoulderCenter.y).coerceAtLeast(1f)
         val kneeToAnkle = abs(ankleCenter.y - kneeCenter.y).coerceAtLeast(1f)
         val hipToKneeRatio = (kneeCenter.y - hipCenter.y) / kneeToAnkle
+        val elbowAngles = listOfNotNull(
+            jointAngle(leftShoulder, leftElbow, leftWrist, minConfidence, imageWidth, imageHeight),
+            jointAngle(rightShoulder, rightElbow, rightWrist, minConfidence, imageWidth, imageHeight),
+        )
         val confidence = criticalPoints
             .map { it.confidence }
             .average()
@@ -93,6 +98,8 @@ data class BodyPose(
             shoulderCenterY = shoulderCenter.y,
             bodyHeight = bodyHeight,
             hipToKneeRatio = hipToKneeRatio,
+            averageElbowAngle = elbowAngles.averageOrNull(),
+            bodyLineDeviationRatio = pointLineDistance(hipCenter, shoulderCenter, ankleCenter) / bodyLength,
         )
     }
 }
@@ -107,6 +114,8 @@ data class PoseMetrics(
     val shoulderCenterY: Float? = null,
     val bodyHeight: Float? = null,
     val hipToKneeRatio: Float? = null,
+    val averageElbowAngle: Float? = null,
+    val bodyLineDeviationRatio: Float? = null,
 )
 
 private fun midpoint(a: PosePoint, b: PosePoint): PosePoint {
@@ -130,4 +139,32 @@ private fun angle(a: PosePoint, b: PosePoint, c: PosePoint): Float {
     val magnitude = hypot(abX, abY) * hypot(cbX, cbY)
     if (magnitude == 0f) return 0f
     return Math.toDegrees(acos((dot / magnitude).coerceIn(-1f, 1f)).toDouble()).toFloat()
+}
+
+private fun jointAngle(
+    a: PosePoint?,
+    b: PosePoint?,
+    c: PosePoint?,
+    minConfidence: Float,
+    imageWidth: Int,
+    imageHeight: Int,
+): Float? {
+    if (a == null || b == null || c == null) return null
+    val points = listOf(a, b, c)
+    if (points.any { it.confidence < minConfidence } || points.any { !it.isInsideFrame(imageWidth, imageHeight) }) {
+        return null
+    }
+    return angle(a, b, c)
+}
+
+private fun pointLineDistance(point: PosePoint, lineStart: PosePoint, lineEnd: PosePoint): Float {
+    val lineX = lineEnd.x - lineStart.x
+    val lineY = lineEnd.y - lineStart.y
+    val numerator = abs(lineY * point.x - lineX * point.y + lineEnd.x * lineStart.y - lineEnd.y * lineStart.x)
+    val denominator = hypot(lineX, lineY)
+    return if (denominator == 0f) 0f else numerator / denominator
+}
+
+private fun List<Float>.averageOrNull(): Float? {
+    return if (isEmpty()) null else average().toFloat()
 }

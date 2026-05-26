@@ -19,8 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DirectionsRun
-import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Timeline
 import androidx.compose.material3.Icon
@@ -43,18 +41,18 @@ import com.repcount.app.ui.components.EmptyState
 import com.repcount.app.ui.components.HudPanel
 import com.repcount.app.ui.components.Label
 import com.repcount.app.ui.components.NavItem
-import com.repcount.app.ui.components.SearchIcon
 import com.repcount.app.ui.components.SegmentedFilter
 import com.repcount.app.ui.components.TelemetryBars
 import com.repcount.app.ui.design.RepColors
 import com.repcount.app.ui.design.RepSpacing
+import com.repcount.app.ui.exerciseIcon
 import com.repcount.app.ui.formatDateTime
 import com.repcount.app.ui.formatDuration
 
 @Composable
 fun HistoryScreen(
     sessions: List<WorkoutSession>,
-    onBack: () -> Unit,
+    onHome: () -> Unit,
     onStartWorkout: () -> Unit,
     onProfile: () -> Unit,
 ) {
@@ -63,11 +61,10 @@ fun HistoryScreen(
     val yearFilter = stringResource(R.string.history_filter_year)
     var filter by remember { mutableStateOf(weekFilter) }
     AppFrame(
-        title = stringResource(R.string.app_name),
-        onBack = onBack,
-        trailingIcon = SearchIcon,
+        title = stringResource(R.string.nav_history),
+        trailingIcon = null,
         activeNav = NavItem.History,
-        onHome = onBack,
+        onHome = onHome,
         onHistory = {},
         onWorkout = onStartWorkout,
         onProfile = onProfile,
@@ -124,6 +121,9 @@ private fun SearchChrome() {
 
 @Composable
 private fun HistoryCard(session: WorkoutSession) {
+    val squatExercise = stringResource(R.string.exercise_squats)
+    val exerciseName = session.exercise.ifBlank { squatExercise }
+
     HudPanel {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp12)) {
@@ -134,10 +134,10 @@ private fun HistoryCard(session: WorkoutSession) {
                         .background(RepColors.SurfaceHighest),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Filled.FitnessCenter, contentDescription = null, tint = RepColors.Volt)
+                    Icon(exerciseIcon(exerciseName), contentDescription = null, tint = RepColors.Volt)
                 }
                 Column {
-                    Text(stringResource(R.string.history_default_workout_title), color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(exerciseName, color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Label(stringResource(R.string.history_duration_reps, formatDuration(session.durationSeconds), session.totalReps))
                 }
             }

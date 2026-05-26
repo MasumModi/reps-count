@@ -62,6 +62,7 @@ import com.repcount.app.ui.components.ProfileIcon
 import com.repcount.app.ui.components.SectionHeader
 import com.repcount.app.ui.design.RepColors
 import com.repcount.app.ui.design.RepSpacing
+import com.repcount.app.ui.exerciseIcon
 import com.repcount.app.ui.formatDuration
 import com.repcount.app.ui.formatShortDate
 import java.util.Calendar
@@ -446,7 +447,7 @@ private fun RecentActivityRow(
                     .background(RepColors.SurfaceHigh),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Filled.FitnessCenter, contentDescription = null, tint = RepColors.OnSurface, modifier = Modifier.size(RepDimens.Dp18))
+                Icon(exerciseIcon(session.exercise), contentDescription = null, tint = RepColors.OnSurface, modifier = Modifier.size(RepDimens.Dp18))
             }
             Column {
                 Text(session.exercise, color = RepColors.OnSurface, style = MaterialTheme.typography.bodyMedium)

@@ -51,7 +51,7 @@ fun AppFrame(
     title: String,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
-    trailingIcon: ImageVector = FireIcon,
+    trailingIcon: ImageVector? = FireIcon,
     onTrailing: (() -> Unit)? = null,
     activeNav: NavItem? = null,
     onHome: (() -> Unit)? = null,
@@ -93,7 +93,7 @@ fun AppFrame(
 fun TopHudBar(
     title: String,
     onBack: (() -> Unit)? = null,
-    trailingIcon: ImageVector = FireIcon,
+    trailingIcon: ImageVector? = FireIcon,
     onTrailing: (() -> Unit)? = null,
 ) {
     Row(
@@ -107,14 +107,15 @@ fun TopHudBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        IconButton(
-            onClick = { onBack?.invoke() },
-            enabled = onBack != null,
-            modifier = Modifier.size(RepDimens.Dp44),
-        ) {
-            if (onBack != null) {
+        if (onBack != null) {
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier.size(RepDimens.Dp44),
+            ) {
                 Icon(BackIcon, contentDescription = stringResource(R.string.cd_back), tint = RepColors.OnSurface)
             }
+        } else {
+            Spacer(Modifier.size(RepDimens.Dp44))
         }
         Text(
             text = title,
@@ -124,16 +125,20 @@ fun TopHudBar(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        IconButton(
-            onClick = { onTrailing?.invoke() },
-            enabled = onTrailing != null,
-            modifier = Modifier.size(RepDimens.Dp44),
-        ) {
-            Icon(
-                trailingIcon,
-                contentDescription = null,
-                tint = if (onTrailing != null) RepColors.Volt else RepColors.OnVariant,
-            )
+        if (trailingIcon != null) {
+            IconButton(
+                onClick = { onTrailing?.invoke() },
+                enabled = onTrailing != null,
+                modifier = Modifier.size(RepDimens.Dp44),
+            ) {
+                Icon(
+                    trailingIcon,
+                    contentDescription = null,
+                    tint = if (onTrailing != null) RepColors.Volt else RepColors.OnVariant,
+                )
+            }
+        } else {
+            Spacer(Modifier.size(RepDimens.Dp44))
         }
     }
 }

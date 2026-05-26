@@ -1,22 +1,5 @@
 package com.repcount.app.domain.tracking
 
-enum class SquatPhase {
-    WAITING_FOR_BODY,
-    STANDING,
-    DESCENDING,
-    BOTTOM,
-    PAUSED,
-}
-
-data class RepCounterOutput(
-    val repCount: Int,
-    val phase: SquatPhase,
-    val message: String,
-    val completedRep: Boolean,
-    val averageKneeAngle: Float?,
-    val depthPercent: Int?,
-)
-
 class SquatRepCounter(
     private val targetReps: Int,
     private val standingThreshold: Float = 160f,
@@ -25,8 +8,8 @@ class SquatRepCounter(
     private val smoothing: Float = 0.35f,
     private val minHipDropRatio: Float = 0.12f,
     private val bottomHipToKneeRatio: Float = 0.55f,
-) {
-    private var phase: SquatPhase = SquatPhase.WAITING_FOR_BODY
+) : ExerciseRepCounter {
+    private var phase: RepPhase = RepPhase.WAITING_FOR_BODY
     private var reps: Int = 0
     private var lastRepAtMillis: Long = Long.MIN_VALUE
     private var paused: Boolean = false
@@ -37,26 +20,26 @@ class SquatRepCounter(
     private var standingBodyHeight: Float? = null
     private var standingHipToKneeRatio: Float? = null
 
-    fun pause() {
+    override fun pause() {
         paused = true
     }
 
-    fun resume() {
+    override fun resume() {
         paused = false
-        if (phase == SquatPhase.PAUSED) {
-            phase = SquatPhase.WAITING_FOR_BODY
+        if (phase == RepPhase.PAUSED) {
+            phase = RepPhase.WAITING_FOR_BODY
         }
     }
 
-    fun reset() {
+    override fun reset() {
         reps = 0
         lastRepAtMillis = Long.MIN_VALUE
         paused = false
         resetTrackingState()
     }
 
-    fun resetTrackingState() {
-        phase = SquatPhase.WAITING_FOR_BODY
+    override fun resetTrackingState() {
+        phase = RepPhase.WAITING_FOR_BODY
         calibratedStanding = false
         reachedDepth = false
         smoothedAngle = null
@@ -69,9 +52,9 @@ class SquatRepCounter(
         return process(pose.toMetrics(), timestampMillis)
     }
 
-    fun process(metrics: PoseMetrics, timestampMillis: Long = System.currentTimeMillis()): RepCounterOutput {
+    override fun process(metrics: PoseMetrics, timestampMillis: Long): RepCounterOutput {
         if (paused) {
-            phase = SquatPhase.PAUSED
+            phase = RepPhase.PAUSED
             return output("Paused", completedRep = false, angle = metrics.averageKneeAngle, depthPercent = metrics.depthPercent())
         }
         val rawAngle = metrics.averageKneeAngle
@@ -92,36 +75,36 @@ class SquatRepCounter(
                 reps += 1
                 completedRep = true
                 lastRepAtMillis = timestampMillis
-                phase = SquatPhase.STANDING
+                phase = RepPhase.STANDING
                 reachedDepth = false
                 updateStandingBaseline(metrics)
                 if (reps >= targetReps) "Set complete" else "Good rep"
             }
             standing -> {
-                phase = SquatPhase.STANDING
+                phase = RepPhase.STANDING
                 calibratedStanding = true
                 reachedDepth = false
                 updateStandingBaseline(metrics)
                 "Ready"
             }
             !calibratedStanding -> {
-                phase = SquatPhase.WAITING_FOR_BODY
+                phase = RepPhase.WAITING_FOR_BODY
                 "Stand tall"
             }
             bottom -> {
-                phase = SquatPhase.BOTTOM
+                phase = RepPhase.BOTTOM
                 reachedDepth = true
                 "Drive up"
             }
-            phase == SquatPhase.STANDING || phase == SquatPhase.DESCENDING -> {
-                phase = SquatPhase.DESCENDING
+            phase == RepPhase.STANDING || phase == RepPhase.DESCENDING -> {
+                phase = RepPhase.DESCENDING
                 "Go lower"
             }
-            phase == SquatPhase.BOTTOM -> {
+            phase == RepPhase.BOTTOM -> {
                 "Drive up"
             }
             else -> {
-                phase = SquatPhase.DESCENDING
+                phase = RepPhase.DESCENDING
                 "Go lower"
             }
         }

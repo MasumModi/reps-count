@@ -55,6 +55,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import com.repcount.app.R
+import com.repcount.app.domain.profile.BodyMassIndexCalculator
 import com.repcount.app.domain.profile.GenderSelection
 import com.repcount.app.domain.profile.HeightUnit
 import com.repcount.app.domain.profile.HeightValue
@@ -71,6 +72,7 @@ import com.repcount.app.ui.components.IconTileButton
 import com.repcount.app.ui.components.InsightsIcon
 import com.repcount.app.ui.components.Label
 import com.repcount.app.ui.components.PrimaryActionButton
+import com.repcount.app.ui.components.ProfileCalibrationInsight
 import com.repcount.app.ui.components.ProfileIcon
 import com.repcount.app.ui.components.RemoveIcon
 import com.repcount.app.ui.components.SettingsIcon
@@ -483,20 +485,10 @@ private fun ConfirmationSetupStep(
             HudPanel(modifier = Modifier.fillMaxWidth()) {
                 SummaryGrid(profile = profile, heightUnit = heightUnit, weightUnit = weightUnit)
                 Spacer(Modifier.height(RepDimens.Dp18))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .border(BorderStroke(RepDimens.Dp1, RepColors.Outline.copy(alpha = 0.45f)), RoundedCornerShape(RepDimens.Dp8))
-                        .padding(RepDimens.Dp12),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp8)) {
-                        Box(Modifier.size(RepDimens.Dp8).background(RepColors.Volt, CircleShape))
-                        Label(stringResource(R.string.setup_system_calibrated), accent = true)
-                    }
-                    Icon(InsightsIcon, contentDescription = null, tint = RepColors.OnVariant, modifier = Modifier.size(RepDimens.Dp18))
-                }
+                ProfileCalibrationInsight(
+                    bmi = BodyMassIndexCalculator.calculate(profile),
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }

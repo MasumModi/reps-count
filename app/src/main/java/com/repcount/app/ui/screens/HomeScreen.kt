@@ -62,6 +62,7 @@ import com.repcount.app.ui.components.StartIcon
 import com.repcount.app.ui.components.TelemetryBars
 import com.repcount.app.ui.design.RepColors
 import com.repcount.app.ui.design.RepSpacing
+import com.repcount.app.ui.exerciseIcon
 import com.repcount.app.ui.formatDuration
 import com.repcount.app.ui.formatShortDate
 
@@ -256,7 +257,7 @@ private fun RecentSessionRow(session: WorkoutSession, onClick: () -> Unit) {
                         .background(RepColors.SurfaceHighest),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Filled.FitnessCenter, contentDescription = null, tint = RepColors.Volt)
+                    Icon(exerciseIcon(session.exercise), contentDescription = null, tint = RepColors.Volt)
                 }
                 Column {
                     Text(session.exercise, color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium)

@@ -49,11 +49,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.core.content.ContextCompat
 import com.repcount.app.R
 import com.repcount.app.domain.workout.WorkoutConfig
+import com.repcount.app.domain.workout.WorkoutExercise
 import com.repcount.app.domain.tracking.BodyPose
 import com.repcount.app.domain.tracking.PoseMetrics
 import com.repcount.app.domain.tracking.RepCounterOutput
-import com.repcount.app.domain.tracking.SquatPhase
-import com.repcount.app.domain.tracking.SquatRepCounter
+import com.repcount.app.domain.tracking.RepPhase
+import com.repcount.app.domain.tracking.createExerciseRepCounter
 import com.repcount.app.ui.components.CameraIcon
 import com.repcount.app.ui.components.GhostActionButton
 import com.repcount.app.ui.components.HudPanel
@@ -75,7 +76,7 @@ import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 
-private const val USER_NOT_DETECTED_CUE_INTERVAL_MILLIS = 8_000L
+private const val FRAME_REACQUIRE_CUE_INTERVAL_MILLIS = 8_000L
 
 private enum class TrackingReadiness {
     WaitingForBody,
@@ -101,10 +102,11 @@ fun ActiveTrackingScreen(
     val pausedText = stringResource(R.string.tracking_paused)
     val holdStill = stringResource(R.string.tracking_hold_still)
     val goLower = stringResource(R.string.tracking_go_lower)
+    val keepBodyStraight = stringResource(R.string.tracking_keep_body_straight)
     val goodRep = stringResource(R.string.tracking_good_rep)
     val setComplete = stringResource(R.string.tracking_set_complete)
     val workoutCompleted = stringResource(R.string.tracking_workout_completed)
-    val userNotDetected = stringResource(R.string.tracking_user_not_detected)
+    val stepBackIntoFrame = stringResource(R.string.tracking_step_back_into_frame)
     val poseTrackerUnavailable = stringResource(R.string.tracking_pose_tracker_unavailable)
     val frontCameraActive = stringResource(R.string.cd_front_camera_active)
     val startingIn3 = stringResource(R.string.tracking_starting_in, 3)
@@ -114,14 +116,17 @@ fun ActiveTrackingScreen(
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         hasCameraPermission = granted
     }
-    val counter = remember(setIndex, config.targetReps) { SquatRepCounter(targetReps = config.targetReps) }
+    val selectedExercise = remember(config.exercise) { WorkoutExercise.fromDisplayName(config.exercise) }
+    val counter = remember(setIndex, config.exercise, config.targetReps) {
+        createExerciseRepCounter(exercise = config.exercise, targetReps = config.targetReps)
+    }
     var pose by remember { mutableStateOf<BodyPose?>(null) }
     var metrics by remember { mutableStateOf(PoseMetrics(null, visible = false, confidence = 0f)) }
     var output by remember {
         mutableStateOf(
             RepCounterOutput(
                 repCount = 0,
-                phase = SquatPhase.WAITING_FOR_BODY,
+                phase = RepPhase.WAITING_FOR_BODY,
                 message = fullBodyInFrame,
                 completedRep = false,
                 averageKneeAngle = null,
@@ -145,7 +150,8 @@ fun ActiveTrackingScreen(
         go = go,
         startingIn = stringResource(R.string.tracking_starting_in, countdownSeconds),
     )
-    var lastUserNotDetectedCueAtMillis by remember(setIndex) { mutableStateOf(0L) }
+    var countdownCompleted by remember(setIndex) { mutableStateOf(false) }
+    var lastFrameCueAtMillis by remember(setIndex) { mutableStateOf(0L) }
     var trackingError by remember { mutableStateOf<String?>(null) }
     var ttsReady by remember { mutableStateOf(false) }
     val currentAudioCues by rememberUpdatedState(config.audioCues)
@@ -182,6 +188,7 @@ fun ActiveTrackingScreen(
             tts.speak(go, TextToSpeech.QUEUE_FLUSH, null, "countdown-$setIndex-go")
         }
         counter.resetTrackingState()
+        countdownCompleted = true
         readiness = TrackingReadiness.Tracking
         output = output.copy(message = ready)
     }
@@ -202,12 +209,16 @@ fun ActiveTrackingScreen(
     val statusText = when {
         paused -> pausedText
         pendingSetCompletionReps != null -> output.message
+        countdownCompleted && !metrics.visible -> stepBackIntoFrame
         readiness == TrackingReadiness.WaitingForBody && !metrics.visible -> fullBodyInFrame
         readiness == TrackingReadiness.WaitingForBody -> holdStill
         readiness == TrackingReadiness.CountingDown -> countdownStatusText
         else -> output.message
     }
-    val statusDanger = statusText == goLower || statusText == fullBodyInFrame
+    val statusDanger = statusText == goLower ||
+        statusText == keepBodyStraight ||
+        statusText == stepBackIntoFrame ||
+        statusText == fullBodyInFrame
     val statusAccent = statusText == goodRep ||
         statusText == setComplete ||
         statusText == workoutCompleted ||
@@ -232,33 +243,38 @@ fun ActiveTrackingScreen(
                         if (readiness == TrackingReadiness.CountingDown) {
                             tts.stop()
                         }
-                        if (readiness == TrackingReadiness.Tracking) {
+                        if (readiness == TrackingReadiness.Tracking || countdownCompleted) {
                             val nextOutput = counter.process(nextMetrics)
                             output = nextOutput
                             repCount = nextOutput.repCount
+                            readiness = TrackingReadiness.Tracking
                         } else {
                             counter.resetTrackingState()
+                            readiness = TrackingReadiness.WaitingForBody
+                            countdownSeconds = 3
                         }
-                        readiness = TrackingReadiness.WaitingForBody
-                        countdownSeconds = 3
-                        output = output.copy(message = fullBodyInFrame)
+                        output = output.copy(message = if (countdownCompleted) stepBackIntoFrame else fullBodyInFrame)
                         val nowMillis = SystemClock.elapsedRealtime()
                         if (
                             currentAudioCues &&
                             currentTtsReady &&
-                            nowMillis - lastUserNotDetectedCueAtMillis >= USER_NOT_DETECTED_CUE_INTERVAL_MILLIS
+                            nowMillis - lastFrameCueAtMillis >= FRAME_REACQUIRE_CUE_INTERVAL_MILLIS
                         ) {
-                            lastUserNotDetectedCueAtMillis = nowMillis
-                            tts.speak(userNotDetected, TextToSpeech.QUEUE_FLUSH, null, "user-not-detected-$nowMillis")
+                            lastFrameCueAtMillis = nowMillis
+                            tts.speak(stepBackIntoFrame, TextToSpeech.QUEUE_FLUSH, null, "step-back-into-frame-$nowMillis")
                         }
                         return@CameraPoseView
                     }
 
                     if (readiness == TrackingReadiness.WaitingForBody) {
-                        readiness = TrackingReadiness.CountingDown
-                        countdownSeconds = 3
-                        output = output.copy(message = startingIn3)
-                        return@CameraPoseView
+                        if (countdownCompleted) {
+                            readiness = TrackingReadiness.Tracking
+                        } else {
+                            readiness = TrackingReadiness.CountingDown
+                            countdownSeconds = 3
+                            output = output.copy(message = startingIn3)
+                            return@CameraPoseView
+                        }
                     }
 
                     if (readiness == TrackingReadiness.CountingDown) {
@@ -316,7 +332,7 @@ fun ActiveTrackingScreen(
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
                 TrackingMetricPanel(
-                    label = stringResource(R.string.tracking_barbell_squat),
+                    label = selectedExercise.displayName,
                     primary = repCount.toString(),
                     secondary = stringResource(R.string.label_reps),
                     accent = true,
@@ -342,7 +358,7 @@ fun ActiveTrackingScreen(
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(RepDimens.Dp12)) {
-                AngleStrip(metrics = metrics, paused = paused)
+                AngleStrip(metrics = metrics, paused = paused, exercise = selectedExercise)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     IconTileButton(StopIcon, stringResource(R.string.cd_end_workout), danger = true, onClick = { onEndWorkout(repCount) })
                     IconTileButton(
@@ -385,13 +401,13 @@ private fun TrackingMetricPanel(
 }
 
 @Composable
-private fun AngleStrip(metrics: PoseMetrics, paused: Boolean) {
+private fun AngleStrip(metrics: PoseMetrics, paused: Boolean, exercise: WorkoutExercise) {
     HudPanel(modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column {
                 Label(stringResource(R.string.tracking_depth_signal))
                 Text(
-                    metrics.depthLabel(),
+                    metrics.depthLabel(exercise),
                     color = RepColors.OnSurface,
                     style = MaterialTheme.typography.titleMedium,
                 )
@@ -409,13 +425,32 @@ private fun AngleStrip(metrics: PoseMetrics, paused: Boolean) {
 }
 
 @Composable
-private fun PoseMetrics.depthLabel(): String {
-    val hipRatio = hipToKneeRatio
-    val angle = averageKneeAngle
-    return when {
-        hipRatio != null && angle != null -> stringResource(R.string.tracking_knee_hip, angle.toInt(), String.format(Locale.US, "%.2f", hipRatio))
-        angle != null -> stringResource(R.string.tracking_knee_angle, angle.toInt())
-        else -> stringResource(R.string.tracking_waiting_for_landmarks)
+private fun PoseMetrics.depthLabel(exercise: WorkoutExercise): String {
+    return when (exercise) {
+        WorkoutExercise.PushUps -> {
+            val elbowAngle = averageElbowAngle
+            val bodyLine = bodyLineDeviationRatio
+            when {
+                elbowAngle != null && bodyLine != null -> stringResource(
+                    R.string.tracking_elbow_line,
+                    elbowAngle.toInt(),
+                    (bodyLine * 100f).toInt().coerceAtLeast(0),
+                )
+                elbowAngle != null -> stringResource(R.string.tracking_elbow_angle, elbowAngle.toInt())
+                else -> stringResource(R.string.tracking_waiting_for_landmarks)
+            }
+        }
+        WorkoutExercise.Squats,
+        WorkoutExercise.Lunges,
+        -> {
+            val hipRatio = hipToKneeRatio
+            val angle = averageKneeAngle
+            when {
+                hipRatio != null && angle != null -> stringResource(R.string.tracking_knee_hip, angle.toInt(), String.format(Locale.US, "%.2f", hipRatio))
+                angle != null -> stringResource(R.string.tracking_knee_angle, angle.toInt())
+                else -> stringResource(R.string.tracking_waiting_for_landmarks)
+            }
+        }
     }
 }
 

@@ -47,6 +47,7 @@ import com.repcount.app.ui.formatDuration
 fun SummaryScreen(
     workout: CompletedWorkout?,
     repository: WorkoutRepository,
+    primaryActionText: String? = null,
     onDone: () -> Unit,
 ) {
     val displayWorkout = workout ?: CompletedWorkout(
@@ -119,7 +120,13 @@ fun SummaryScreen(
             }
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(RepDimens.Dp12), modifier = Modifier.padding(top = RepDimens.Dp6)) {
-                    PrimaryActionButton(stringResource(R.string.action_done), Icons.Filled.Done, Modifier.fillMaxWidth(), onClick = onDone)
+                    PrimaryActionButton(
+                        text = primaryActionText ?: stringResource(R.string.action_done),
+                        icon = Icons.Filled.Done,
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = workout == null || saved,
+                        onClick = onDone,
+                    )
                     GhostActionButton(stringResource(R.string.action_share_to_social), Icons.Filled.IosShare, Modifier.fillMaxWidth()) {}
                 }
             }

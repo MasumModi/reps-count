@@ -89,7 +89,7 @@ fun RestTimerScreen(
                     }
                     Spacer(Modifier.height(RepDimens.Dp10))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-                        Text(stringResource(R.string.rest_completed_set, completedSetIndex), color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.rest_completed_set, config.exercise, completedSetIndex), color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium)
                         Row(verticalAlignment = Alignment.Bottom) {
                             Text(completedReps.toString(), color = RepColors.OnSurface, style = MaterialTheme.typography.headlineMedium)
                             Text(stringResource(R.string.rest_reps_suffix), color = RepColors.OnVariant, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(bottom = RepDimens.Dp6))
@@ -99,7 +99,7 @@ fun RestTimerScreen(
                 HudPanel(active = true) {
                     Label(stringResource(R.string.rest_up_next), accent = true)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.rest_completed_set, completedSetIndex + 1), color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.rest_completed_set, config.exercise, completedSetIndex + 1), color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium)
                         Text(stringResource(R.string.rest_target, config.targetReps), color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     }
                 }

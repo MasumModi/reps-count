@@ -83,6 +83,41 @@ class WorkoutRepositoryTest {
         assertEquals(listOf(WorkoutExercise.PushUps.id, WorkoutExercise.Squats.id), routines.first().exercises.map { it.exerciseId })
     }
 
+    @Test
+    fun deletesRoutineAndItsExercises() = runTest {
+        val dao = FakeWorkoutDao()
+        val repository = WorkoutRepository(dao)
+        val routine = WorkoutRoutine(
+            name = "Starter",
+            exercises = listOf(
+                RoutineExerciseConfig(
+                    exerciseId = WorkoutExercise.Squats.id,
+                    targetReps = 10,
+                    targetSets = 2,
+                    restSeconds = 45,
+                ),
+            ),
+        )
+        val id = repository.saveRoutine(routine)
+
+        val deleted = repository.deleteRoutine(id)
+        val routines = repository.routines.first()
+
+        assertEquals(true, deleted)
+        assertEquals(emptyList<WorkoutRoutine>(), routines)
+        assertEquals(0, dao.savedRoutineExerciseCount)
+    }
+
+    @Test
+    fun deletingMissingRoutineReturnsFalse() = runTest {
+        val dao = FakeWorkoutDao()
+        val repository = WorkoutRepository(dao)
+
+        val deleted = repository.deleteRoutine(42L)
+
+        assertEquals(false, deleted)
+    }
+
     private fun session(start: Long, reps: List<Int>): WorkoutSession {
         return WorkoutSession(
             id = start,
@@ -108,6 +143,9 @@ private class FakeWorkoutDao : WorkoutDao {
     private var nextRoutineId = 1L
     private var nextRoutineExerciseId = 1L
 
+    val savedRoutineExerciseCount: Int
+        get() = routineExerciseEntities.size
+
     override suspend fun insert(session: WorkoutSessionEntity): Long {
         val id = nextId++
         sessions.value = listOf(session.copy(id = id)) + sessions.value
@@ -129,6 +167,14 @@ private class FakeWorkoutDao : WorkoutDao {
     }
 
     override fun observeRoutines(): Flow<List<WorkoutRoutineWithExercises>> = routines
+
+    override suspend fun deleteRoutine(routineId: Long): Int {
+        val removed = routineEntities.removeAll { it.id == routineId }
+        if (!removed) return 0
+        routineExerciseEntities.removeAll { it.routineId == routineId }
+        publishRoutines()
+        return 1
+    }
 
     private fun publishRoutines() {
         routines.value = routineEntities.map { routine ->

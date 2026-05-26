@@ -157,6 +157,11 @@ fun RepCountApp(
                     workoutRepository.saveRoutine(routine)
                 }
             },
+            onDeleteRoutine = { routine ->
+                scope.launch {
+                    workoutRepository.deleteRoutine(routine.id)
+                }
+            },
             onStartRoutine = ::startRoutine,
             onHome = ::goHome,
             onHistory = { destination = Destination.History },

@@ -9,6 +9,7 @@
     <string name="cd_increase">Increase %1$s</string>
     <string name="cd_edit_profile">Edit profile</string>
     <string name="cd_remove_exercise">Remove exercise</string>
+    <string name="cd_delete_routine">Delete %1$s</string>
     <string name="placeholder_empty">--</string>
 
     <string name="action_next">Next</string>
@@ -24,6 +25,8 @@
     <string name="action_save_routine">Save Routine</string>
     <string name="action_start_routine">Start Routine</string>
     <string name="action_next_exercise">Next Exercise</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_cancel">Cancel</string>
     <string name="action_skip_for_now">SKIP FOR NOW</string>
     <string name="action_edit">Edit</string>
     <string name="action_manage">Manage</string>
@@ -213,6 +216,8 @@
     <string name="workout_routine_empty_builder">Add at least one AI-supported exercise.</string>
     <string name="workout_routines_empty_title">No routines yet</string>
     <string name="workout_routines_empty_body">Save a routine from supported exercises to reuse it later.</string>
+    <string name="workout_delete_routine_title">Delete routine?</string>
+    <string name="workout_delete_routine_body">Remove %1$s from My Routines? Workout history will stay intact.</string>
     <string name="workout_routine_exercise_count">%1$d exercises</string>
     <string name="workout_routine_target_summary">%1$d x %2$d</string>
     <string name="workout_filter_all">All</string>

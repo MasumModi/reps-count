@@ -85,6 +85,9 @@ interface WorkoutDao {
     @Transaction
     @Query("SELECT * FROM workout_routines ORDER BY createdAtMillis DESC")
     fun observeRoutines(): Flow<List<WorkoutRoutineWithExercises>>
+
+    @Query("DELETE FROM workout_routines WHERE id = :routineId")
+    suspend fun deleteRoutine(routineId: Long): Int
 }
 
 @Database(

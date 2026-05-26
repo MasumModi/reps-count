@@ -31,11 +31,13 @@ import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.SportsGymnastics
 import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -95,6 +97,7 @@ fun WorkoutSetupScreen(
     routines: List<WorkoutRoutine>,
     onStart: (WorkoutConfig) -> Unit,
     onSaveRoutine: (WorkoutRoutine) -> Unit,
+    onDeleteRoutine: (WorkoutRoutine) -> Unit,
     onStartRoutine: (WorkoutRoutine) -> Unit,
     onHome: () -> Unit,
     onHistory: () -> Unit,
@@ -205,6 +208,7 @@ fun WorkoutSetupScreen(
                             draftExercises = emptyList()
                         }
                     },
+                    onDeleteRoutine = onDeleteRoutine,
                     onStartRoutine = onStartRoutine,
                 )
             }
@@ -323,6 +327,7 @@ private fun LazyListScope.routineItems(
     targetSets: Int,
     restSeconds: Int,
     onSaveRoutine: () -> Unit,
+    onDeleteRoutine: (WorkoutRoutine) -> Unit,
     onStartRoutine: (WorkoutRoutine) -> Unit,
 ) {
     item {
@@ -337,7 +342,11 @@ private fun LazyListScope.routineItems(
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(RepDimens.Dp12)) {
                 routines.forEach { routine ->
-                    RoutineCard(routine = routine, onStart = { onStartRoutine(routine) })
+                    RoutineCard(
+                        routine = routine,
+                        onStart = { onStartRoutine(routine) },
+                        onDelete = { onDeleteRoutine(routine) },
+                    )
                 }
             }
         }
@@ -491,20 +500,60 @@ private fun RestTimerRow(
 private fun RoutineCard(
     routine: WorkoutRoutine,
     onStart: () -> Unit,
+    onDelete: () -> Unit,
 ) {
+    var confirmDelete by remember { mutableStateOf(false) }
+
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            containerColor = RepColors.SurfaceLow,
+            title = {
+                Text(stringResource(R.string.workout_delete_routine_title), color = RepColors.OnSurface)
+            },
+            text = {
+                Text(stringResource(R.string.workout_delete_routine_body, routine.name), color = RepColors.OnVariant)
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmDelete = false
+                        onDelete()
+                    },
+                ) {
+                    Text(stringResource(R.string.action_delete), color = RepColors.Error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) {
+                    Text(stringResource(R.string.action_cancel), color = RepColors.OnSurface)
+                }
+            },
+        )
+    }
+
     HudPanel {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(RepDimens.Dp4)) {
                 Text(routine.name, color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium)
                 Label(stringResource(R.string.workout_routine_exercise_count, routine.exercises.size))
             }
-            IconTileButton(
-                icon = StartIcon,
-                contentDescription = stringResource(R.string.action_start_routine),
-                modifier = Modifier.size(RepDimens.Dp48),
-                selected = true,
-                onClick = onStart,
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp8), verticalAlignment = Alignment.CenterVertically) {
+                IconTileButton(
+                    icon = Icons.Filled.Delete,
+                    contentDescription = stringResource(R.string.cd_delete_routine, routine.name),
+                    modifier = Modifier.size(RepDimens.Dp48),
+                    danger = true,
+                    onClick = { confirmDelete = true },
+                )
+                IconTileButton(
+                    icon = StartIcon,
+                    contentDescription = stringResource(R.string.action_start_routine),
+                    modifier = Modifier.size(RepDimens.Dp48),
+                    selected = true,
+                    onClick = onStart,
+                )
+            }
         }
         Spacer(Modifier.height(RepDimens.Dp12))
         Column(verticalArrangement = Arrangement.spacedBy(RepDimens.Dp8)) {

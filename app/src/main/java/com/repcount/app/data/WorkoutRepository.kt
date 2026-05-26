@@ -41,6 +41,10 @@ class WorkoutRepository(
         )
         return routineId
     }
+
+    suspend fun deleteRoutine(routineId: Long): Boolean {
+        return dao.deleteRoutine(routineId) > 0
+    }
 }
 
 fun CompletedWorkout.toEntity(): WorkoutSessionEntity {

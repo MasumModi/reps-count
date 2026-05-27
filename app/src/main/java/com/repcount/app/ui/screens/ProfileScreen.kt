@@ -28,7 +28,6 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Insights
-import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -99,9 +98,6 @@ fun ProfileScreen(
             verticalArrangement = Arrangement.spacedBy(RepDimens.Dp18),
         ) {
             item {
-                ProfileHeader(profile = profile)
-            }
-            item {
                 PersonalBaselinePanel(profile = profile, onEditProfile = onEditProfile)
             }
             item {
@@ -118,33 +114,6 @@ fun ProfileScreen(
                     onPremium = onPremium,
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun ProfileHeader(profile: PersonalProfile) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp14),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(RepDimens.Dp68)
-                .clip(CircleShape)
-                .background(RepColors.SurfaceHighest)
-                .border(RepDimens.Dp1, RepColors.Volt.copy(alpha = 0.35f), CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(ProfileIcon, contentDescription = null, tint = RepColors.Volt, modifier = Modifier.size(RepDimens.Dp34))
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(RepDimens.Dp6)) {
-            Text(stringResource(R.string.profile_athlete_name), color = RepColors.OnSurface, style = MaterialTheme.typography.headlineMedium)
-            StatusPill(
-                text = if (profile.hasBaselineData()) stringResource(R.string.profile_baseline_set) else stringResource(R.string.profile_baseline_needed),
-                accent = profile.hasBaselineData(),
-            )
         }
     }
 }
@@ -487,13 +456,6 @@ private fun ProfileActions(
                 value = stringResource(R.string.action_manage),
                 icon = Icons.Filled.CheckCircle,
                 onClick = onPremium,
-            )
-            ActionDivider()
-            ActionRow(
-                title = stringResource(R.string.profile_average_workout),
-                value = if (stats.averageWorkoutSeconds == 0L) "--" else formatDuration(stats.averageWorkoutSeconds),
-                icon = Icons.Outlined.Timer,
-                onClick = onHistory,
             )
         }
     }

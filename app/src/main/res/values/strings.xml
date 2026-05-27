@@ -64,15 +64,11 @@
     <string name="history_filter_month">Month</string>
     <string name="history_filter_year">Year</string>
     <string name="history_this_filter">This %1$s</string>
-    <string name="history_search_placeholder">Search workout history...</string>
     <string name="history_empty_title">No workout history</string>
     <string name="history_empty_body">Finish a tracked squat workout and it will show up here with set telemetry.</string>
     <string name="history_default_workout_title">Leg Day</string>
     <string name="history_duration_reps">%1$s - %2$d reps</string>
 
-    <string name="profile_athlete_name">RepCount Athlete</string>
-    <string name="profile_baseline_set">Baseline Set</string>
-    <string name="profile_baseline_needed">Baseline Needed</string>
     <string name="profile_personal_baseline">Personal Baseline</string>
     <string name="profile_gender">Gender</string>
     <string name="profile_age">Age</string>
@@ -100,7 +96,6 @@
     <string name="profile_personal_setup">Personal setup</string>
     <string name="profile_workout_history">Workout history</string>
     <string name="profile_saved_count">%1$d saved</string>
-    <string name="profile_average_workout">Average workout</string>
     <string name="profile_gender_m">M</string>
     <string name="profile_gender_f">F</string>
     <string name="profile_gender_nb">NB</string>

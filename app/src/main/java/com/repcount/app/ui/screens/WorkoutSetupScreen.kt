@@ -111,6 +111,7 @@ fun WorkoutSetupScreen(
         mutableStateOf(WorkoutExercise.fromDisplayName(initialConfig.exercise))
     }
     var selectedFilterKey by remember { mutableStateOf(AllFilterKey) }
+    var routineFilterKey by remember { mutableStateOf(AllFilterKey) }
     var routineName by remember { mutableStateOf("") }
     var draftExercises by remember { mutableStateOf(emptyList<RoutineExerciseConfig>()) }
 
@@ -124,6 +125,7 @@ fun WorkoutSetupScreen(
     }
     val filterOptions = exerciseFilterOptions()
     val filteredExercises = filteredExercises(selectedFilterKey)
+    val routineFilteredExercises = filteredExercises(routineFilterKey)
     val selectedExerciseVisible = selectedExercise in filteredExercises && selectedExercise.aiTrackingSupported
 
     AppFrame(
@@ -193,6 +195,10 @@ fun WorkoutSetupScreen(
                     onRoutineNameChanged = { routineName = it },
                     draftExercises = draftExercises,
                     onDraftExercisesChanged = { draftExercises = it },
+                    filterOptions = filterOptions,
+                    selectedFilterKey = routineFilterKey,
+                    onFilterSelected = { routineFilterKey = it },
+                    exercises = routineFilteredExercises,
                     audioCues = audioCues,
                     targetReps = targetReps,
                     targetSets = targetSets,
@@ -325,6 +331,10 @@ private fun LazyListScope.routineItems(
     onRoutineNameChanged: (String) -> Unit,
     draftExercises: List<RoutineExerciseConfig>,
     onDraftExercisesChanged: (List<RoutineExerciseConfig>) -> Unit,
+    filterOptions: List<ExerciseFilterOption>,
+    selectedFilterKey: String,
+    onFilterSelected: (String) -> Unit,
+    exercises: List<WorkoutExercise>,
     audioCues: Boolean,
     targetReps: Int,
     targetSets: Int,
@@ -360,6 +370,10 @@ private fun LazyListScope.routineItems(
             onRoutineNameChanged = onRoutineNameChanged,
             draftExercises = draftExercises,
             onDraftExercisesChanged = onDraftExercisesChanged,
+            filterOptions = filterOptions,
+            selectedFilterKey = selectedFilterKey,
+            onFilterSelected = onFilterSelected,
+            exercises = exercises,
             audioCues = audioCues,
             targetReps = targetReps,
             targetSets = targetSets,
@@ -617,6 +631,10 @@ private fun RoutineBuilder(
     onRoutineNameChanged: (String) -> Unit,
     draftExercises: List<RoutineExerciseConfig>,
     onDraftExercisesChanged: (List<RoutineExerciseConfig>) -> Unit,
+    filterOptions: List<ExerciseFilterOption>,
+    selectedFilterKey: String,
+    onFilterSelected: (String) -> Unit,
+    exercises: List<WorkoutExercise>,
     audioCues: Boolean,
     targetReps: Int,
     targetSets: Int,
@@ -654,8 +672,14 @@ private fun RoutineBuilder(
         Spacer(Modifier.height(RepDimens.Dp18))
         SectionHeader(stringResource(R.string.workout_add_exercise))
         Spacer(Modifier.height(RepDimens.Dp12))
+        FilterRow(
+            filters = filterOptions,
+            selectedKey = selectedFilterKey,
+            onSelected = onFilterSelected,
+        )
+        Spacer(Modifier.height(RepDimens.Dp12))
         ExerciseAddRow(
-            exercises = ExerciseCatalog.exercises,
+            exercises = exercises,
             onExerciseAdded = { exercise ->
                 if (exercise.aiTrackingSupported) {
                     onDraftExercisesChanged(

@@ -4,7 +4,6 @@ import com.repcount.app.ui.design.RepDimens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +18,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Timeline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -74,9 +72,6 @@ fun HistoryScreen(
             verticalArrangement = Arrangement.spacedBy(RepDimens.Dp16),
         ) {
             item {
-                SearchChrome()
-            }
-            item {
                 SegmentedFilter(
                     values = listOf(weekFilter, monthFilter, yearFilter),
                     selected = filter,
@@ -100,22 +95,6 @@ fun HistoryScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun SearchChrome() {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(RepDimens.Dp52)
-            .border(RepDimens.Dp1, RepColors.Outline.copy(alpha = 0.55f), RoundedCornerShape(RepDimens.Dp8))
-            .padding(horizontal = RepDimens.Dp14),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp10),
-    ) {
-        Icon(Icons.Outlined.Search, contentDescription = null, tint = RepColors.OnVariant)
-        Text(stringResource(R.string.history_search_placeholder), color = RepColors.OnVariant.copy(alpha = 0.72f), style = MaterialTheme.typography.bodyMedium)
     }
 }
 

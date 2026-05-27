@@ -45,15 +45,15 @@ The current catalog is defined in `app/src/main/java/com/repcount/app/domain/wor
 | Chest | Incline Push-ups | `incline_push_ups` | Tracking soon |
 | Chest | Wide Push-ups | `wide_push_ups` | Tracking soon |
 | Back | Pull-ups | `pull_ups` | Tracking soon |
-| Back | Superman Raises | `superman_raises` | Tracking soon |
+| Back | Superman Raises | `superman_raises` | Available |
 | Back | Back Extensions | `back_extensions` | Tracking soon |
 | Shoulders | Pike Push-ups | `pike_push_ups` | Tracking soon |
-| Shoulders | Shoulder Taps | `shoulder_taps` | Tracking soon |
+| Shoulders | Shoulder Taps | `shoulder_taps` | Available |
 | Shoulders | Wall Shoulder Taps | `wall_shoulder_taps` | Tracking soon |
-| Arms | Triceps Dips | `triceps_dips` | Tracking soon |
+| Arms | Triceps Dips | `triceps_dips` | Available |
 | Arms | Diamond Push-ups | `diamond_push_ups` | Tracking soon |
 | Arms | Plank Up-Downs | `plank_up_downs` | Tracking soon |
-| Core | Sit-ups | `sit_ups` | Tracking soon |
+| Core | Sit-ups | `sit_ups` | Available |
 | Core | Crunches | `crunches` | Tracking soon |
 | Core | Leg Raises | `leg_raises` | Tracking soon |
 | Core | Mountain Climbers | `mountain_climbers` | Tracking soon |
@@ -64,6 +64,10 @@ Registered counters currently exist for:
 
 - Squats through `SquatRepCounter`
 - Push-ups through `PushUpRepCounter`
+- Shoulder Taps through `ShoulderTapRepCounter`
+- Superman Raises through `SupermanRaiseRepCounter`
+- Triceps Dips through `TricepsDipRepCounter`
+- Sit-ups through `SitUpRepCounter`
 
 Before making another exercise trackable, add a dedicated rep counter in the domain tracking layer, register it in `createExerciseRepCounter`, and update its `aiTrackingSupported` flag in the catalog.
 

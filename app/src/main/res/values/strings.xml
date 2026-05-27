@@ -10,6 +10,7 @@
     <string name="cd_edit_profile">Edit profile</string>
     <string name="cd_remove_exercise">Remove exercise</string>
     <string name="cd_delete_routine">Delete %1$s</string>
+    <string name="cd_exercise_guide_image">Exercise guide image for %1$s</string>
     <string name="placeholder_empty">--</string>
 
     <string name="action_next">Next</string>
@@ -25,6 +26,7 @@
     <string name="action_save_routine">Save Routine</string>
     <string name="action_start_routine">Start Routine</string>
     <string name="action_next_exercise">Next Exercise</string>
+    <string name="action_view_exercise_guide">How to do %1$s</string>
     <string name="action_delete">Delete</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_skip_for_now">SKIP FOR NOW</string>
@@ -286,6 +288,9 @@
     <string name="tracking_knee_angle">%1$d&#176; knee angle</string>
     <string name="tracking_elbow_line">%1$d&#176; elbow - line %2$d%%</string>
     <string name="tracking_elbow_angle">%1$d&#176; elbow angle</string>
+    <string name="tracking_extension_signal">%1$d%% extension signal</string>
+    <string name="tracking_tap_signal">%1$d%% tap signal</string>
+    <string name="tracking_torso_rise">%1$d%% torso rise</string>
     <string name="tracking_waiting_for_landmarks">Waiting for landmarks</string>
     <string name="tracking_completed_spoken">%1$d. Workout completed.</string>
     <string name="tracking_set_complete_spoken">%1$d. Set complete.</string>

@@ -440,6 +440,34 @@ private fun PoseMetrics.depthLabel(exercise: WorkoutExercise): String {
                 else -> stringResource(R.string.tracking_waiting_for_landmarks)
             }
         }
+        WorkoutExercise.TricepsDips -> {
+            val elbowAngle = averageElbowAngle
+            when {
+                elbowAngle != null -> stringResource(R.string.tracking_elbow_angle, elbowAngle.toInt())
+                else -> stringResource(R.string.tracking_waiting_for_landmarks)
+            }
+        }
+        WorkoutExercise.SitUps -> {
+            val torsoRisePercent = torsoRisePercent()
+            when {
+                torsoRisePercent != null -> stringResource(R.string.tracking_torso_rise, torsoRisePercent)
+                else -> stringResource(R.string.tracking_waiting_for_landmarks)
+            }
+        }
+        WorkoutExercise.ShoulderTaps -> {
+            val tapSignal = shoulderTapSignalPercent()
+            when {
+                tapSignal != null -> stringResource(R.string.tracking_tap_signal, tapSignal)
+                else -> stringResource(R.string.tracking_waiting_for_landmarks)
+            }
+        }
+        WorkoutExercise.SupermanRaises -> {
+            val extensionSignal = supermanExtensionPercent()
+            when {
+                extensionSignal != null -> stringResource(R.string.tracking_extension_signal, extensionSignal)
+                else -> stringResource(R.string.tracking_waiting_for_landmarks)
+            }
+        }
         WorkoutExercise.Squats -> {
             val hipRatio = hipToKneeRatio
             val angle = averageKneeAngle
@@ -451,6 +479,33 @@ private fun PoseMetrics.depthLabel(exercise: WorkoutExercise): String {
         }
         else -> stringResource(R.string.tracking_waiting_for_landmarks)
     }
+}
+
+private fun PoseMetrics.torsoRisePercent(): Int? {
+    val shoulderY = shoulderCenterY ?: return null
+    val hipY = hipCenterY ?: return null
+    val height = bodyHeight ?: return null
+    return (((hipY - shoulderY) / height.coerceAtLeast(1f)) * 100f).toInt().coerceAtLeast(0)
+}
+
+private fun PoseMetrics.shoulderTapSignalPercent(): Int? {
+    val leftDistance = leftWristToRightShoulderRatio ?: return null
+    val rightDistance = rightWristToLeftShoulderRatio ?: return null
+    val closestDistance = minOf(leftDistance, rightDistance)
+    val signal = (0.72f - closestDistance) / (0.72f - 0.42f)
+    return (signal * 100f).toInt().coerceIn(0, 100)
+}
+
+private fun PoseMetrics.supermanExtensionPercent(): Int? {
+    val shoulderY = shoulderCenterY ?: return null
+    val hipY = hipCenterY ?: return null
+    val ankleY = ankleCenterY ?: return null
+    val length = bodyLength ?: return null
+    val shoulderLift = ((hipY - shoulderY) / length.coerceAtLeast(1f)).coerceAtLeast(0f)
+    val ankleLift = ((hipY - ankleY) / length.coerceAtLeast(1f)).coerceAtLeast(0f)
+    val shoulderScore = shoulderLift / 0.09f
+    val ankleScore = ankleLift / 0.045f
+    return (minOf(shoulderScore, ankleScore) * 100f).toInt().coerceIn(0, 100)
 }
 
 private fun countdownMessage(seconds: Int, go: String, startingIn: String): String {

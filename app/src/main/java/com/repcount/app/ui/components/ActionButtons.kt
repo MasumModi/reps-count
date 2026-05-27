@@ -57,10 +57,12 @@ fun GhostActionButton(
     icon: ImageVector,
     modifier: Modifier = Modifier,
     danger: Boolean = false,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     OutlinedButton(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier.height(RepDimens.Dp56),
         shape = RoundedCornerShape(RepDimens.Dp8),
         border = BorderStroke(RepDimens.Dp1, if (danger) RepColors.Error.copy(alpha = 0.6f) else RepColors.OutlineStrong.copy(alpha = 0.55f)),

@@ -37,7 +37,11 @@ fun createExerciseRepCounter(
     }
     return when (workoutExercise) {
         WorkoutExercise.PushUps -> PushUpRepCounter(targetReps = targetReps)
+        WorkoutExercise.ShoulderTaps -> ShoulderTapRepCounter(targetReps = targetReps)
         WorkoutExercise.Squats -> SquatRepCounter(targetReps = targetReps)
+        WorkoutExercise.SitUps -> SitUpRepCounter(targetReps = targetReps)
+        WorkoutExercise.SupermanRaises -> SupermanRaiseRepCounter(targetReps = targetReps)
+        WorkoutExercise.TricepsDips -> TricepsDipRepCounter(targetReps = targetReps)
         else -> error("No rep counter is registered for ${workoutExercise.displayName}")
     }
 }

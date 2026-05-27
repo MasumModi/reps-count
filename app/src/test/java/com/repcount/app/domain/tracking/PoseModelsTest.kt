@@ -31,6 +31,7 @@ class PoseModelsTest {
         val metrics = pose.toMetrics()
 
         assertTrue(metrics.visible)
+        assertEquals(830f, metrics.bodyLength ?: 0f, 0.01f)
     }
 
     @Test
@@ -48,6 +49,22 @@ class PoseModelsTest {
 
         assertTrue(metrics.visible)
         assertEquals(180f, metrics.averageElbowAngle ?: 0f, 0.01f)
+    }
+
+    @Test
+    fun visibleMetricsIncludeOppositeShoulderTapDistancesWhenWristsAreInFrame() {
+        val pose = fullBodyPose(
+            leftShoulder = point(400f, 120f),
+            rightShoulder = point(600f, 120f),
+            leftWrist = point(600f, 120f),
+            rightWrist = point(400f, 120f),
+        )
+
+        val metrics = pose.toMetrics()
+
+        assertTrue(metrics.visible)
+        assertEquals(0f, metrics.leftWristToRightShoulderRatio ?: -1f, 0.01f)
+        assertEquals(0f, metrics.rightWristToLeftShoulderRatio ?: -1f, 0.01f)
     }
 
     private fun fullBodyPose(

@@ -25,6 +25,82 @@ class WorkoutRoutineValidatorTest {
     }
 
     @Test
+    fun acceptsRoutineWithTricepsDipsAfterCounterRegistration() {
+        val result = WorkoutRoutineValidator.validate(
+            WorkoutRoutine(
+                name = "Arms",
+                exercises = listOf(
+                    RoutineExerciseConfig(
+                        exerciseId = WorkoutExercise.TricepsDips.id,
+                        targetReps = 10,
+                        targetSets = 3,
+                        restSeconds = 60,
+                    ),
+                ),
+            ),
+        )
+
+        assertTrue(result.isValid)
+    }
+
+    @Test
+    fun acceptsRoutineWithShoulderTapsAfterCounterRegistration() {
+        val result = WorkoutRoutineValidator.validate(
+            WorkoutRoutine(
+                name = "Shoulders",
+                exercises = listOf(
+                    RoutineExerciseConfig(
+                        exerciseId = WorkoutExercise.ShoulderTaps.id,
+                        targetReps = 20,
+                        targetSets = 3,
+                        restSeconds = 45,
+                    ),
+                ),
+            ),
+        )
+
+        assertTrue(result.isValid)
+    }
+
+    @Test
+    fun acceptsRoutineWithSupermanRaisesAfterCounterRegistration() {
+        val result = WorkoutRoutineValidator.validate(
+            WorkoutRoutine(
+                name = "Back",
+                exercises = listOf(
+                    RoutineExerciseConfig(
+                        exerciseId = WorkoutExercise.SupermanRaises.id,
+                        targetReps = 12,
+                        targetSets = 3,
+                        restSeconds = 45,
+                    ),
+                ),
+            ),
+        )
+
+        assertTrue(result.isValid)
+    }
+
+    @Test
+    fun acceptsRoutineWithSitUpsAfterCounterRegistration() {
+        val result = WorkoutRoutineValidator.validate(
+            WorkoutRoutine(
+                name = "Core",
+                exercises = listOf(
+                    RoutineExerciseConfig(
+                        exerciseId = WorkoutExercise.SitUps.id,
+                        targetReps = 10,
+                        targetSets = 3,
+                        restSeconds = 60,
+                    ),
+                ),
+            ),
+        )
+
+        assertTrue(result.isValid)
+    }
+
+    @Test
     fun rejectsEmptyRoutineAndBlankName() {
         val result = WorkoutRoutineValidator.validate(
             WorkoutRoutine(

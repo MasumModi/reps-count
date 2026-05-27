@@ -19,6 +19,34 @@ class ExerciseRepCounterTest {
     }
 
     @Test
+    fun createsShoulderTapCounterFromCatalogExerciseName() {
+        val counter = createExerciseRepCounter(exercise = "Shoulder Taps", targetReps = 12)
+
+        assertTrue(counter is ShoulderTapRepCounter)
+    }
+
+    @Test
+    fun createsSupermanRaiseCounterFromCatalogExerciseName() {
+        val counter = createExerciseRepCounter(exercise = "Superman Raises", targetReps = 12)
+
+        assertTrue(counter is SupermanRaiseRepCounter)
+    }
+
+    @Test
+    fun createsTricepsDipCounterFromCatalogExerciseName() {
+        val counter = createExerciseRepCounter(exercise = "Triceps Dips", targetReps = 12)
+
+        assertTrue(counter is TricepsDipRepCounter)
+    }
+
+    @Test
+    fun createsSitUpCounterFromCatalogExerciseName() {
+        val counter = createExerciseRepCounter(exercise = "Sit-ups", targetReps = 12)
+
+        assertTrue(counter is SitUpRepCounter)
+    }
+
+    @Test
     fun defaultsUnknownExerciseToSquatCounter() {
         val counter = createExerciseRepCounter(exercise = "Unknown", targetReps = 12)
 

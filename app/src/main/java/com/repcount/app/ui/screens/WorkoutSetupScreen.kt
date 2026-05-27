@@ -1,6 +1,7 @@
 package com.repcount.app.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessibilityNew
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.Save
@@ -49,8 +51,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.window.Dialog
 import com.repcount.app.R
 import com.repcount.app.domain.workout.ExerciseCatalog
 import com.repcount.app.domain.workout.ExerciseCategory
@@ -63,6 +68,7 @@ import com.repcount.app.ui.components.AddIcon
 import com.repcount.app.ui.components.AppFrame
 import com.repcount.app.ui.components.AudioIcon
 import com.repcount.app.ui.components.EmptyState
+import com.repcount.app.ui.components.GhostActionButton
 import com.repcount.app.ui.components.HudPanel
 import com.repcount.app.ui.components.IconTileButton
 import com.repcount.app.ui.components.Label
@@ -114,6 +120,7 @@ fun WorkoutSetupScreen(
     var routineFilterKey by remember { mutableStateOf(AllFilterKey) }
     var routineName by remember { mutableStateOf("") }
     var draftExercises by remember { mutableStateOf(emptyList<RoutineExerciseConfig>()) }
+    var guideExercise by remember { mutableStateOf<WorkoutExercise?>(null) }
 
     val modeValues = listOf(
         stringResource(R.string.workout_tab_quick_start),
@@ -176,6 +183,7 @@ fun WorkoutSetupScreen(
                     onRestChanged = { restSeconds = it },
                     onAudioCuesChanged = { audioCues = it },
                     canStart = selectedExerciseVisible,
+                    onGuideRequested = { guideExercise = selectedExercise },
                     onStart = {
                         onStart(
                             WorkoutConfig(
@@ -221,6 +229,13 @@ fun WorkoutSetupScreen(
             }
         }
     }
+
+    guideExercise?.let { exercise ->
+        ExerciseGuideDialog(
+            exercise = exercise,
+            onDismiss = { guideExercise = null },
+        )
+    }
 }
 
 private fun LazyListScope.quickStartItems(
@@ -239,6 +254,7 @@ private fun LazyListScope.quickStartItems(
     onRestChanged: (Int) -> Unit,
     onAudioCuesChanged: (Boolean) -> Unit,
     canStart: Boolean,
+    onGuideRequested: () -> Unit,
     onStart: () -> Unit,
 ) {
     item {
@@ -267,13 +283,83 @@ private fun LazyListScope.quickStartItems(
         onAudioCuesChanged = onAudioCuesChanged,
     )
     item {
-        PrimaryActionButton(
-            text = stringResource(R.string.action_start_ai_tracking),
-            icon = StartIcon,
-            modifier = Modifier.fillMaxWidth(),
-            enabled = canStart,
-            onClick = onStart,
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(RepDimens.Dp12)) {
+            GhostActionButton(
+                text = stringResource(R.string.action_view_exercise_guide, selectedExercise.label()),
+                icon = Icons.Filled.Info,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = canStart,
+                onClick = onGuideRequested,
+            )
+            PrimaryActionButton(
+                text = stringResource(R.string.action_start_ai_tracking),
+                icon = StartIcon,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = canStart,
+                onClick = onStart,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ExerciseGuideDialog(
+    exercise: WorkoutExercise,
+    onDismiss: () -> Unit,
+) {
+    val imageRes = exercise.guideImageRes()
+    val contentDescription = stringResource(R.string.cd_exercise_guide_image, exercise.label())
+
+    Dialog(onDismissRequest = onDismiss) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(RepDimens.Dp8))
+                .background(RepColors.SurfaceLow)
+                .border(
+                    BorderStroke(RepDimens.Dp1, RepColors.OutlineStrong.copy(alpha = 0.55f)),
+                    RoundedCornerShape(RepDimens.Dp8),
+                )
+                .padding(RepDimens.Dp24),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(RepDimens.Dp240)
+                    .clip(RoundedCornerShape(RepDimens.Dp8))
+                    .background(RepColors.SurfaceHighest),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (imageRes != null) {
+                    Image(
+                        painter = painterResource(imageRes),
+                        contentDescription = contentDescription,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Fit,
+                    )
+                } else {
+                    Icon(
+                        imageVector = exerciseIcon(exercise),
+                        contentDescription = contentDescription,
+                        modifier = Modifier.size(RepDimens.Dp96),
+                        tint = RepColors.Volt,
+                    )
+                }
+            }
+        }
+    }
+}
+
+internal fun WorkoutExercise.guideImageRes(): Int? {
+    return when (this) {
+        WorkoutExercise.Squats -> R.drawable.howto_squats
+        WorkoutExercise.PushUps -> R.drawable.howto_push_ups
+        WorkoutExercise.SupermanRaises -> R.drawable.howto_superman_raises
+        WorkoutExercise.ShoulderTaps -> R.drawable.howto_shoulder_taps
+        WorkoutExercise.TricepsDips -> R.drawable.howto_triceps_dips
+        WorkoutExercise.SitUps -> R.drawable.howto_seat_ups
+        else -> null
     }
 }
 

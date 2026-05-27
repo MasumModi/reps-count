@@ -73,7 +73,7 @@ enum class WorkoutExercise(
         id = "superman_raises",
         displayName = "Superman Raises",
         category = ExerciseCategory.Back,
-        aiTrackingSupported = false,
+        aiTrackingSupported = true,
     ),
     BackExtensions(
         id = "back_extensions",
@@ -91,7 +91,7 @@ enum class WorkoutExercise(
         id = "shoulder_taps",
         displayName = "Shoulder Taps",
         category = ExerciseCategory.Shoulders,
-        aiTrackingSupported = false,
+        aiTrackingSupported = true,
     ),
     WallShoulderTaps(
         id = "wall_shoulder_taps",
@@ -103,7 +103,7 @@ enum class WorkoutExercise(
         id = "triceps_dips",
         displayName = "Triceps Dips",
         category = ExerciseCategory.Arms,
-        aiTrackingSupported = false,
+        aiTrackingSupported = true,
     ),
     DiamondPushUps(
         id = "diamond_push_ups",
@@ -121,7 +121,7 @@ enum class WorkoutExercise(
         id = "sit_ups",
         displayName = "Sit-ups",
         category = ExerciseCategory.Core,
-        aiTrackingSupported = false,
+        aiTrackingSupported = true,
     ),
     Crunches(
         id = "crunches",

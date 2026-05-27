@@ -78,6 +78,7 @@ data class BodyPose(
         val shoulderCenter = midpoint(leftShoulderPoint, rightShoulderPoint)
         val bodyHeight = abs(ankleCenter.y - shoulderCenter.y).coerceAtLeast(1f)
         val bodyLength = hypot(ankleCenter.x - shoulderCenter.x, ankleCenter.y - shoulderCenter.y).coerceAtLeast(1f)
+        val shoulderWidth = distance(leftShoulderPoint, rightShoulderPoint).coerceAtLeast(1f)
         val kneeToAnkle = abs(ankleCenter.y - kneeCenter.y).coerceAtLeast(1f)
         val hipToKneeRatio = (kneeCenter.y - hipCenter.y) / kneeToAnkle
         val elbowAngles = listOfNotNull(
@@ -97,9 +98,26 @@ data class BodyPose(
             ankleCenterY = ankleCenter.y,
             shoulderCenterY = shoulderCenter.y,
             bodyHeight = bodyHeight,
+            bodyLength = bodyLength,
             hipToKneeRatio = hipToKneeRatio,
             averageElbowAngle = elbowAngles.averageOrNull(),
             bodyLineDeviationRatio = pointLineDistance(hipCenter, shoulderCenter, ankleCenter) / bodyLength,
+            leftWristToRightShoulderRatio = normalizedPointDistance(
+                point = leftWrist,
+                target = rightShoulderPoint,
+                denominator = shoulderWidth,
+                minConfidence = minConfidence,
+                imageWidth = imageWidth,
+                imageHeight = imageHeight,
+            ),
+            rightWristToLeftShoulderRatio = normalizedPointDistance(
+                point = rightWrist,
+                target = leftShoulderPoint,
+                denominator = shoulderWidth,
+                minConfidence = minConfidence,
+                imageWidth = imageWidth,
+                imageHeight = imageHeight,
+            ),
         )
     }
 }
@@ -113,9 +131,12 @@ data class PoseMetrics(
     val ankleCenterY: Float? = null,
     val shoulderCenterY: Float? = null,
     val bodyHeight: Float? = null,
+    val bodyLength: Float? = null,
     val hipToKneeRatio: Float? = null,
     val averageElbowAngle: Float? = null,
     val bodyLineDeviationRatio: Float? = null,
+    val leftWristToRightShoulderRatio: Float? = null,
+    val rightWristToLeftShoulderRatio: Float? = null,
 )
 
 private fun midpoint(a: PosePoint, b: PosePoint): PosePoint {
@@ -141,6 +162,10 @@ private fun angle(a: PosePoint, b: PosePoint, c: PosePoint): Float {
     return Math.toDegrees(acos((dot / magnitude).coerceIn(-1f, 1f)).toDouble()).toFloat()
 }
 
+private fun distance(a: PosePoint, b: PosePoint): Float {
+    return hypot(a.x - b.x, a.y - b.y)
+}
+
 private fun jointAngle(
     a: PosePoint?,
     b: PosePoint?,
@@ -163,6 +188,20 @@ private fun pointLineDistance(point: PosePoint, lineStart: PosePoint, lineEnd: P
     val numerator = abs(lineY * point.x - lineX * point.y + lineEnd.x * lineStart.y - lineEnd.y * lineStart.x)
     val denominator = hypot(lineX, lineY)
     return if (denominator == 0f) 0f else numerator / denominator
+}
+
+private fun normalizedPointDistance(
+    point: PosePoint?,
+    target: PosePoint,
+    denominator: Float,
+    minConfidence: Float,
+    imageWidth: Int,
+    imageHeight: Int,
+): Float? {
+    if (point == null || point.confidence < minConfidence || !point.isInsideFrame(imageWidth, imageHeight)) {
+        return null
+    }
+    return distance(point, target) / denominator.coerceAtLeast(1f)
 }
 
 private fun List<Float>.averageOrNull(): Float? {

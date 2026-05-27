@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -67,6 +68,7 @@ import com.repcount.app.domain.workout.WorkoutRoutineValidator
 import com.repcount.app.ui.components.AddIcon
 import com.repcount.app.ui.components.AppFrame
 import com.repcount.app.ui.components.AudioIcon
+import com.repcount.app.ui.components.CloseIcon
 import com.repcount.app.ui.components.EmptyState
 import com.repcount.app.ui.components.GhostActionButton
 import com.repcount.app.ui.components.HudPanel
@@ -320,13 +322,13 @@ private fun ExerciseGuideDialog(
                     BorderStroke(RepDimens.Dp1, RepColors.OutlineStrong.copy(alpha = 0.55f)),
                     RoundedCornerShape(RepDimens.Dp8),
                 )
-                .padding(RepDimens.Dp24),
+                .padding(RepDimens.Dp8),
             contentAlignment = Alignment.Center,
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(RepDimens.Dp240)
+                    .aspectRatio(1f)
                     .clip(RoundedCornerShape(RepDimens.Dp8))
                     .background(RepColors.SurfaceHighest),
                 contentAlignment = Alignment.Center,
@@ -336,7 +338,7 @@ private fun ExerciseGuideDialog(
                         painter = painterResource(imageRes),
                         contentDescription = contentDescription,
                         modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Fit,
+                        contentScale = ContentScale.Crop,
                     )
                 } else {
                     Icon(
@@ -344,6 +346,18 @@ private fun ExerciseGuideDialog(
                         contentDescription = contentDescription,
                         modifier = Modifier.size(RepDimens.Dp96),
                         tint = RepColors.Volt,
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(RepDimens.Dp8),
+                ) {
+                    IconTileButton(
+                        icon = CloseIcon,
+                        contentDescription = stringResource(R.string.cd_close),
+                        modifier = Modifier.size(RepDimens.Dp48),
+                        onClick = onDismiss,
                     )
                 }
             }

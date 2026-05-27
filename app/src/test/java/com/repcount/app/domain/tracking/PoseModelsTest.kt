@@ -2,13 +2,14 @@ package com.repcount.app.domain.tracking
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PoseModelsTest {
     @Test
-    fun visibleMetricsRequireBothShoulders() {
-        val pose = fullBodyPose(leftShoulder = null)
+    fun visibleMetricsRequireTrackableBodyLine() {
+        val pose = fullBodyPose(leftShoulder = null, rightShoulder = null)
 
         val metrics = pose.toMetrics()
 
@@ -16,12 +17,39 @@ class PoseModelsTest {
     }
 
     @Test
-    fun visibleMetricsRejectCriticalLandmarksOutsideFrame() {
+    fun visibleMetricsAcceptCriticalLandmarksInsideFrameMargin() {
         val pose = fullBodyPose(rightAnkle = point(560f, 1_040f))
 
         val metrics = pose.toMetrics()
 
+        assertTrue(metrics.visible)
+    }
+
+    @Test
+    fun visibleMetricsRejectCriticalLandmarksOutsideFrameMargin() {
+        val pose = fullBodyPose(
+            leftAnkle = point(455f, 1_120f),
+            rightAnkle = point(560f, 1_120f),
+        )
+
+        val metrics = pose.toMetrics()
+
         assertFalse(metrics.visible)
+    }
+
+    @Test
+    fun visibleMetricsAcceptOneCompleteBodySide() {
+        val pose = fullBodyPose(
+            leftShoulder = null,
+            leftHip = null,
+            leftKnee = null,
+            leftAnkle = null,
+        )
+
+        val metrics = pose.toMetrics()
+
+        assertTrue(metrics.visible)
+        assertEquals(180f, metrics.averageKneeAngle ?: 0f, 0.01f)
     }
 
     @Test
@@ -49,6 +77,34 @@ class PoseModelsTest {
 
         assertTrue(metrics.visible)
         assertEquals(180f, metrics.averageElbowAngle ?: 0f, 0.01f)
+    }
+
+    @Test
+    fun visibleMetricsIncludeElbowAngleWhenArmIsInsideFrameMargin() {
+        val pose = fullBodyPose(
+            leftShoulder = point(400f, 100f),
+            leftElbow = point(400f, -20f),
+            leftWrist = point(400f, -60f),
+        )
+
+        val metrics = pose.toMetrics()
+
+        assertTrue(metrics.visible)
+        assertEquals(180f, metrics.averageElbowAngle ?: 0f, 0.01f)
+    }
+
+    @Test
+    fun visibleMetricsIgnoreElbowAngleWhenArmIsOutsideFrameMargin() {
+        val pose = fullBodyPose(
+            leftShoulder = point(400f, 100f),
+            leftElbow = point(400f, -20f),
+            leftWrist = point(400f, -120f),
+        )
+
+        val metrics = pose.toMetrics()
+
+        assertTrue(metrics.visible)
+        assertNull(metrics.averageElbowAngle)
     }
 
     @Test

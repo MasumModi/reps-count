@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -420,7 +421,14 @@ private fun RecentActivityRow(
             }
             Column {
                 Text(session.exercise, color = RepColors.OnSurface, style = MaterialTheme.typography.bodyMedium)
-                Label(stringResource(R.string.profile_activity_summary, session.totalReps, formatDuration(session.durationSeconds)))
+                Label(
+                    pluralStringResource(
+                        R.plurals.profile_activity_summary,
+                        session.totalReps,
+                        session.totalReps,
+                        formatDuration(session.durationSeconds),
+                    ),
+                )
             }
         }
         Label(relativeActivityDate(session.startedAtMillis, nowMillis))
@@ -446,7 +454,7 @@ private fun ProfileActions(
             ActionDivider()
             ActionRow(
                 title = stringResource(R.string.profile_workout_history),
-                value = stringResource(R.string.profile_saved_count, stats.totalWorkouts),
+                value = pluralStringResource(R.plurals.profile_saved_count, stats.totalWorkouts, stats.totalWorkouts),
                 icon = Icons.Filled.History,
                 onClick = onHistory,
             )

@@ -9,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -64,7 +65,7 @@ fun RepCountApp(
 
     var destination by remember { mutableStateOf(Destination.Loading) }
     var workoutConfig by remember { mutableStateOf(WorkoutConfig()) }
-    var workoutStartedAtMillis by remember { mutableStateOf(0L) }
+    var workoutStartedAtMillis by remember { mutableLongStateOf(0L) }
     var activeSet by remember { mutableIntStateOf(1) }
     var completedSetReps by remember { mutableStateOf(emptyList<Int>()) }
     var completedWorkout by remember { mutableStateOf<CompletedWorkout?>(null) }

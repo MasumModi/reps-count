@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -165,7 +166,7 @@ private fun TodayLoadModule(
                 horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp5),
             ) {
                 Icon(FireIcon, contentDescription = null, tint = RepColors.Volt, modifier = Modifier.size(RepDimens.Dp16))
-                Label(stringResource(R.string.home_day_streak, streak), accent = true)
+                Label(pluralStringResource(R.plurals.home_day_streak, streak, streak), accent = true)
             }
         }
         Box(modifier = Modifier.size(RepDimens.Dp214), contentAlignment = Alignment.Center) {
@@ -189,7 +190,7 @@ private fun TodayLoadModule(
             if (reps == 0) {
                 stringResource(R.string.home_start_first_set)
             } else {
-                stringResource(R.string.home_clean_reps_logged, reps)
+                pluralStringResource(R.plurals.home_clean_reps_logged, reps, reps)
             },
             color = RepColors.OnVariant,
             style = MaterialTheme.typography.bodyMedium,

@@ -54,6 +54,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.window.Dialog
@@ -679,7 +680,13 @@ private fun RoutineCard(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(RepDimens.Dp4)) {
                 Text(routine.name, color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium)
-                Label(stringResource(R.string.workout_routine_exercise_count, routine.exercises.size))
+                Label(
+                    pluralStringResource(
+                        R.plurals.workout_routine_exercise_count,
+                        routine.exercises.size,
+                        routine.exercises.size,
+                    ),
+                )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp8), verticalAlignment = Alignment.CenterVertically) {
                 IconTileButton(

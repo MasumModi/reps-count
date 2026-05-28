@@ -32,6 +32,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -151,7 +152,7 @@ fun ActiveTrackingScreen(
         startingIn = stringResource(R.string.tracking_starting_in, countdownSeconds),
     )
     var countdownCompleted by remember(setIndex) { mutableStateOf(false) }
-    var lastFrameCueAtMillis by remember(setIndex) { mutableStateOf(0L) }
+    var lastFrameCueAtMillis by remember(setIndex) { mutableLongStateOf(0L) }
     var trackingError by remember { mutableStateOf<String?>(null) }
     var ttsReady by remember { mutableStateOf(false) }
     val currentAudioCues by rememberUpdatedState(config.audioCues)

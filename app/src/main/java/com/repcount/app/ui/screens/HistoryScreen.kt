@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.repcount.app.R
@@ -117,7 +118,14 @@ private fun HistoryCard(session: WorkoutSession) {
                 }
                 Column {
                     Text(exerciseName, color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Label(stringResource(R.string.history_duration_reps, formatDuration(session.durationSeconds), session.totalReps))
+                    Label(
+                        pluralStringResource(
+                            R.plurals.history_duration_reps,
+                            session.totalReps,
+                            formatDuration(session.durationSeconds),
+                            session.totalReps,
+                        ),
+                    )
                 }
             }
             Label(formatDateTime(session.startedAtMillis))

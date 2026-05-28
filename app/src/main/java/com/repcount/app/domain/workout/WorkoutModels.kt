@@ -19,6 +19,29 @@ data class CompletedWorkout(
     val calories: Int = (totalReps * 2.1f).toInt().coerceAtLeast(0)
 }
 
+fun CompletedWorkout.withAdjustedTotalReps(adjustedTotalReps: Int): CompletedWorkout {
+    val targetTotal = adjustedTotalReps.coerceAtLeast(0)
+    val normalizedSetReps = setReps.ifEmpty { listOf(0) }.map { it.coerceAtLeast(0) }
+    val currentTotal = normalizedSetReps.sum()
+    if (targetTotal == currentTotal) {
+        return copy(setReps = normalizedSetReps)
+    }
+
+    if (targetTotal > currentTotal) {
+        val adjustedSetReps = normalizedSetReps.toMutableList()
+        adjustedSetReps[adjustedSetReps.lastIndex] += targetTotal - currentTotal
+        return copy(setReps = adjustedSetReps)
+    }
+
+    var remainingReps = targetTotal
+    val adjustedSetReps = normalizedSetReps.map { setReps ->
+        val keptReps = minOf(setReps, remainingReps)
+        remainingReps -= keptReps
+        keptReps
+    }
+    return copy(setReps = adjustedSetReps)
+}
+
 data class WorkoutSession(
     val id: Long,
     val exercise: String,

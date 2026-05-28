@@ -34,8 +34,8 @@ import com.repcount.app.ui.design.RepColors
 fun MetricTile(
     label: String,
     value: String,
-    suffix: String? = null,
     modifier: Modifier = Modifier,
+    suffix: String? = null,
     icon: ImageVector? = null,
     accent: Boolean = false,
 ) {

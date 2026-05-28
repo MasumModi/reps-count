@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -679,8 +680,8 @@ private fun ValueRuler(
     max: Int,
     current: Int,
     majorInterval: Int,
-    onValueChange: ((Int) -> Unit)? = null,
     modifier: Modifier = Modifier,
+    onValueChange: ((Int) -> Unit)? = null,
 ) {
     var dragResidual by remember { mutableFloatStateOf(0f) }
     var rulerWidthPx by remember { mutableIntStateOf(0) }
@@ -803,7 +804,12 @@ private fun SummaryGrid(
     Column(verticalArrangement = Arrangement.spacedBy(RepDimens.Dp18)) {
         Row(horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp14), modifier = Modifier.fillMaxWidth()) {
             SummaryMetric(stringResource(R.string.profile_gender), profile.gender?.displayLabel() ?: stringResource(R.string.setup_gender_skipped), Modifier.weight(1f))
-            SummaryMetric(stringResource(R.string.profile_age), profile.age?.let { stringResource(R.string.setup_age_value, it) } ?: stringResource(R.string.setup_gender_skipped), Modifier.weight(1f))
+            SummaryMetric(
+                stringResource(R.string.profile_age),
+                profile.age?.let { pluralStringResource(R.plurals.setup_age_value, it, it) }
+                    ?: stringResource(R.string.setup_gender_skipped),
+                Modifier.weight(1f),
+            )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp14), modifier = Modifier.fillMaxWidth()) {
             SummaryMetric(stringResource(R.string.profile_height), profile.height?.display(heightUnit) ?: stringResource(R.string.setup_gender_skipped), Modifier.weight(1f))

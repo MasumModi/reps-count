@@ -80,3 +80,30 @@ Before making another exercise trackable, add a dedicated rep counter in the dom
 ```
 
 Use `assembleRelease` before shipping release-sensitive changes.
+
+## Release Signing
+
+Release signing is configured from environment variables, Gradle properties, or
+the ignored `local.properties` file. Do not commit keystores or signing secrets.
+
+Supported environment variables:
+
+```bash
+REPCOUNT_RELEASE_STORE_FILE=/absolute/path/to/repcount-release.jks
+REPCOUNT_RELEASE_STORE_PASSWORD=...
+REPCOUNT_RELEASE_KEY_ALIAS=repcount
+REPCOUNT_RELEASE_KEY_PASSWORD=...
+```
+
+Equivalent `local.properties` keys:
+
+```properties
+repcount.release.storeFile=/absolute/path/to/repcount-release.jks
+repcount.release.storePassword=...
+repcount.release.keyAlias=repcount
+repcount.release.keyPassword=...
+```
+
+When all four values are present and the keystore file exists, `assembleRelease`
+uses the release signing config. Otherwise Gradle still builds the unsigned
+release artifact for local verification.

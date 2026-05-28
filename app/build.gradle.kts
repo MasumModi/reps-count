@@ -1,8 +1,46 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
+
+val localProperties = Properties().apply {
+    val localPropertiesFile = rootProject.file("local.properties")
+    if (localPropertiesFile.isFile) {
+        localPropertiesFile.inputStream().use { input -> load(input) }
+    }
+}
+
+fun String?.nonBlankOrNull(): String? = this?.trim()?.takeIf { it.isNotEmpty() }
+
+fun releaseSigningValue(key: String, environmentKey: String): String? =
+    providers.gradleProperty("repcount.release.$key").orNull.nonBlankOrNull()
+        ?: providers.environmentVariable(environmentKey).orNull.nonBlankOrNull()
+        ?: localProperties.getProperty("repcount.release.$key").nonBlankOrNull()
+
+val releaseStoreFilePath = releaseSigningValue(
+    key = "storeFile",
+    environmentKey = "REPCOUNT_RELEASE_STORE_FILE",
+)
+val releaseStorePassword = releaseSigningValue(
+    key = "storePassword",
+    environmentKey = "REPCOUNT_RELEASE_STORE_PASSWORD",
+)
+val releaseKeyAlias = releaseSigningValue(
+    key = "keyAlias",
+    environmentKey = "REPCOUNT_RELEASE_KEY_ALIAS",
+)
+val releaseKeyPassword = releaseSigningValue(
+    key = "keyPassword",
+    environmentKey = "REPCOUNT_RELEASE_KEY_PASSWORD",
+)
+val releaseStoreFile = releaseStoreFilePath?.let(rootProject::file)
+val hasReleaseSigningConfig = releaseStoreFile?.isFile == true &&
+    releaseStorePassword != null &&
+    releaseKeyAlias != null &&
+    releaseKeyPassword != null
 
 android {
     namespace = "com.repcount.app"
@@ -20,6 +58,25 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    signingConfigs {
+        if (hasReleaseSigningConfig) {
+            create("release") {
+                storeFile = releaseStoreFile
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (hasReleaseSigningConfig) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
     }
 
     compileOptions {

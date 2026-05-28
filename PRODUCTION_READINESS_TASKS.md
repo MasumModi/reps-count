@@ -15,7 +15,7 @@ RepCount Android app.
 
 - [x] Fix the full Android lint error by declaring `android.hardware.camera` with `android:required="false"` for the `CAMERA` permission in `app/src/main/AndroidManifest.xml`.
 - [x] Triage and clear the remaining full lint warnings and hints until `./gradlew lint` is green.
-- [ ] Add a real release signing setup using safe local or environment-backed configuration.
+- [x] Add a real release signing setup using safe local or environment-backed configuration.
 - [ ] Define a versioning policy for `versionCode` and `versionName`.
 - [ ] Enable release shrinking with R8 and resource shrinking.
 - [ ] Add and validate ProGuard/R8 rules for Compose, CameraX, ML Kit, Room, and app code.
@@ -98,7 +98,7 @@ RepCount Android app.
 ## Suggested Execution Order
 
 - [x] Make full lint command pass.
-- [ ] Clean release build configuration and signing.
+- [x] Clean release build configuration and signing.
 - [ ] Remove duplicate legacy packages.
 - [ ] Stabilize exercise IDs and persistence migrations.
 - [ ] Move state and side effects out of composables.

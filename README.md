@@ -81,6 +81,32 @@ Before making another exercise trackable, add a dedicated rep counter in the dom
 
 Use `assembleRelease` before shipping release-sensitive changes.
 
+## Versioning Policy
+
+The checked-in release defaults live in `gradle.properties`:
+
+```properties
+repcount.versionCode=1
+repcount.versionName=1.0.0
+```
+
+Policy:
+
+- `versionCode` must be a positive integer and must increase for every release
+  artifact uploaded to the Play Console. Never reuse or decrease it.
+- `versionName` must use semantic versioning: `MAJOR.MINOR.PATCH`, with optional
+  pre-release or build metadata such as `1.1.0-beta.1`.
+- Release branches should commit the version bump alongside the release notes.
+- CI can override the checked-in defaults with environment variables when needed:
+
+```bash
+REPCOUNT_VERSION_CODE=42
+REPCOUNT_VERSION_NAME=1.2.0
+```
+
+Gradle validates the version values during configuration so invalid release
+metadata fails before a build artifact is produced.
+
 ## Release Signing
 
 Release signing is configured from environment variables, Gradle properties, or

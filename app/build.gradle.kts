@@ -20,6 +20,25 @@ fun releaseSigningValue(key: String, environmentKey: String): String? =
         ?: providers.environmentVariable(environmentKey).orNull.nonBlankOrNull()
         ?: localProperties.getProperty("repcount.release.$key").nonBlankOrNull()
 
+fun appVersionValue(key: String, environmentKey: String): String =
+    providers.environmentVariable(environmentKey).orNull.nonBlankOrNull()
+        ?: providers.gradleProperty("repcount.$key").orNull.nonBlankOrNull()
+        ?: error("Missing required version value: repcount.$key")
+
+val appVersionCode = appVersionValue(
+    key = "versionCode",
+    environmentKey = "REPCOUNT_VERSION_CODE",
+).toIntOrNull()?.takeIf { it > 0 }
+    ?: error("repcount.versionCode must be a positive integer.")
+val appVersionName = appVersionValue(
+    key = "versionName",
+    environmentKey = "REPCOUNT_VERSION_NAME",
+)
+val semanticVersionPattern = Regex("""\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?""")
+require(semanticVersionPattern.matches(appVersionName)) {
+    "repcount.versionName must use semantic version format, such as 1.0.0 or 1.0.0-beta.1."
+}
+
 val releaseStoreFilePath = releaseSigningValue(
     key = "storeFile",
     environmentKey = "REPCOUNT_RELEASE_STORE_FILE",
@@ -50,8 +69,8 @@ android {
         applicationId = "com.repcount.app"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

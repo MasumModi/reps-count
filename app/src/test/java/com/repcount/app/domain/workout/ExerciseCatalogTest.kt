@@ -1,7 +1,6 @@
 package com.repcount.app.domain.workout
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -10,19 +9,8 @@ class ExerciseCatalogTest {
     fun supportedCatalogOnlyIncludesExercisesWithRegisteredCounters() {
         val exercises = ExerciseCatalog.aiSupportedExercises()
 
-        assertEquals(
-            listOf(
-                WorkoutExercise.Squats,
-                WorkoutExercise.PushUps,
-                WorkoutExercise.SupermanRaises,
-                WorkoutExercise.ShoulderTaps,
-                WorkoutExercise.TricepsDips,
-                WorkoutExercise.SitUps,
-            ),
-            exercises,
-        )
-        assertFalse(WorkoutExercise.KneePushUps in exercises)
-        assertFalse(WorkoutExercise.Lunges in exercises)
+        assertEquals(WorkoutExercise.entries, exercises)
+        assertTrue(WorkoutExercise.entries.all { it.aiTrackingSupported })
     }
 
     @Test
@@ -72,7 +60,17 @@ class ExerciseCatalogTest {
             ),
             chestExercises,
         )
-        assertEquals(listOf(WorkoutExercise.PushUps), supportedChestExercises)
+        assertEquals(chestExercises, supportedChestExercises)
+    }
+
+    @Test
+    fun resolvesStableIdsAndLegacyDisplayNamesWithoutUnknownFallback() {
+        assertEquals(WorkoutExercise.PushUps, WorkoutExercise.fromId("push_ups"))
+        assertEquals(WorkoutExercise.PushUps, WorkoutExercise.fromDisplayName("Push-ups"))
+        assertEquals(WorkoutExercise.PushUps, WorkoutExercise.fromIdOrDisplayName("Push-ups"))
+        assertEquals(null, WorkoutExercise.fromId("unknown"))
+        assertEquals(null, WorkoutExercise.fromDisplayName("unknown"))
+        assertEquals(null, WorkoutExercise.fromIdOrDisplayName("unknown"))
     }
 
     @Test
@@ -91,7 +89,7 @@ class ExerciseCatalogTest {
             ),
             backExercises,
         )
-        assertEquals(listOf(WorkoutExercise.SupermanRaises), supportedBackExercises)
+        assertEquals(backExercises, supportedBackExercises)
     }
 
     @Test
@@ -110,7 +108,7 @@ class ExerciseCatalogTest {
             ),
             shoulderExercises,
         )
-        assertEquals(listOf(WorkoutExercise.ShoulderTaps), supportedShoulderExercises)
+        assertEquals(shoulderExercises, supportedShoulderExercises)
     }
 
     @Test
@@ -129,7 +127,7 @@ class ExerciseCatalogTest {
             ),
             armsExercises,
         )
-        assertEquals(listOf(WorkoutExercise.TricepsDips), supportedArmsExercises)
+        assertEquals(armsExercises, supportedArmsExercises)
     }
 
     @Test
@@ -149,7 +147,7 @@ class ExerciseCatalogTest {
             ),
             coreExercises,
         )
-        assertEquals(listOf(WorkoutExercise.SitUps), supportedCoreExercises)
+        assertEquals(coreExercises, supportedCoreExercises)
     }
 
     @Test

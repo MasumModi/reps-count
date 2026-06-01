@@ -1,7 +1,5 @@
 package com.repcount.app.ui.screens
 
-import com.repcount.app.ui.design.RepDimens
-
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,7 +42,9 @@ import com.repcount.app.ui.components.Label
 import com.repcount.app.ui.components.PrimaryActionButton
 import com.repcount.app.ui.components.StatusPill
 import com.repcount.app.ui.design.RepColors
+import com.repcount.app.ui.design.RepDimens
 import com.repcount.app.ui.design.RepSpacing
+import com.repcount.app.ui.exerciseLabel
 import com.repcount.app.ui.formatClock
 import kotlinx.coroutines.delay
 
@@ -57,6 +57,7 @@ fun RestTimerScreen(
     onContinue: () -> Unit,
 ) {
     var seconds by remember(completedSetIndex) { mutableIntStateOf(config.restSeconds) }
+    val exerciseName = exerciseLabel(config.exercise)
 
     LaunchedEffect(seconds) {
         if (seconds > 0) {
@@ -89,7 +90,7 @@ fun RestTimerScreen(
                     }
                     Spacer(Modifier.height(RepDimens.Dp10))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-                        Text(stringResource(R.string.rest_completed_set, config.exercise, completedSetIndex), color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.rest_completed_set, exerciseName, completedSetIndex), color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium)
                         Row(verticalAlignment = Alignment.Bottom) {
                             Text(completedReps.toString(), color = RepColors.OnSurface, style = MaterialTheme.typography.headlineMedium)
                             Text(stringResource(R.string.rest_reps_suffix), color = RepColors.OnVariant, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(bottom = RepDimens.Dp6))
@@ -99,7 +100,7 @@ fun RestTimerScreen(
                 HudPanel(active = true) {
                     Label(stringResource(R.string.rest_up_next), accent = true)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.rest_completed_set, config.exercise, completedSetIndex + 1), color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.rest_completed_set, exerciseName, completedSetIndex + 1), color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium)
                         Text(stringResource(R.string.rest_target, config.targetReps), color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     }
                 }

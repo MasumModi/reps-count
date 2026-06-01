@@ -127,6 +127,11 @@ kotlin {
     }
 }
 
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+    arg("room.incremental", "true")
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
@@ -138,6 +143,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 
     implementation(libs.androidx.camera.core)
     implementation(libs.androidx.camera.camera2)
@@ -153,10 +159,15 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
 }
 
 val releaseR8MappingDirectory = layout.buildDirectory.dir("outputs/mapping/release")
 val releaseApkDirectory = layout.buildDirectory.dir("outputs/apk/release")
+val releaseBundleDirectory = layout.buildDirectory.dir("outputs/bundle/release")
 
 tasks.register("validateReleaseR8Configuration") {
     group = "verification"
@@ -203,6 +214,10 @@ tasks.matching { it.name == "assembleRelease" }.configureEach {
     finalizedBy("validateReleaseR8Configuration")
 }
 
+tasks.matching { it.name == "bundleRelease" }.configureEach {
+    finalizedBy("validateReleaseR8Configuration")
+}
+
 tasks.register("validateShipReadyReleaseArtifact") {
     group = "verification"
     description = "Fails unless the release artifact is signed and safe to treat as ship-ready."
@@ -245,6 +260,29 @@ tasks.register("validateShipReadyReleaseArtifact") {
                 "Local unsigned release builds are allowed for verification. Configure release " +
                 "signing and rerun `./gradlew validateShipReadyReleaseArtifact` before treating " +
                 "an artifact as upload-ready."
+        }
+    }
+}
+
+tasks.register("validateShipReadyReleaseBundle") {
+    group = "verification"
+    description = "Fails unless the release App Bundle is signed and safe to treat as Play-ready."
+    dependsOn("bundleRelease", "validateReleaseR8Configuration")
+    inputs.dir(releaseBundleDirectory)
+
+    doLast {
+        val bundleFile = releaseBundleDirectory.get().asFile.resolve("app-release.aab")
+        val checks = listOf(
+            "release signing config is present" to hasReleaseSigningConfig,
+            "release App Bundle exists" to bundleFile.isFile,
+            "release App Bundle is non-empty" to (bundleFile.isFile && bundleFile.length() > 0L),
+            "release App Bundle uses .aab extension" to bundleFile.name.endsWith(".aab"),
+        )
+        val failures = checks.filterNot { (_, passed) -> passed }.joinToString(separator = "\n") { (name, _) ->
+            "- $name"
+        }
+        check(failures.isEmpty()) {
+            "Release App Bundle validation failed:\n$failures"
         }
     }
 }

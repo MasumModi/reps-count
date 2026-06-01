@@ -48,13 +48,13 @@ class TricepsDipRepCounter(
     override fun process(metrics: PoseMetrics, timestampMillis: Long): RepCounterOutput {
         if (paused) {
             phase = RepPhase.PAUSED
-            return output("Paused", completedRep = false, angle = metrics.averageElbowAngle, depthPercent = metrics.depthPercent())
+            return output(TrackingCue.Paused, completedRep = false, angle = metrics.averageElbowAngle, depthPercent = metrics.depthPercent())
         }
 
         val rawAngle = metrics.averageElbowAngle
         if (!metrics.visible || rawAngle == null) {
             resetTrackingState()
-            return output("Full body in frame", completedRep = false, angle = null, depthPercent = null)
+            return output(TrackingCue.FullBodyInFrame, completedRep = false, angle = null, depthPercent = null)
         }
 
         val angle = rawAngle
@@ -66,48 +66,48 @@ class TricepsDipRepCounter(
         val torsoUpright = torsoUpright(metrics)
 
         var completedRep = false
-        val message = when {
+        val cue = when {
             atTop && reachedDepth && calibratedTop && torsoUpright && canCount(timestampMillis) -> {
                 reps += 1
                 completedRep = true
                 lastRepAtMillis = timestampMillis
                 phase = RepPhase.STANDING
                 reachedDepth = false
-                if (reps >= targetReps) "Set complete" else "Good rep"
+                if (reps >= targetReps) TrackingCue.SetComplete else TrackingCue.GoodRep
             }
             !torsoUpright -> {
                 phase = if (phase == RepPhase.BOTTOM) RepPhase.BOTTOM else RepPhase.DESCENDING
-                "Keep chest up"
+                TrackingCue.KeepChestUp
             }
             atTop -> {
                 phase = RepPhase.STANDING
                 calibratedTop = true
                 reachedDepth = false
-                "Ready"
+                TrackingCue.Ready
             }
             !calibratedTop -> {
                 phase = RepPhase.WAITING_FOR_BODY
-                "Lock out at top"
+                TrackingCue.LockOutAtTop
             }
             atBottom -> {
                 phase = RepPhase.BOTTOM
                 reachedDepth = true
-                "Press up"
+                TrackingCue.PressUp
             }
             phase == RepPhase.STANDING || phase == RepPhase.DESCENDING -> {
                 phase = RepPhase.DESCENDING
-                "Lower down"
+                TrackingCue.LowerDown
             }
             phase == RepPhase.BOTTOM -> {
-                "Press up"
+                TrackingCue.PressUp
             }
             else -> {
                 phase = RepPhase.DESCENDING
-                "Lower down"
+                TrackingCue.LowerDown
             }
         }
 
-        return output(message, completedRep, reportedAngle, depthPercent)
+        return output(cue, completedRep, reportedAngle, depthPercent)
     }
 
     private fun smooth(angle: Float): Float {
@@ -137,11 +137,11 @@ class TricepsDipRepCounter(
         return (depthScore(angle) * 100f).toInt().coerceIn(0, 100)
     }
 
-    private fun output(message: String, completedRep: Boolean, angle: Float?, depthPercent: Int?): RepCounterOutput {
+    private fun output(cue: TrackingCue, completedRep: Boolean, angle: Float?, depthPercent: Int?): RepCounterOutput {
         return RepCounterOutput(
             repCount = reps,
             phase = phase,
-            message = message,
+            cue = cue,
             completedRep = completedRep,
             averageKneeAngle = angle,
             depthPercent = depthPercent,

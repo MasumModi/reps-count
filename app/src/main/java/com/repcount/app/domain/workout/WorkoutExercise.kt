@@ -25,19 +25,19 @@ enum class WorkoutExercise(
         id = "lunges",
         displayName = "Lunges",
         category = ExerciseCategory.Legs,
-        aiTrackingSupported = false,
+        aiTrackingSupported = true,
     ),
     ReverseLunges(
         id = "reverse_lunges",
         displayName = "Reverse Lunges",
         category = ExerciseCategory.Legs,
-        aiTrackingSupported = false,
+        aiTrackingSupported = true,
     ),
     SplitSquats(
         id = "split_squats",
         displayName = "Split Squats",
         category = ExerciseCategory.Legs,
-        aiTrackingSupported = false,
+        aiTrackingSupported = true,
     ),
     PushUps(
         id = "push_ups",
@@ -49,25 +49,25 @@ enum class WorkoutExercise(
         id = "knee_push_ups",
         displayName = "Knee Push-ups",
         category = ExerciseCategory.Chest,
-        aiTrackingSupported = false,
+        aiTrackingSupported = true,
     ),
     InclinePushUps(
         id = "incline_push_ups",
         displayName = "Incline Push-ups",
         category = ExerciseCategory.Chest,
-        aiTrackingSupported = false,
+        aiTrackingSupported = true,
     ),
     WidePushUps(
         id = "wide_push_ups",
         displayName = "Wide Push-ups",
         category = ExerciseCategory.Chest,
-        aiTrackingSupported = false,
+        aiTrackingSupported = true,
     ),
     PullUps(
         id = "pull_ups",
         displayName = "Pull-ups",
         category = ExerciseCategory.Back,
-        aiTrackingSupported = false,
+        aiTrackingSupported = true,
     ),
     SupermanRaises(
         id = "superman_raises",
@@ -79,13 +79,13 @@ enum class WorkoutExercise(
         id = "back_extensions",
         displayName = "Back Extensions",
         category = ExerciseCategory.Back,
-        aiTrackingSupported = false,
+        aiTrackingSupported = true,
     ),
     PikePushUps(
         id = "pike_push_ups",
         displayName = "Pike Push-ups",
         category = ExerciseCategory.Shoulders,
-        aiTrackingSupported = false,
+        aiTrackingSupported = true,
     ),
     ShoulderTaps(
         id = "shoulder_taps",
@@ -97,7 +97,7 @@ enum class WorkoutExercise(
         id = "wall_shoulder_taps",
         displayName = "Wall Shoulder Taps",
         category = ExerciseCategory.Shoulders,
-        aiTrackingSupported = false,
+        aiTrackingSupported = true,
     ),
     TricepsDips(
         id = "triceps_dips",
@@ -109,13 +109,13 @@ enum class WorkoutExercise(
         id = "diamond_push_ups",
         displayName = "Diamond Push-ups",
         category = ExerciseCategory.Arms,
-        aiTrackingSupported = false,
+        aiTrackingSupported = true,
     ),
     PlankUpDowns(
         id = "plank_up_downs",
         displayName = "Plank Up-Downs",
         category = ExerciseCategory.Arms,
-        aiTrackingSupported = false,
+        aiTrackingSupported = true,
     ),
     SitUps(
         id = "sit_ups",
@@ -127,19 +127,19 @@ enum class WorkoutExercise(
         id = "crunches",
         displayName = "Crunches",
         category = ExerciseCategory.Core,
-        aiTrackingSupported = false,
+        aiTrackingSupported = true,
     ),
     LegRaises(
         id = "leg_raises",
         displayName = "Leg Raises",
         category = ExerciseCategory.Core,
-        aiTrackingSupported = false,
+        aiTrackingSupported = true,
     ),
     MountainClimbers(
         id = "mountain_climbers",
         displayName = "Mountain Climbers",
         category = ExerciseCategory.Core,
-        aiTrackingSupported = false,
+        aiTrackingSupported = true,
     ),
     ;
 
@@ -149,12 +149,15 @@ enum class WorkoutExercise(
             return entries.firstOrNull { it.id.normalizedExerciseName() == normalized }
         }
 
-        fun fromDisplayName(value: String): WorkoutExercise {
+        fun fromDisplayName(value: String): WorkoutExercise? {
             val normalized = value.normalizedExerciseName()
             return entries.firstOrNull {
-                it.id.normalizedExerciseName() == normalized ||
-                    it.displayName.normalizedExerciseName() == normalized
-            } ?: Squats
+                it.displayName.normalizedExerciseName() == normalized
+            }
+        }
+
+        fun fromIdOrDisplayName(value: String): WorkoutExercise? {
+            return fromId(value) ?: fromDisplayName(value)
         }
     }
 }

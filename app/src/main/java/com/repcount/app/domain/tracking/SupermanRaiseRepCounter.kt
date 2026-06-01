@@ -48,13 +48,13 @@ class SupermanRaiseRepCounter(
     override fun process(metrics: PoseMetrics, timestampMillis: Long): RepCounterOutput {
         if (paused) {
             phase = RepPhase.PAUSED
-            return output("Paused", completedRep = false, depthPercent = metrics.depthPercent())
+            return output(TrackingCue.Paused, completedRep = false, depthPercent = metrics.depthPercent())
         }
 
         val lift = lift(metrics)
         if (!metrics.visible || lift == null) {
             resetTrackingState()
-            return output("Full body in frame", completedRep = false, depthPercent = null)
+            return output(TrackingCue.FullBodyInFrame, completedRep = false, depthPercent = null)
         }
 
         val reportedScore = smooth(lift.score)
@@ -65,40 +65,40 @@ class SupermanRaiseRepCounter(
             lift.ankleLiftRatio >= ankleLiftThresholdRatio
 
         var completedRep = false
-        val message = when {
+        val cue = when {
             floor && reachedLift && calibratedFloor && canCount(timestampMillis) -> {
                 reps += 1
                 completedRep = true
                 lastRepAtMillis = timestampMillis
                 phase = RepPhase.STANDING
                 reachedLift = false
-                if (reps >= targetReps) "Set complete" else "Good rep"
+                if (reps >= targetReps) TrackingCue.SetComplete else TrackingCue.GoodRep
             }
             floor -> {
                 phase = RepPhase.STANDING
                 calibratedFloor = true
                 reachedLift = false
-                "Ready"
+                TrackingCue.Ready
             }
             !calibratedFloor -> {
                 phase = RepPhase.WAITING_FOR_BODY
-                "Lie down to start"
+                TrackingCue.LieDownToStart
             }
             raised -> {
                 phase = RepPhase.BOTTOM
                 reachedLift = true
-                "Lower down"
+                TrackingCue.LowerDown
             }
             phase == RepPhase.BOTTOM -> {
-                "Lower down"
+                TrackingCue.LowerDown
             }
             else -> {
                 phase = RepPhase.DESCENDING
-                "Lift up"
+                TrackingCue.LiftUp
             }
         }
 
-        return output(message, completedRep, depthPercent)
+        return output(cue, completedRep, depthPercent)
     }
 
     private fun smooth(score: Float): Float {
@@ -134,11 +134,11 @@ class SupermanRaiseRepCounter(
         return (lift.score * 100f).toInt().coerceIn(0, 100)
     }
 
-    private fun output(message: String, completedRep: Boolean, depthPercent: Int?): RepCounterOutput {
+    private fun output(cue: TrackingCue, completedRep: Boolean, depthPercent: Int?): RepCounterOutput {
         return RepCounterOutput(
             repCount = reps,
             phase = phase,
-            message = message,
+            cue = cue,
             completedRep = completedRep,
             averageKneeAngle = null,
             depthPercent = depthPercent,

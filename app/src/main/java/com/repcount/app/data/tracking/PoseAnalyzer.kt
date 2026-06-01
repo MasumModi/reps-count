@@ -18,20 +18,39 @@ import java.util.concurrent.atomic.AtomicBoolean
 class PoseAnalyzer(
     private val onPose: (BodyPose) -> Unit,
     private val onError: (Throwable) -> Unit = {},
+    private val onModelStateChanged: (PoseModelState) -> Unit = {},
     private val resultExecutor: Executor? = null,
     private val transformPose: (ImageProxy, BodyPose) -> BodyPose = { _, pose -> pose },
 ) : ImageAnalysis.Analyzer {
     private val mainHandler = Handler(Looper.getMainLooper())
     private val processing = AtomicBoolean(false)
-    private val detector = PoseDetection.getClient(
-        AccuratePoseDetectorOptions.Builder()
-            .setDetectorMode(AccuratePoseDetectorOptions.STREAM_MODE)
-            .build(),
-    )
+    private val modelReady = AtomicBoolean(false)
+    private val detector = runCatching {
+        PoseDetection.getClient(
+            AccuratePoseDetectorOptions.Builder()
+                .setDetectorMode(AccuratePoseDetectorOptions.STREAM_MODE)
+                .build(),
+        )
+    }.onFailure { error ->
+        onModelStateChanged(PoseModelState.Failed)
+        onError(PoseModelInitializationException(error))
+    }.getOrNull()
+
+    init {
+        if (detector != null) {
+            onModelStateChanged(PoseModelState.Initializing)
+        }
+    }
 
     @OptIn(ExperimentalGetImage::class)
     override fun analyze(imageProxy: ImageProxy) {
         if (!processing.compareAndSet(false, true)) {
+            imageProxy.close()
+            return
+        }
+        val detector = detector
+        if (detector == null) {
+            processing.set(false)
             imageProxy.close()
             return
         }
@@ -45,6 +64,9 @@ class PoseAnalyzer(
         val image = InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
         val task = detector.process(image)
         val successListener = { pose: com.google.mlkit.vision.pose.Pose ->
+            if (modelReady.compareAndSet(false, true)) {
+                onModelStateChanged(PoseModelState.Ready)
+            }
             runCatching {
                 transformPose(
                     imageProxy,
@@ -70,7 +92,12 @@ class PoseAnalyzer(
             Unit
         }
         val failureListener = { error: Exception ->
-            onError(error)
+            if (!modelReady.get()) {
+                onModelStateChanged(PoseModelState.Failed)
+                onError(PoseModelInitializationException(error))
+            } else {
+                onError(error)
+            }
         }
         val completeListener = {
             processing.set(false)
@@ -98,9 +125,17 @@ class PoseAnalyzer(
     }
 
     fun close() {
-        detector.close()
+        detector?.close()
     }
 }
+
+enum class PoseModelState {
+    Initializing,
+    Ready,
+    Failed,
+}
+
+class PoseModelInitializationException(cause: Throwable) : IllegalStateException("Pose model failed to initialize.", cause)
 
 private fun PoseLandmark?.toPoint(): PosePoint? {
     return this?.let {

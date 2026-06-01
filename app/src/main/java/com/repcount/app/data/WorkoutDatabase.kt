@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.Flow
 @Entity(tableName = "workout_sessions")
 data class WorkoutSessionEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val exercise: String,
+    val exerciseId: String,
     val startedAtMillis: Long,
     val endedAtMillis: Long,
     val targetReps: Int,
@@ -69,43 +69,84 @@ data class WorkoutRoutineWithExercises(
 )
 
 @Dao
-interface WorkoutDao {
+abstract class WorkoutDao {
     @Insert
-    suspend fun insert(session: WorkoutSessionEntity): Long
+    abstract suspend fun insert(session: WorkoutSessionEntity): Long
 
     @Query("SELECT * FROM workout_sessions ORDER BY startedAtMillis DESC")
-    fun observeSessions(): Flow<List<WorkoutSessionEntity>>
+    abstract fun observeSessions(): Flow<List<WorkoutSessionEntity>>
 
     @Insert
-    suspend fun insertRoutine(routine: WorkoutRoutineEntity): Long
+    abstract suspend fun insertRoutine(routine: WorkoutRoutineEntity): Long
 
     @Insert
-    suspend fun insertRoutineExercises(exercises: List<RoutineExerciseEntity>)
+    abstract suspend fun insertRoutineExercises(exercises: List<RoutineExerciseEntity>)
+
+    @Transaction
+    open suspend fun insertRoutineWithExercises(
+        routine: WorkoutRoutineEntity,
+        exercises: List<RoutineExerciseEntity>,
+    ): Long {
+        val routineId = insertRoutine(routine)
+        insertRoutineExercises(exercises.map { it.copy(routineId = routineId) })
+        return routineId
+    }
 
     @Transaction
     @Query("SELECT * FROM workout_routines ORDER BY createdAtMillis DESC")
-    fun observeRoutines(): Flow<List<WorkoutRoutineWithExercises>>
+    abstract fun observeRoutines(): Flow<List<WorkoutRoutineWithExercises>>
 
     @Query("DELETE FROM workout_routines WHERE id = :routineId")
-    suspend fun deleteRoutine(routineId: Long): Int
+    abstract suspend fun deleteRoutineById(routineId: Long): Int
+
+    @Transaction
+    open suspend fun deleteRoutineWithExercises(routineId: Long): Boolean {
+        return deleteRoutineById(routineId) > 0
+    }
+
+    @Query("DELETE FROM workout_sessions")
+    abstract suspend fun deleteAllSessions(): Int
+
+    @Query("DELETE FROM workout_routines")
+    abstract suspend fun deleteAllRoutines(): Int
+
+    @Transaction
+    open suspend fun deleteAllWorkoutData(): WorkoutDataDeleteResult {
+        val deletedRoutines = deleteAllRoutines()
+        val deletedSessions = deleteAllSessions()
+        return WorkoutDataDeleteResult(
+            deletedSessions = deletedSessions,
+            deletedRoutines = deletedRoutines,
+        )
+    }
 }
+
+data class WorkoutDataDeleteResult(
+    val deletedSessions: Int,
+    val deletedRoutines: Int,
+)
 
 @Database(
     entities = [WorkoutSessionEntity::class, WorkoutRoutineEntity::class, RoutineExerciseEntity::class],
-    version = 2,
-    exportSchema = false,
+    version = 3,
+    exportSchema = true,
 )
 abstract class RepCountDatabase : RoomDatabase() {
     abstract fun workoutDao(): WorkoutDao
 
     companion object {
-        fun create(context: Context): RepCountDatabase {
+        private const val DatabaseName = "repcount.db"
+
+        fun create(
+            context: Context,
+            databaseName: String = DatabaseName,
+        ): RepCountDatabase {
             return Room.databaseBuilder(
                 context.applicationContext,
                 RepCountDatabase::class.java,
-                "repcount.db",
+                databaseName,
             )
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build()
         }
 
@@ -136,6 +177,57 @@ abstract class RepCountDatabase : RoomDatabase() {
                     """.trimIndent(),
                 )
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_routine_exercises_routineId` ON `routine_exercises` (`routineId`)")
+            }
+        }
+
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `workout_sessions` RENAME TO `workout_sessions_legacy`")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `workout_sessions` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `exerciseId` TEXT NOT NULL,
+                        `startedAtMillis` INTEGER NOT NULL,
+                        `endedAtMillis` INTEGER NOT NULL,
+                        `targetReps` INTEGER NOT NULL,
+                        `targetSets` INTEGER NOT NULL,
+                        `restSeconds` INTEGER NOT NULL,
+                        `setRepsCsv` TEXT NOT NULL,
+                        `audioCues` INTEGER NOT NULL,
+                        `calories` INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    """
+                    INSERT INTO `workout_sessions` (
+                        `id`,
+                        `exerciseId`,
+                        `startedAtMillis`,
+                        `endedAtMillis`,
+                        `targetReps`,
+                        `targetSets`,
+                        `restSeconds`,
+                        `setRepsCsv`,
+                        `audioCues`,
+                        `calories`
+                    )
+                    SELECT
+                        `id`,
+                        ${WorkoutSessionExerciseIdMigration.sqlCaseExpression("exercise")},
+                        `startedAtMillis`,
+                        `endedAtMillis`,
+                        `targetReps`,
+                        `targetSets`,
+                        `restSeconds`,
+                        `setRepsCsv`,
+                        `audioCues`,
+                        `calories`
+                    FROM `workout_sessions_legacy`
+                    """.trimIndent(),
+                )
+                db.execSQL("DROP TABLE `workout_sessions_legacy`")
             }
         }
     }

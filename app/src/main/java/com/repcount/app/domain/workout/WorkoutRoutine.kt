@@ -13,12 +13,13 @@ data class RoutineExerciseConfig(
     val targetSets: Int,
     val restSeconds: Int,
 ) {
-    val exercise: WorkoutExercise
-        get() = WorkoutExercise.fromId(exerciseId) ?: WorkoutExercise.Squats
+    val exercise: WorkoutExercise?
+        get() = WorkoutExercise.fromId(exerciseId)
 
-    fun toWorkoutConfig(audioCues: Boolean): WorkoutConfig {
+    fun toWorkoutConfig(audioCues: Boolean): WorkoutConfig? {
+        val trackedExercise = WorkoutExercise.fromId(exerciseId) ?: return null
         return WorkoutConfig(
-            exercise = exercise.displayName,
+            exerciseId = trackedExercise.id,
             targetReps = targetReps,
             targetSets = targetSets,
             restSeconds = restSeconds,

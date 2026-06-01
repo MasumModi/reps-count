@@ -47,13 +47,13 @@ class SitUpRepCounter(
     override fun process(metrics: PoseMetrics, timestampMillis: Long): RepCounterOutput {
         if (paused) {
             phase = RepPhase.PAUSED
-            return output("Paused", completedRep = false, depthPercent = metrics.depthPercent())
+            return output(TrackingCue.Paused, completedRep = false, depthPercent = metrics.depthPercent())
         }
 
         val rawRiseRatio = torsoRiseRatio(metrics)
         if (!metrics.visible || rawRiseRatio == null) {
             resetTrackingState()
-            return output("Full body in frame", completedRep = false, depthPercent = null)
+            return output(TrackingCue.FullBodyInFrame, completedRep = false, depthPercent = null)
         }
 
         val reportedRiseRatio = smooth(rawRiseRatio)
@@ -63,40 +63,40 @@ class SitUpRepCounter(
         val top = rawRiseRatio >= topThresholdRatio
 
         var completedRep = false
-        val message = when {
+        val cue = when {
             down && reachedTop && calibratedDown && canCount(timestampMillis) -> {
                 reps += 1
                 completedRep = true
                 lastRepAtMillis = timestampMillis
                 phase = RepPhase.STANDING
                 reachedTop = false
-                if (reps >= targetReps) "Set complete" else "Good rep"
+                if (reps >= targetReps) TrackingCue.SetComplete else TrackingCue.GoodRep
             }
             down -> {
                 phase = RepPhase.STANDING
                 calibratedDown = true
                 reachedTop = false
-                "Ready"
+                TrackingCue.Ready
             }
             !calibratedDown -> {
                 phase = RepPhase.WAITING_FOR_BODY
-                "Lie down to start"
+                TrackingCue.LieDownToStart
             }
             top -> {
                 phase = RepPhase.BOTTOM
                 reachedTop = true
-                "Lower down"
+                TrackingCue.LowerDown
             }
             phase == RepPhase.BOTTOM -> {
-                "Lower down"
+                TrackingCue.LowerDown
             }
             else -> {
                 phase = RepPhase.DESCENDING
-                "Sit up"
+                TrackingCue.SitUp
             }
         }
 
-        return output(message, completedRep, depthPercent)
+        return output(cue, completedRep, depthPercent)
     }
 
     private fun smooth(riseRatio: Float): Float {
@@ -126,11 +126,11 @@ class SitUpRepCounter(
         return (depthScore(riseRatio) * 100f).toInt().coerceIn(0, 100)
     }
 
-    private fun output(message: String, completedRep: Boolean, depthPercent: Int?): RepCounterOutput {
+    private fun output(cue: TrackingCue, completedRep: Boolean, depthPercent: Int?): RepCounterOutput {
         return RepCounterOutput(
             repCount = reps,
             phase = phase,
-            message = message,
+            cue = cue,
             completedRep = completedRep,
             averageKneeAngle = null,
             depthPercent = depthPercent,

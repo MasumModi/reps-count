@@ -1,6 +1,7 @@
 package com.repcount.app.domain.profile
 
 import com.repcount.app.domain.workout.WorkoutSession
+import com.repcount.app.domain.workout.WorkoutExercise
 import java.util.Calendar
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -24,9 +25,9 @@ class ProfileStatsCalculatorTest {
     fun calculatesWorkoutTotalsAndRecentSessionsFromCompletedSessions() {
         val today = dayStart(2026, Calendar.MAY, 24)
         val sessions = listOf(
-            session(id = 1, exercise = "Squats", start = today + Noon, setReps = listOf(12, 10), calories = 80),
-            session(id = 2, exercise = "Pushups", start = today - DayMillis + Noon, setReps = listOf(18), calories = 45),
-            session(id = 3, exercise = "Squats", start = today - (3L * DayMillis) + Noon, setReps = listOf(8, 8), calories = 35),
+            session(id = 1, exerciseId = WorkoutExercise.Squats.id, start = today + Noon, setReps = listOf(12, 10), calories = 80),
+            session(id = 2, exerciseId = WorkoutExercise.PushUps.id, start = today - DayMillis + Noon, setReps = listOf(18), calories = 45),
+            session(id = 3, exerciseId = WorkoutExercise.Squats.id, start = today - (3L * DayMillis) + Noon, setReps = listOf(8, 8), calories = 35),
         )
 
         val stats = ProfileStatsCalculator.calculate(sessions, nowMillis = today + Noon)
@@ -58,14 +59,14 @@ class ProfileStatsCalculatorTest {
 
     private fun session(
         id: Long,
-        exercise: String = "Squats",
+        exerciseId: String = WorkoutExercise.Squats.id,
         start: Long,
         setReps: List<Int>,
         calories: Int = 40,
     ): WorkoutSession {
         return WorkoutSession(
             id = id,
-            exercise = exercise,
+            exerciseId = exerciseId,
             startedAtMillis = start,
             endedAtMillis = start + 60_000L,
             targetReps = 12,

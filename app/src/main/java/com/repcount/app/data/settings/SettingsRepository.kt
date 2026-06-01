@@ -1,6 +1,7 @@
 package com.repcount.app.data.settings
 
 import android.content.Context
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -17,63 +18,78 @@ import kotlinx.coroutines.flow.map
 
 private val Context.settingsDataStore by preferencesDataStore(name = "repcount_settings")
 
-class SettingsRepository(private val context: Context) {
-    val firstRunComplete: Flow<Boolean> = context.settingsDataStore.data.map { preferences ->
-        preferences[Keys.FIRST_RUN_COMPLETE] ?: false
+class SettingsRepository(
+    private val dataStore: DataStore<Preferences>,
+) {
+    constructor(context: Context) : this(context.settingsDataStore)
+
+    val firstRunComplete: Flow<Boolean> = dataStore.data.map { preferences ->
+        preferences[SettingsPreferenceKeys.FIRST_RUN_COMPLETE] ?: false
     }
 
-    val personalProfile: Flow<PersonalProfile> = context.settingsDataStore.data.map { preferences ->
+    val personalProfile: Flow<PersonalProfile> = dataStore.data.map { preferences ->
         PersonalProfile(
-            gender = preferences[Keys.GENDER]?.let { value ->
+            gender = preferences[SettingsPreferenceKeys.GENDER]?.let { value ->
                 GenderSelection.entries.firstOrNull { it.name == value }
             },
-            age = preferences[Keys.AGE]?.takeIf { it in PersonalProfileRules.ageRange },
+            age = preferences[SettingsPreferenceKeys.AGE]?.takeIf { it in PersonalProfileRules.ageRange },
             height = readHeightCentimeters(preferences)?.let(::HeightValue),
             weight = readWeightGrams(preferences)?.let(::WeightValue),
         )
     }
 
     suspend fun setFirstRunComplete(complete: Boolean) {
-        context.settingsDataStore.edit { preferences ->
-            preferences[Keys.FIRST_RUN_COMPLETE] = complete
+        dataStore.edit { preferences ->
+            preferences[SettingsPreferenceKeys.FIRST_RUN_COMPLETE] = complete
         }
     }
 
     suspend fun savePersonalProfile(profile: PersonalProfile) {
-        context.settingsDataStore.edit { preferences ->
-            profile.gender?.let { preferences[Keys.GENDER] = it.name } ?: preferences.remove(Keys.GENDER)
-            profile.age?.let { preferences[Keys.AGE] = it } ?: preferences.remove(Keys.AGE)
-            profile.height?.let { preferences[Keys.HEIGHT_CENTIMETERS] = it.centimeters } ?: preferences.remove(Keys.HEIGHT_CENTIMETERS)
-            profile.weight?.let { preferences[Keys.WEIGHT_GRAMS] = it.grams } ?: preferences.remove(Keys.WEIGHT_GRAMS)
-            preferences.remove(Keys.HEIGHT_INCHES)
-            preferences.remove(Keys.WEIGHT_POUNDS)
+        dataStore.edit { preferences ->
+            profile.gender?.let { preferences[SettingsPreferenceKeys.GENDER] = it.name } ?: preferences.remove(SettingsPreferenceKeys.GENDER)
+            profile.age?.let { preferences[SettingsPreferenceKeys.AGE] = it } ?: preferences.remove(SettingsPreferenceKeys.AGE)
+            profile.height?.let { preferences[SettingsPreferenceKeys.HEIGHT_CENTIMETERS] = it.centimeters } ?: preferences.remove(SettingsPreferenceKeys.HEIGHT_CENTIMETERS)
+            profile.weight?.let { preferences[SettingsPreferenceKeys.WEIGHT_GRAMS] = it.grams } ?: preferences.remove(SettingsPreferenceKeys.WEIGHT_GRAMS)
+            preferences.remove(SettingsPreferenceKeys.HEIGHT_INCHES)
+            preferences.remove(SettingsPreferenceKeys.WEIGHT_POUNDS)
+        }
+    }
+
+    suspend fun clearPersonalProfile() {
+        dataStore.edit { preferences ->
+            preferences.remove(SettingsPreferenceKeys.GENDER)
+            preferences.remove(SettingsPreferenceKeys.AGE)
+            preferences.remove(SettingsPreferenceKeys.HEIGHT_CENTIMETERS)
+            preferences.remove(SettingsPreferenceKeys.HEIGHT_INCHES)
+            preferences.remove(SettingsPreferenceKeys.WEIGHT_GRAMS)
+            preferences.remove(SettingsPreferenceKeys.WEIGHT_POUNDS)
         }
     }
 
     private fun readHeightCentimeters(preferences: Preferences): Int? {
-        return preferences[Keys.HEIGHT_CENTIMETERS]
+        return preferences[SettingsPreferenceKeys.HEIGHT_CENTIMETERS]
             ?.takeIf { it in PersonalProfileRules.heightCentimetersRange }
-            ?: preferences[Keys.HEIGHT_INCHES]
+            ?: preferences[SettingsPreferenceKeys.HEIGHT_INCHES]
                 ?.takeIf { it in PersonalProfileRules.heightInchesRange }
                 ?.let { PersonalProfileRules.normalizeHeightInches(it).centimeters }
     }
 
     private fun readWeightGrams(preferences: Preferences): Int? {
-        return preferences[Keys.WEIGHT_GRAMS]
+        return preferences[SettingsPreferenceKeys.WEIGHT_GRAMS]
             ?.takeIf { it in PersonalProfileRules.weightGramsRange }
-            ?: preferences[Keys.WEIGHT_POUNDS]
+            ?: preferences[SettingsPreferenceKeys.WEIGHT_POUNDS]
                 ?.takeIf { it in PersonalProfileRules.weightPoundsRange }
                 ?.let { PersonalProfileRules.normalizeWeightPounds(it).grams }
     }
+}
 
-    private object Keys {
-        // Keep the original key so existing completed installs do not re-enter first-run setup.
-        val FIRST_RUN_COMPLETE = booleanPreferencesKey("onboarding_complete")
-        val GENDER = stringPreferencesKey("profile_gender")
-        val AGE = intPreferencesKey("profile_age")
-        val HEIGHT_CENTIMETERS = intPreferencesKey("profile_height_centimeters")
-        val HEIGHT_INCHES = intPreferencesKey("profile_height_inches")
-        val WEIGHT_GRAMS = intPreferencesKey("profile_weight_grams")
-        val WEIGHT_POUNDS = intPreferencesKey("profile_weight_pounds")
-    }
+internal object SettingsPreferenceKeys {
+    // Keep the original key so existing completed installs do not re-enter first-run setup.
+    val FIRST_RUN_COMPLETE = booleanPreferencesKey("onboarding_complete")
+    val GENDER = stringPreferencesKey("profile_gender")
+    val AGE = intPreferencesKey("profile_age")
+    val HEIGHT_CENTIMETERS = intPreferencesKey("profile_height_centimeters")
+    val HEIGHT_INCHES = intPreferencesKey("profile_height_inches")
+    val WEIGHT_GRAMS = intPreferencesKey("profile_weight_grams")
+    val WEIGHT_POUNDS = intPreferencesKey("profile_weight_pounds")
 }

@@ -1,12 +1,18 @@
 package com.repcount.app.domain.workout
 
 data class WorkoutConfig(
-    val exercise: String = WorkoutExercise.Squats.displayName,
+    val exerciseId: String = WorkoutExercise.Squats.id,
     val targetReps: Int = 12,
     val targetSets: Int = 1,
     val restSeconds: Int = 60,
     val audioCues: Boolean = true,
-)
+) {
+    val exercise: WorkoutExercise?
+        get() = WorkoutExercise.fromId(exerciseId)
+
+    val exerciseName: String
+        get() = exercise?.displayName ?: exerciseId
+}
 
 data class CompletedWorkout(
     val config: WorkoutConfig,
@@ -44,7 +50,7 @@ fun CompletedWorkout.withAdjustedTotalReps(adjustedTotalReps: Int): CompletedWor
 
 data class WorkoutSession(
     val id: Long,
-    val exercise: String,
+    val exerciseId: String,
     val startedAtMillis: Long,
     val endedAtMillis: Long,
     val targetReps: Int,
@@ -54,12 +60,17 @@ data class WorkoutSession(
     val audioCues: Boolean,
     val calories: Int,
 ) {
+    val exercise: WorkoutExercise?
+        get() = WorkoutExercise.fromId(exerciseId)
+
+    val exerciseName: String
+        get() = exercise?.displayName ?: exerciseId
+
     val totalReps: Int = setReps.sum()
     val durationSeconds: Long = ((endedAtMillis - startedAtMillis) / 1000).coerceAtLeast(0)
 }
 
 data class DashboardStats(
-    val todayLoad: Int,
     val todayReps: Int,
     val streakDays: Int,
     val sessionsThisWeek: Int,

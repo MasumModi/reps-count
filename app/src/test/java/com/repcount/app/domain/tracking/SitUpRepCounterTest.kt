@@ -17,7 +17,7 @@ class SitUpRepCounterTest {
 
         assertTrue(output.completedRep)
         assertEquals(1, output.repCount)
-        assertEquals("Good rep", output.message)
+        assertEquals(TrackingCue.GoodRep, output.cue)
     }
 
     @Test
@@ -39,7 +39,7 @@ class SitUpRepCounterTest {
         val top = counter.process(metrics(shoulderCenterY = 250f), timestampMillis = 0)
         val down = counter.process(metrics(shoulderCenterY = 590f), timestampMillis = 800)
 
-        assertEquals("Lie down to start", top.message)
+        assertEquals(TrackingCue.LieDownToStart, top.cue)
         assertFalse(down.completedRep)
         assertEquals(0, down.repCount)
     }
@@ -71,7 +71,7 @@ class SitUpRepCounterTest {
 
         assertTrue(output.completedRep)
         assertEquals(2, output.repCount)
-        assertEquals("Set complete", output.message)
+        assertEquals(TrackingCue.SetComplete, output.cue)
     }
 
     @Test
@@ -82,7 +82,7 @@ class SitUpRepCounterTest {
 
         assertFalse(output.completedRep)
         assertEquals(0, output.repCount)
-        assertEquals("Full body in frame", output.message)
+        assertEquals(TrackingCue.FullBodyInFrame, output.cue)
     }
 
     @Test

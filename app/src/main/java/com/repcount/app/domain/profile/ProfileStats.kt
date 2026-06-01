@@ -69,7 +69,7 @@ object ProfileStatsCalculator {
     }
 
     private fun List<WorkoutSession>.topExercise(): String? {
-        return groupingBy { it.exercise }
+        return groupingBy { it.exerciseName }
             .eachCount()
             .maxWithOrNull(
                 compareBy<Map.Entry<String, Int>> { it.value }

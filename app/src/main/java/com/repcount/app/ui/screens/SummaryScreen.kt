@@ -1,7 +1,5 @@
 package com.repcount.app.ui.screens
 
-import com.repcount.app.ui.design.RepDimens
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,7 +13,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.IosShare
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -23,9 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,11 +31,10 @@ import com.repcount.app.R
 import com.repcount.app.domain.workout.CompletedWorkout
 import com.repcount.app.domain.workout.WorkoutConfig
 import com.repcount.app.domain.workout.withAdjustedTotalReps
-import com.repcount.app.data.WorkoutRepository
 import com.repcount.app.ui.components.AddIcon
 import com.repcount.app.ui.components.AppFrame
+import com.repcount.app.ui.components.EmptyState
 import com.repcount.app.ui.components.FireIcon
-import com.repcount.app.ui.components.GhostActionButton
 import com.repcount.app.ui.components.HudPanel
 import com.repcount.app.ui.components.IconTileButton
 import com.repcount.app.ui.components.Label
@@ -49,15 +43,18 @@ import com.repcount.app.ui.components.PrimaryActionButton
 import com.repcount.app.ui.components.RemoveIcon
 import com.repcount.app.ui.components.StatusPill
 import com.repcount.app.ui.components.TelemetryBars
+import com.repcount.app.ui.SummarySaveState
 import com.repcount.app.ui.design.RepColors
+import com.repcount.app.ui.design.RepDimens
 import com.repcount.app.ui.design.RepSpacing
 import com.repcount.app.ui.formatDuration
-import kotlinx.coroutines.launch
 
 @Composable
 fun SummaryScreen(
     workout: CompletedWorkout?,
-    repository: WorkoutRepository,
+    saveState: SummarySaveState,
+    onSaveWorkout: (CompletedWorkout) -> Unit,
+    onClearSaveError: () -> Unit,
     primaryActionText: String? = null,
     onDone: () -> Unit,
 ) {
@@ -67,13 +64,12 @@ fun SummaryScreen(
         endedAtMillis = System.currentTimeMillis(),
         setReps = listOf(0),
     )
-    val scope = rememberCoroutineScope()
     var adjustedTotalReps by remember(displayWorkout.startedAtMillis, displayWorkout.endedAtMillis) {
         mutableIntStateOf(displayWorkout.totalReps)
     }
-    var saved by remember(displayWorkout.endedAtMillis) { mutableStateOf(false) }
-    var saving by remember(displayWorkout.endedAtMillis) { mutableStateOf(false) }
-    var saveFailed by remember(displayWorkout.endedAtMillis) { mutableStateOf(false) }
+    val saving = saveState == SummarySaveState.Saving
+    val saved = saveState == SummarySaveState.Saved
+    val saveFailed = saveState == SummarySaveState.Failed
     val adjustedWorkout = remember(displayWorkout, adjustedTotalReps) {
         displayWorkout.withAdjustedTotalReps(adjustedTotalReps)
     }
@@ -111,11 +107,11 @@ fun SummaryScreen(
                     modifier = Modifier.fillMaxWidth(),
                     onDecrease = {
                         adjustedTotalReps = (adjustedTotalReps - 1).coerceAtLeast(0)
-                        saveFailed = false
+                        onClearSaveError()
                     },
                     onIncrease = {
                         adjustedTotalReps += 1
-                        saveFailed = false
+                        onClearSaveError()
                     },
                 )
             }
@@ -123,13 +119,21 @@ fun SummaryScreen(
                 HudPanel {
                     Label(stringResource(R.string.summary_consistency))
                     Spacer(Modifier.height(RepDimens.Dp18))
-                    TelemetryBars(
-                        values = adjustedWorkout.setReps.map {
-                            it / adjustedWorkout.config.targetReps.toFloat().coerceAtLeast(1f)
-                        }.ifEmpty { listOf(0.2f, 0.4f, 0.65f, 0.9f) },
-                        activeIndex = adjustedWorkout.setReps.indices.maxByOrNull { adjustedWorkout.setReps[it] },
-                        height = RepDimens.Dp178,
-                    )
+                    if (displayWorkout.setReps.isEmpty()) {
+                        EmptyState(
+                            title = stringResource(R.string.summary_set_breakdown_missing_title),
+                            body = stringResource(R.string.summary_set_breakdown_missing_body),
+                            icon = Icons.Filled.FitnessCenter,
+                        )
+                    } else {
+                        TelemetryBars(
+                            values = adjustedWorkout.setReps.map {
+                                it / adjustedWorkout.config.targetReps.toFloat().coerceAtLeast(1f)
+                            },
+                            activeIndex = adjustedWorkout.setReps.indices.maxByOrNull { adjustedWorkout.setReps[it] },
+                            height = RepDimens.Dp178,
+                        )
+                    }
                     Spacer(Modifier.height(RepDimens.Dp10))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Label(stringResource(R.string.summary_start))
@@ -153,21 +157,9 @@ fun SummaryScreen(
                                 onDone()
                                 return@PrimaryActionButton
                             }
-                            saving = true
-                            saveFailed = false
-                            scope.launch {
-                                try {
-                                    repository.saveWorkout(adjustedWorkout)
-                                    saved = true
-                                    onDone()
-                                } catch (_: Throwable) {
-                                    saving = false
-                                    saveFailed = true
-                                }
-                            }
+                            onSaveWorkout(adjustedWorkout)
                         },
                     )
-                    GhostActionButton(stringResource(R.string.action_share_to_social), Icons.Filled.IosShare, Modifier.fillMaxWidth()) {}
                 }
             }
         }

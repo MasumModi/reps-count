@@ -47,18 +47,18 @@ class ShoulderTapRepCounter(
     override fun process(metrics: PoseMetrics, timestampMillis: Long): RepCounterOutput {
         if (paused) {
             phase = RepPhase.PAUSED
-            return output("Paused", completedRep = false, depthPercent = metrics.tapSignalPercent())
+            return output(TrackingCue.Paused, completedRep = false, depthPercent = metrics.tapSignalPercent())
         }
 
         if (!metrics.visible || !metrics.hasTapLandmarks()) {
             resetTrackingState()
-            return output("Full body in frame", completedRep = false, depthPercent = null)
+            return output(TrackingCue.FullBodyInFrame, completedRep = false, depthPercent = null)
         }
 
         if (!bodyAligned(metrics)) {
             activeTapSide = null
             phase = RepPhase.DESCENDING
-            return output("Keep body straight", completedRep = false, depthPercent = metrics.tapSignalPercent())
+            return output(TrackingCue.KeepBodyStraight, completedRep = false, depthPercent = metrics.tapSignalPercent())
         }
 
         val currentTap = currentTap(metrics)
@@ -66,10 +66,10 @@ class ShoulderTapRepCounter(
             return if (currentTap == null && handsReleased(metrics)) {
                 calibratedPlank = true
                 phase = RepPhase.STANDING
-                output("Ready", completedRep = false, depthPercent = metrics.tapSignalPercent())
+                output(TrackingCue.Ready, completedRep = false, depthPercent = metrics.tapSignalPercent())
             } else {
                 phase = RepPhase.WAITING_FOR_BODY
-                output("Start in plank", completedRep = false, depthPercent = metrics.tapSignalPercent())
+                output(TrackingCue.StartInPlank, completedRep = false, depthPercent = metrics.tapSignalPercent())
             }
         }
 
@@ -78,30 +78,30 @@ class ShoulderTapRepCounter(
                 activeTapSide = null
             }
             phase = RepPhase.STANDING
-            return output("Tap shoulder", completedRep = false, depthPercent = metrics.tapSignalPercent())
+            return output(TrackingCue.TapShoulder, completedRep = false, depthPercent = metrics.tapSignalPercent())
         }
 
         if (activeTapSide == currentTap) {
             phase = RepPhase.BOTTOM
-            return output("Tap shoulder", completedRep = false, depthPercent = metrics.tapSignalPercent())
+            return output(TrackingCue.TapShoulder, completedRep = false, depthPercent = metrics.tapSignalPercent())
         }
 
         activeTapSide = currentTap
         phase = RepPhase.BOTTOM
 
         if (currentTap == lastCountedSide) {
-            return output("Alternate sides", completedRep = false, depthPercent = metrics.tapSignalPercent())
+            return output(TrackingCue.AlternateSides, completedRep = false, depthPercent = metrics.tapSignalPercent())
         }
 
         if (!canCount(timestampMillis)) {
-            return output("Tap shoulder", completedRep = false, depthPercent = metrics.tapSignalPercent())
+            return output(TrackingCue.TapShoulder, completedRep = false, depthPercent = metrics.tapSignalPercent())
         }
 
         reps += 1
         lastRepAtMillis = timestampMillis
         lastCountedSide = currentTap
         return output(
-            message = if (reps >= targetReps) "Set complete" else "Good rep",
+            cue = if (reps >= targetReps) TrackingCue.SetComplete else TrackingCue.GoodRep,
             completedRep = true,
             depthPercent = metrics.tapSignalPercent(),
         )
@@ -147,11 +147,11 @@ class ShoulderTapRepCounter(
         return (signal * 100f).toInt().coerceIn(0, 100)
     }
 
-    private fun output(message: String, completedRep: Boolean, depthPercent: Int?): RepCounterOutput {
+    private fun output(cue: TrackingCue, completedRep: Boolean, depthPercent: Int?): RepCounterOutput {
         return RepCounterOutput(
             repCount = reps,
             phase = phase,
-            message = message,
+            cue = cue,
             completedRep = completedRep,
             averageKneeAngle = null,
             depthPercent = depthPercent,

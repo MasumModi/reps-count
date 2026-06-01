@@ -14,7 +14,6 @@ object WorkoutStatsCalculator {
         val activeDays = thisWeek.map { dayStart(it.startedAtMillis) }.toSet()
         val todayReps = todaySessions.sumOf { it.totalReps }
         return DashboardStats(
-            todayLoad = todayReps * 45,
             todayReps = todayReps,
             streakDays = calculateStreak(activeDays, today),
             sessionsThisWeek = thisWeek.size,

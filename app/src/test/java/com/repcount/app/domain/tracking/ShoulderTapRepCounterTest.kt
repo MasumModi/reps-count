@@ -28,9 +28,9 @@ class ShoulderTapRepCounterTest {
         val tap = counter.process(leftTapMetrics(), timestampMillis = 0)
         val plank = counter.process(plankMetrics(), timestampMillis = 500)
 
-        assertEquals("Start in plank", tap.message)
+        assertEquals(TrackingCue.StartInPlank, tap.cue)
         assertFalse(tap.completedRep)
-        assertEquals("Ready", plank.message)
+        assertEquals(TrackingCue.Ready, plank.cue)
         assertEquals(0, plank.repCount)
     }
 
@@ -58,7 +58,7 @@ class ShoulderTapRepCounterTest {
 
         assertFalse(repeatedSide.completedRep)
         assertEquals(1, repeatedSide.repCount)
-        assertEquals("Alternate sides", repeatedSide.message)
+        assertEquals(TrackingCue.AlternateSides, repeatedSide.cue)
     }
 
     @Test
@@ -70,7 +70,7 @@ class ShoulderTapRepCounterTest {
 
         assertFalse(output.completedRep)
         assertEquals(0, output.repCount)
-        assertEquals("Keep body straight", output.message)
+        assertEquals(TrackingCue.KeepBodyStraight, output.cue)
     }
 
     @Test
@@ -84,7 +84,7 @@ class ShoulderTapRepCounterTest {
 
         assertTrue(output.completedRep)
         assertEquals(2, output.repCount)
-        assertEquals("Set complete", output.message)
+        assertEquals(TrackingCue.SetComplete, output.cue)
     }
 
     @Test
@@ -102,7 +102,7 @@ class ShoulderTapRepCounterTest {
 
         assertFalse(output.completedRep)
         assertEquals(0, output.repCount)
-        assertEquals("Full body in frame", output.message)
+        assertEquals(TrackingCue.FullBodyInFrame, output.cue)
     }
 
     private fun plankMetrics(bodyLineDeviationRatio: Float = 0.08f): PoseMetrics {

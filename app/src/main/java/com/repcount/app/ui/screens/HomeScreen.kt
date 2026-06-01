@@ -1,7 +1,5 @@
 package com.repcount.app.ui.screens
 
-import com.repcount.app.ui.design.RepDimens
-
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -62,8 +60,10 @@ import com.repcount.app.ui.components.SectionHeader
 import com.repcount.app.ui.components.StartIcon
 import com.repcount.app.ui.components.TelemetryBars
 import com.repcount.app.ui.design.RepColors
+import com.repcount.app.ui.design.RepDimens
 import com.repcount.app.ui.design.RepSpacing
 import com.repcount.app.ui.exerciseIcon
+import com.repcount.app.ui.exerciseLabel
 import com.repcount.app.ui.formatDuration
 import com.repcount.app.ui.formatShortDate
 
@@ -73,13 +73,11 @@ fun HomeScreen(
     onStartWorkout: () -> Unit,
     onHistory: () -> Unit,
     onProfile: () -> Unit,
-    onPremium: () -> Unit,
 ) {
     val stats = remember(sessions) { WorkoutStatsCalculator.dashboardStats(sessions) }
     AppFrame(
         title = stringResource(R.string.app_name),
-        trailingIcon = FireIcon,
-        onTrailing = onPremium,
+        trailingIcon = null,
         activeNav = NavItem.Home,
         onHome = {},
         onHistory = onHistory,
@@ -92,11 +90,10 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(RepDimens.Dp22),
         ) {
             item {
-                TodayLoadModule(
-                    load = stats.todayLoad,
+                TodayRepsModule(
                     reps = stats.todayReps,
                     streak = stats.streakDays,
-                    progress = (stats.todayLoad / 10_000f).coerceIn(0.06f, 1f),
+                    progress = (stats.todayReps / 100f).coerceIn(0.06f, 1f),
                 )
             }
             item {
@@ -110,7 +107,7 @@ fun HomeScreen(
                 )
             }
             item {
-                SectionHeader(stringResource(R.string.home_programs), action = stringResource(R.string.action_view_all))
+                SectionHeader(stringResource(R.string.home_programs))
                 Spacer(Modifier.height(RepDimens.Dp12))
                 Row(
                     modifier = Modifier
@@ -145,8 +142,7 @@ fun HomeScreen(
 }
 
 @Composable
-private fun TodayLoadModule(
-    load: Int,
+private fun TodayRepsModule(
     reps: Int,
     streak: Int,
     progress: Float,
@@ -181,9 +177,9 @@ private fun TodayLoadModule(
                 )
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Label(stringResource(R.string.home_todays_load))
-                Text(load.toString(), color = RepColors.OnSurface, style = MaterialTheme.typography.displayLarge)
-                Label(stringResource(R.string.home_lbs))
+                Label(stringResource(R.string.home_todays_reps))
+                Text(reps.toString(), color = RepColors.OnSurface, style = MaterialTheme.typography.displayLarge)
+                Label(stringResource(R.string.label_reps))
             }
         }
         Text(
@@ -244,6 +240,8 @@ private fun ProgramCard(
 
 @Composable
 private fun RecentSessionRow(session: WorkoutSession, onClick: () -> Unit) {
+    val exerciseName = exerciseLabel(session.exercise)
+
     HudPanel(
         modifier = Modifier
             .fillMaxWidth()
@@ -261,7 +259,7 @@ private fun RecentSessionRow(session: WorkoutSession, onClick: () -> Unit) {
                     Icon(exerciseIcon(session.exercise), contentDescription = null, tint = RepColors.Volt)
                 }
                 Column {
-                    Text(session.exercise, color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium)
+                    Text(exerciseName, color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium)
                     Label(stringResource(R.string.home_session_duration_date, formatDuration(session.durationSeconds), formatShortDate(session.startedAtMillis)))
                 }
             }
@@ -271,10 +269,14 @@ private fun RecentSessionRow(session: WorkoutSession, onClick: () -> Unit) {
             }
         }
         Spacer(Modifier.height(RepDimens.Dp12))
-        TelemetryBars(
-            values = session.setReps.map { it / session.targetReps.toFloat().coerceAtLeast(1f) }.ifEmpty { listOf(0.2f, 0.4f, 0.3f) },
-            activeIndex = session.setReps.indices.maxByOrNull { session.setReps[it] },
-            height = RepDimens.Dp28,
-        )
+        if (session.setReps.isEmpty()) {
+            Label(stringResource(R.string.workout_set_breakdown_missing))
+        } else {
+            TelemetryBars(
+                values = session.setReps.map { it / session.targetReps.toFloat().coerceAtLeast(1f) },
+                activeIndex = session.setReps.indices.maxByOrNull { session.setReps[it] },
+                height = RepDimens.Dp28,
+            )
+        }
     }
 }

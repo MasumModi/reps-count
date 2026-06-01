@@ -101,6 +101,25 @@ class WorkoutRoutineValidatorTest {
     }
 
     @Test
+    fun acceptsEveryCatalogExerciseAfterCounterRegistration() {
+        val result = WorkoutRoutineValidator.validate(
+            WorkoutRoutine(
+                name = "Full Catalog",
+                exercises = WorkoutExercise.entries.map { exercise ->
+                    RoutineExerciseConfig(
+                        exerciseId = exercise.id,
+                        targetReps = 10,
+                        targetSets = 3,
+                        restSeconds = 60,
+                    )
+                },
+            ),
+        )
+
+        assertTrue(result.isValid)
+    }
+
+    @Test
     fun rejectsEmptyRoutineAndBlankName() {
         val result = WorkoutRoutineValidator.validate(
             WorkoutRoutine(
@@ -119,13 +138,13 @@ class WorkoutRoutineValidatorTest {
     }
 
     @Test
-    fun rejectsUnsupportedExercisesAndInvalidTargets() {
+    fun rejectsUnknownExerciseIdsAndInvalidTargets() {
         val result = WorkoutRoutineValidator.validate(
             WorkoutRoutine(
                 name = "Legs",
                 exercises = listOf(
                     RoutineExerciseConfig(
-                        exerciseId = WorkoutExercise.Lunges.id,
+                        exerciseId = "unknown",
                         targetReps = 0,
                         targetSets = 11,
                         restSeconds = 5,

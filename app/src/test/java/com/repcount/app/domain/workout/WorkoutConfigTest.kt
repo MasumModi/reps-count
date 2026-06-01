@@ -8,6 +8,7 @@ class WorkoutConfigTest {
     fun defaultsToOneTargetSet() {
         val config = WorkoutConfig()
 
+        assertEquals(WorkoutExercise.Squats.id, config.exerciseId)
         assertEquals(1, config.targetSets)
     }
 }

@@ -8,7 +8,7 @@ RepCount is an Android workout tracking app built with Kotlin and Jetpack Compos
 - Create saved routines from AI-supported exercises.
 - Track supported exercises with on-device pose analysis.
 - Save workout history locally.
-- Keep planned exercises visible as catalog items while disabling tracking until a dedicated counter exists.
+- Keep the full exercise catalog available for AI-tracked quick starts and routines.
 
 ## Tech Stack
 
@@ -32,44 +32,59 @@ Domain code should remain independent from Android framework, Compose, Room, Dat
 
 ## Exercise Catalog
 
-The current catalog is defined in `app/src/main/java/com/repcount/app/domain/workout/WorkoutExercise.kt`. Only exercises marked `Available` have a registered AI rep counter and can be used for active tracking or v1 custom routines.
+The current catalog is defined in `app/src/main/java/com/repcount/app/domain/workout/WorkoutExercise.kt`. Every exercise below has a registered AI rep counter and can be used for active tracking or custom routines.
 
 | Category | Exercise | Stable ID | AI Tracking |
 | --- | --- | --- | --- |
 | Legs | Squats | `squats` | Available |
-| Legs | Lunges | `lunges` | Tracking soon |
-| Legs | Reverse Lunges | `reverse_lunges` | Tracking soon |
-| Legs | Split Squats | `split_squats` | Tracking soon |
+| Legs | Lunges | `lunges` | Available |
+| Legs | Reverse Lunges | `reverse_lunges` | Available |
+| Legs | Split Squats | `split_squats` | Available |
 | Chest | Push-ups | `push_ups` | Available |
-| Chest | Knee Push-ups | `knee_push_ups` | Tracking soon |
-| Chest | Incline Push-ups | `incline_push_ups` | Tracking soon |
-| Chest | Wide Push-ups | `wide_push_ups` | Tracking soon |
-| Back | Pull-ups | `pull_ups` | Tracking soon |
+| Chest | Knee Push-ups | `knee_push_ups` | Available |
+| Chest | Incline Push-ups | `incline_push_ups` | Available |
+| Chest | Wide Push-ups | `wide_push_ups` | Available |
+| Back | Pull-ups | `pull_ups` | Available |
 | Back | Superman Raises | `superman_raises` | Available |
-| Back | Back Extensions | `back_extensions` | Tracking soon |
-| Shoulders | Pike Push-ups | `pike_push_ups` | Tracking soon |
+| Back | Back Extensions | `back_extensions` | Available |
+| Shoulders | Pike Push-ups | `pike_push_ups` | Available |
 | Shoulders | Shoulder Taps | `shoulder_taps` | Available |
-| Shoulders | Wall Shoulder Taps | `wall_shoulder_taps` | Tracking soon |
+| Shoulders | Wall Shoulder Taps | `wall_shoulder_taps` | Available |
 | Arms | Triceps Dips | `triceps_dips` | Available |
-| Arms | Diamond Push-ups | `diamond_push_ups` | Tracking soon |
-| Arms | Plank Up-Downs | `plank_up_downs` | Tracking soon |
+| Arms | Diamond Push-ups | `diamond_push_ups` | Available |
+| Arms | Plank Up-Downs | `plank_up_downs` | Available |
 | Core | Sit-ups | `sit_ups` | Available |
-| Core | Crunches | `crunches` | Tracking soon |
-| Core | Leg Raises | `leg_raises` | Tracking soon |
-| Core | Mountain Climbers | `mountain_climbers` | Tracking soon |
+| Core | Crunches | `crunches` | Available |
+| Core | Leg Raises | `leg_raises` | Available |
+| Core | Mountain Climbers | `mountain_climbers` | Available |
 
 ## AI Tracking Coverage
 
 Registered counters currently exist for:
 
 - Squats through `SquatRepCounter`
+- Lunges through `LungeRepCounter`
+- Reverse Lunges through `ReverseLungeRepCounter`
+- Split Squats through `SplitSquatRepCounter`
 - Push-ups through `PushUpRepCounter`
+- Knee Push-ups through `KneePushUpRepCounter`
+- Incline Push-ups through `InclinePushUpRepCounter`
+- Wide Push-ups through `WidePushUpRepCounter`
+- Pull-ups through `PullUpRepCounter`
 - Shoulder Taps through `ShoulderTapRepCounter`
 - Superman Raises through `SupermanRaiseRepCounter`
+- Back Extensions through `BackExtensionRepCounter`
+- Pike Push-ups through `PikePushUpRepCounter`
+- Wall Shoulder Taps through `WallShoulderTapRepCounter`
 - Triceps Dips through `TricepsDipRepCounter`
+- Diamond Push-ups through `DiamondPushUpRepCounter`
+- Plank Up-Downs through `PlankUpDownRepCounter`
 - Sit-ups through `SitUpRepCounter`
+- Crunches through `CrunchRepCounter`
+- Leg Raises through `LegRaiseRepCounter`
+- Mountain Climbers through `MountainClimberRepCounter`
 
-Before making another exercise trackable, add a dedicated rep counter in the domain tracking layer, register it in `createExerciseRepCounter`, and update its `aiTrackingSupported` flag in the catalog.
+When adding a new catalog exercise, add a dedicated rep counter in the domain tracking layer, register it in `createExerciseRepCounter`, update its `aiTrackingSupported` flag in the catalog, and cover it with focused counter tests.
 
 ## Development Commands
 
@@ -143,16 +158,28 @@ repcount.release.keyAlias=repcount
 repcount.release.keyPassword=...
 ```
 
-When all four values are present and the keystore file exists, `assembleRelease`
-uses the release signing config. Otherwise Gradle still builds the unsigned
-release artifact for local verification.
+When all four values are present and the keystore file exists, `bundleRelease`
+and `assembleRelease` use the release signing config. Otherwise Gradle still
+builds unsigned release artifacts for local verification.
 
-Before treating a release artifact as upload-ready, run:
+Prefer the Android App Bundle for Play distribution:
+
+```bash
+./gradlew bundleRelease
+```
+
+Before treating a bundle as upload-ready, run:
+
+```bash
+./gradlew validateShipReadyReleaseBundle
+```
+
+For APK-only local verification, run:
 
 ```bash
 ./gradlew validateShipReadyReleaseArtifact
 ```
 
-This task fails if the release signing config is absent, if the generated
-artifact is unsigned or debug-like, or if release metadata does not match the
-configured application ID and version.
+These validation tasks fail if the release signing config is absent, if the
+generated artifact is unsigned or debug-like, or if release metadata does not
+match the configured application ID and version.

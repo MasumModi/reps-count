@@ -17,7 +17,7 @@ class SquatRepCounterTest {
 
         assertTrue(output.completedRep)
         assertEquals(1, output.repCount)
-        assertEquals("Good rep", output.message)
+        assertEquals(TrackingCue.GoodRep, output.cue)
     }
 
     @Test
@@ -64,7 +64,7 @@ class SquatRepCounterTest {
         val bottom = counter.process(metrics(100f), timestampMillis = 0)
         val top = counter.process(metrics(166f), timestampMillis = 800)
 
-        assertEquals("Stand tall", bottom.message)
+        assertEquals(TrackingCue.StandTall, bottom.cue)
         assertFalse(top.completedRep)
         assertEquals(0, top.repCount)
     }
@@ -92,7 +92,7 @@ class SquatRepCounterTest {
 
         assertFalse(output.completedRep)
         assertEquals(0, output.repCount)
-        assertEquals("Full body in frame", output.message)
+        assertEquals(TrackingCue.FullBodyInFrame, output.cue)
     }
 
     @Test
@@ -121,7 +121,7 @@ class SquatRepCounterTest {
         val resumed = counter.process(metrics(166f), timestampMillis = 1900)
 
         assertFalse(paused.completedRep)
-        assertEquals("Paused", paused.message)
+        assertEquals(TrackingCue.Paused, paused.cue)
         assertTrue(resumed.completedRep)
         assertEquals(1, resumed.repCount)
     }
@@ -138,7 +138,7 @@ class SquatRepCounterTest {
 
         assertTrue(output.completedRep)
         assertEquals(2, output.repCount)
-        assertEquals("Set complete", output.message)
+        assertEquals(TrackingCue.SetComplete, output.cue)
     }
 
     private fun metrics(angle: Float): PoseMetrics {

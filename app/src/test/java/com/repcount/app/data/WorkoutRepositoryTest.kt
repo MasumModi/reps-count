@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.fail
 import org.junit.Test
 
 class WorkoutRepositoryTest {
@@ -31,14 +32,29 @@ class WorkoutRepositoryTest {
 
         assertEquals(1L, id)
         assertEquals(1, sessions.size)
-        assertEquals("Squats", sessions.first().exercise)
+        assertEquals(WorkoutExercise.Squats.id, sessions.first().exerciseId)
+        assertEquals("Squats", sessions.first().exerciseName)
         assertEquals(19, sessions.first().totalReps)
         assertEquals(180, sessions.first().durationSeconds)
         assertEquals(listOf(10, 9), sessions.first().setReps)
     }
 
     @Test
-    fun dashboardStatsUseOnlyTodayForLoad() {
+    fun failedWorkoutSavePropagatesAndDoesNotPublishSession() = runTest {
+        val dao = FakeWorkoutDao()
+        val repository = WorkoutRepository(dao)
+        dao.failNextSessionInsert = true
+
+        try {
+            repository.saveWorkout(completedWorkout())
+            fail("Expected workout save to fail")
+        } catch (_: IllegalStateException) {
+            assertEquals(emptyList<WorkoutSession>(), repository.sessions.first())
+        }
+    }
+
+    @Test
+    fun dashboardStatsUseOnlyTodayForRepCount() {
         val now = 1_714_400_000_000L
         val today = session(start = now, reps = listOf(8, 8, 8))
         val older = session(start = now - 2L * 24L * 60L * 60L * 1000L, reps = listOf(20))
@@ -46,7 +62,6 @@ class WorkoutRepositoryTest {
         val stats = WorkoutStatsCalculator.dashboardStats(listOf(today, older), nowMillis = now)
 
         assertEquals(24, stats.todayReps)
-        assertEquals(1080, stats.todayLoad)
         assertEquals(2, stats.sessionsThisWeek)
     }
 
@@ -84,6 +99,32 @@ class WorkoutRepositoryTest {
     }
 
     @Test
+    fun routineSaveRollsBackWhenExerciseInsertFails() = runTest {
+        val dao = FakeWorkoutDao()
+        val repository = WorkoutRepository(dao)
+        val routine = WorkoutRoutine(
+            name = "Starter",
+            exercises = listOf(
+                RoutineExerciseConfig(
+                    exerciseId = WorkoutExercise.Squats.id,
+                    targetReps = 10,
+                    targetSets = 2,
+                    restSeconds = 45,
+                ),
+            ),
+        )
+        dao.failNextRoutineExerciseInsert = true
+
+        try {
+            repository.saveRoutine(routine)
+            fail("Expected routine save to fail")
+        } catch (_: IllegalStateException) {
+            assertEquals(emptyList<WorkoutRoutine>(), repository.routines.first())
+            assertEquals(0, dao.savedRoutineExerciseCount)
+        }
+    }
+
+    @Test
     fun deletesRoutineAndItsExercises() = runTest {
         val dao = FakeWorkoutDao()
         val repository = WorkoutRepository(dao)
@@ -109,6 +150,37 @@ class WorkoutRepositoryTest {
     }
 
     @Test
+    fun deletingRoutineLeavesOtherRoutinesIntact() = runTest {
+        val dao = FakeWorkoutDao()
+        val repository = WorkoutRepository(dao)
+        val firstId = repository.saveRoutine(routine(name = "First"))
+        repository.saveRoutine(routine(name = "Second"))
+
+        val deleted = repository.deleteRoutine(firstId)
+        val routines = repository.routines.first()
+
+        assertEquals(true, deleted)
+        assertEquals(listOf("Second"), routines.map { it.name })
+        assertEquals(1, dao.savedRoutineExerciseCount)
+    }
+
+    @Test
+    fun failedRoutineDeletePropagatesAndLeavesRoutineIntact() = runTest {
+        val dao = FakeWorkoutDao()
+        val repository = WorkoutRepository(dao)
+        val id = repository.saveRoutine(routine(name = "Starter"))
+        dao.failNextRoutineDelete = true
+
+        try {
+            repository.deleteRoutine(id)
+            fail("Expected routine delete to fail")
+        } catch (_: IllegalStateException) {
+            assertEquals(listOf("Starter"), repository.routines.first().map { it.name })
+            assertEquals(1, dao.savedRoutineExerciseCount)
+        }
+    }
+
+    @Test
     fun deletingMissingRoutineReturnsFalse() = runTest {
         val dao = FakeWorkoutDao()
         val repository = WorkoutRepository(dao)
@@ -118,10 +190,26 @@ class WorkoutRepositoryTest {
         assertEquals(false, deleted)
     }
 
+    @Test
+    fun deletesAllWorkoutSessionsAndRoutines() = runTest {
+        val dao = FakeWorkoutDao()
+        val repository = WorkoutRepository(dao)
+        repository.saveWorkout(completedWorkout())
+        repository.saveRoutine(routine(name = "Starter"))
+
+        val result = repository.deleteAllWorkoutData()
+
+        assertEquals(1, result.deletedSessions)
+        assertEquals(1, result.deletedRoutines)
+        assertEquals(emptyList<WorkoutSession>(), repository.sessions.first())
+        assertEquals(emptyList<WorkoutRoutine>(), repository.routines.first())
+        assertEquals(0, dao.savedRoutineExerciseCount)
+    }
+
     private fun session(start: Long, reps: List<Int>): WorkoutSession {
         return WorkoutSession(
             id = start,
-            exercise = "Squats",
+            exerciseId = WorkoutExercise.Squats.id,
             startedAtMillis = start,
             endedAtMillis = start + 60_000L,
             targetReps = 12,
@@ -132,9 +220,32 @@ class WorkoutRepositoryTest {
             calories = 42,
         )
     }
+
+    private fun routine(name: String): WorkoutRoutine {
+        return WorkoutRoutine(
+            name = name,
+            exercises = listOf(
+                RoutineExerciseConfig(
+                    exerciseId = WorkoutExercise.Squats.id,
+                    targetReps = 10,
+                    targetSets = 2,
+                    restSeconds = 45,
+                ),
+            ),
+        )
+    }
+
+    private fun completedWorkout(): CompletedWorkout {
+        return CompletedWorkout(
+            config = WorkoutConfig(targetReps = 10, targetSets = 1, restSeconds = 45),
+            startedAtMillis = 1_000L,
+            endedAtMillis = 61_000L,
+            setReps = listOf(10),
+        )
+    }
 }
 
-private class FakeWorkoutDao : WorkoutDao {
+private class FakeWorkoutDao : WorkoutDao() {
     private val sessions = MutableStateFlow<List<WorkoutSessionEntity>>(emptyList())
     private val routines = MutableStateFlow<List<WorkoutRoutineWithExercises>>(emptyList())
     private val routineEntities = mutableListOf<WorkoutRoutineEntity>()
@@ -146,7 +257,15 @@ private class FakeWorkoutDao : WorkoutDao {
     val savedRoutineExerciseCount: Int
         get() = routineExerciseEntities.size
 
+    var failNextRoutineExerciseInsert: Boolean = false
+    var failNextRoutineDelete: Boolean = false
+    var failNextSessionInsert: Boolean = false
+
     override suspend fun insert(session: WorkoutSessionEntity): Long {
+        if (failNextSessionInsert) {
+            failNextSessionInsert = false
+            throw IllegalStateException("Session insert failed")
+        }
         val id = nextId++
         sessions.value = listOf(session.copy(id = id)) + sessions.value
         return id
@@ -161,19 +280,63 @@ private class FakeWorkoutDao : WorkoutDao {
         return id
     }
 
+    override suspend fun insertRoutineWithExercises(
+        routine: WorkoutRoutineEntity,
+        exercises: List<RoutineExerciseEntity>,
+    ): Long {
+        val routineSnapshot = routineEntities.toList()
+        val exerciseSnapshot = routineExerciseEntities.toList()
+        val nextRoutineIdSnapshot = nextRoutineId
+        val nextRoutineExerciseIdSnapshot = nextRoutineExerciseId
+        return try {
+            super.insertRoutineWithExercises(routine, exercises)
+        } catch (error: Throwable) {
+            routineEntities.clear()
+            routineEntities += routineSnapshot
+            routineExerciseEntities.clear()
+            routineExerciseEntities += exerciseSnapshot
+            nextRoutineId = nextRoutineIdSnapshot
+            nextRoutineExerciseId = nextRoutineExerciseIdSnapshot
+            publishRoutines()
+            throw error
+        }
+    }
+
     override suspend fun insertRoutineExercises(exercises: List<RoutineExerciseEntity>) {
+        if (failNextRoutineExerciseInsert) {
+            failNextRoutineExerciseInsert = false
+            throw IllegalStateException("Routine exercise insert failed")
+        }
         routineExerciseEntities += exercises.map { it.copy(id = nextRoutineExerciseId++) }
         publishRoutines()
     }
 
     override fun observeRoutines(): Flow<List<WorkoutRoutineWithExercises>> = routines
 
-    override suspend fun deleteRoutine(routineId: Long): Int {
+    override suspend fun deleteRoutineById(routineId: Long): Int {
+        if (failNextRoutineDelete) {
+            failNextRoutineDelete = false
+            throw IllegalStateException("Routine delete failed")
+        }
         val removed = routineEntities.removeAll { it.id == routineId }
         if (!removed) return 0
         routineExerciseEntities.removeAll { it.routineId == routineId }
         publishRoutines()
         return 1
+    }
+
+    override suspend fun deleteAllSessions(): Int {
+        val deleted = sessions.value.size
+        sessions.value = emptyList()
+        return deleted
+    }
+
+    override suspend fun deleteAllRoutines(): Int {
+        val deleted = routineEntities.size
+        routineEntities.clear()
+        routineExerciseEntities.clear()
+        publishRoutines()
+        return deleted
     }
 
     private fun publishRoutines() {

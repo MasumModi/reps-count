@@ -29,6 +29,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.repcount.app.domain.tracking.BodyPose
 import com.repcount.app.data.tracking.PoseAnalyzer
+import com.repcount.app.data.tracking.PoseModelState
 import com.repcount.app.domain.tracking.PosePoint
 import com.repcount.app.ui.design.RepColors
 import java.util.concurrent.Executors
@@ -39,11 +40,18 @@ fun CameraPoseView(
     modifier: Modifier = Modifier,
     onPose: (BodyPose) -> Unit,
     onError: (Throwable) -> Unit,
+    onBindError: (Throwable) -> Unit = onError,
+    onLensChanged: (TrackingCameraLens) -> Unit = {},
+    onPoseModelStateChanged: (PoseModelState) -> Unit = {},
+    retryToken: Int = 0,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val currentOnPose by rememberUpdatedState(onPose)
     val currentOnError by rememberUpdatedState(onError)
+    val currentOnBindError by rememberUpdatedState(onBindError)
+    val currentOnLensChanged by rememberUpdatedState(onLensChanged)
+    val currentOnPoseModelStateChanged by rememberUpdatedState(onPoseModelStateChanged)
     val previewView = remember {
         PreviewView(context).apply {
             implementationMode = PreviewView.ImplementationMode.COMPATIBLE
@@ -52,10 +60,11 @@ fun CameraPoseView(
         }
     }
     val mainExecutor = remember(context) { ContextCompat.getMainExecutor(context) }
-    val analyzer = remember(previewView, mainExecutor) {
+    val analyzer = remember(previewView, mainExecutor, retryToken) {
         PoseAnalyzer(
             onPose = { currentOnPose(it) },
             onError = { currentOnError(it) },
+            onModelStateChanged = { currentOnPoseModelStateChanged(it) },
             resultExecutor = mainExecutor,
             transformPose = { imageProxy, bodyPose ->
                 bodyPose.toPreviewCoordinates(imageProxy, previewView)
@@ -65,7 +74,7 @@ fun CameraPoseView(
 
     AndroidView(factory = { previewView }, modifier = modifier)
 
-    DisposableEffect(lifecycleOwner, previewView, analyzer) {
+    DisposableEffect(lifecycleOwner, previewView, analyzer, retryToken) {
         val cameraExecutor = Executors.newSingleThreadExecutor()
         val providerFuture = ProcessCameraProvider.getInstance(context)
         var disposed = false
@@ -91,6 +100,12 @@ fun CameraPoseView(
                 .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                 .build()
                 .also { it.setAnalyzer(cameraExecutor, analyzer) }
+            val selectedLens = cameraProvider.selectTrackingCameraLens()
+            if (selectedLens == null) {
+                currentOnBindError(NoTrackingCameraException())
+                return
+            }
+            currentOnLensChanged(selectedLens)
             val useCaseGroup = previewView.getViewPort(targetRotation)?.let { viewPort ->
                 UseCaseGroup.Builder()
                     .setViewPort(viewPort)
@@ -99,25 +114,30 @@ fun CameraPoseView(
                     .build()
             }
 
-            cameraProvider.unbindAll()
-            if (useCaseGroup != null) {
-                cameraProvider.bindToLifecycle(
-                    lifecycleOwner,
-                    CameraSelector.DEFAULT_FRONT_CAMERA,
-                    useCaseGroup,
-                )
-            } else {
-                cameraProvider.bindToLifecycle(
-                    lifecycleOwner,
-                    CameraSelector.DEFAULT_FRONT_CAMERA,
-                    preview,
-                    analysis,
-                )
+            runCatching {
+                cameraProvider.unbindAll()
+                if (useCaseGroup != null) {
+                    cameraProvider.bindToLifecycle(
+                        lifecycleOwner,
+                        selectedLens.cameraSelector,
+                        useCaseGroup,
+                    )
+                } else {
+                    cameraProvider.bindToLifecycle(
+                        lifecycleOwner,
+                        selectedLens.cameraSelector,
+                        preview,
+                        analysis,
+                    )
+                }
+            }.onFailure { error ->
+                currentOnBindError(error)
             }
         }
         val listener = Runnable {
-            val cameraProvider = providerFuture.get()
-            bindCamera(cameraProvider)
+            runCatching { providerFuture.get() }
+                .onSuccess(::bindCamera)
+                .onFailure { error -> currentOnBindError(error) }
         }
         providerFuture.addListener(listener, ContextCompat.getMainExecutor(context))
 
@@ -129,6 +149,42 @@ fun CameraPoseView(
             runCatching { providerFuture.get().unbindAll() }
         }
     }
+}
+
+enum class TrackingCameraLens(
+    val cameraSelector: CameraSelector,
+    val mirrorsPreview: Boolean,
+) {
+    Front(CameraSelector.DEFAULT_FRONT_CAMERA, mirrorsPreview = true),
+    Back(CameraSelector.DEFAULT_BACK_CAMERA, mirrorsPreview = false),
+}
+
+data class TrackingCameraAvailability(
+    val hasFrontCamera: Boolean,
+    val hasBackCamera: Boolean,
+)
+
+class NoTrackingCameraException : IllegalStateException("No front or back camera is available for tracking.")
+
+internal fun selectTrackingCameraLens(availability: TrackingCameraAvailability): TrackingCameraLens? {
+    return when {
+        availability.hasFrontCamera -> TrackingCameraLens.Front
+        availability.hasBackCamera -> TrackingCameraLens.Back
+        else -> null
+    }
+}
+
+private fun ProcessCameraProvider.selectTrackingCameraLens(): TrackingCameraLens? {
+    return selectTrackingCameraLens(
+        TrackingCameraAvailability(
+            hasFrontCamera = hasCameraSafely(CameraSelector.DEFAULT_FRONT_CAMERA),
+            hasBackCamera = hasCameraSafely(CameraSelector.DEFAULT_BACK_CAMERA),
+        ),
+    )
+}
+
+private fun ProcessCameraProvider.hasCameraSafely(selector: CameraSelector): Boolean {
+    return runCatching { hasCamera(selector) }.getOrDefault(false)
 }
 
 @Composable

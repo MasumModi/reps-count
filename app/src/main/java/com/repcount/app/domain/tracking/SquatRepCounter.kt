@@ -55,12 +55,12 @@ class SquatRepCounter(
     override fun process(metrics: PoseMetrics, timestampMillis: Long): RepCounterOutput {
         if (paused) {
             phase = RepPhase.PAUSED
-            return output("Paused", completedRep = false, angle = metrics.averageKneeAngle, depthPercent = metrics.depthPercent())
+            return output(TrackingCue.Paused, completedRep = false, angle = metrics.averageKneeAngle, depthPercent = metrics.depthPercent())
         }
         val rawAngle = metrics.averageKneeAngle
         if (!metrics.visible || rawAngle == null) {
             resetTrackingState()
-            return output("Full body in frame", completedRep = false, angle = null, depthPercent = null)
+            return output(TrackingCue.FullBodyInFrame, completedRep = false, angle = null, depthPercent = null)
         }
         val angle = rawAngle
         val reportedAngle = smooth(rawAngle)
@@ -70,7 +70,7 @@ class SquatRepCounter(
         val bottom = isBottom(metrics, angle, depthScore)
 
         var completedRep = false
-        val message = when {
+        val cue = when {
             standing && reachedDepth && calibratedStanding && canCount(timestampMillis) -> {
                 reps += 1
                 completedRep = true
@@ -78,37 +78,37 @@ class SquatRepCounter(
                 phase = RepPhase.STANDING
                 reachedDepth = false
                 updateStandingBaseline(metrics)
-                if (reps >= targetReps) "Set complete" else "Good rep"
+                if (reps >= targetReps) TrackingCue.SetComplete else TrackingCue.GoodRep
             }
             standing -> {
                 phase = RepPhase.STANDING
                 calibratedStanding = true
                 reachedDepth = false
                 updateStandingBaseline(metrics)
-                "Ready"
+                TrackingCue.Ready
             }
             !calibratedStanding -> {
                 phase = RepPhase.WAITING_FOR_BODY
-                "Stand tall"
+                TrackingCue.StandTall
             }
             bottom -> {
                 phase = RepPhase.BOTTOM
                 reachedDepth = true
-                "Drive up"
+                TrackingCue.DriveUp
             }
             phase == RepPhase.STANDING || phase == RepPhase.DESCENDING -> {
                 phase = RepPhase.DESCENDING
-                "Go lower"
+                TrackingCue.GoLower
             }
             phase == RepPhase.BOTTOM -> {
-                "Drive up"
+                TrackingCue.DriveUp
             }
             else -> {
                 phase = RepPhase.DESCENDING
-                "Go lower"
+                TrackingCue.GoLower
             }
         }
-        return output(message, completedRep, reportedAngle, depthPercent)
+        return output(cue, completedRep, reportedAngle, depthPercent)
     }
 
     private fun smooth(angle: Float): Float {
@@ -174,11 +174,11 @@ class SquatRepCounter(
         return (depthScore(this, angle) * 100f).toInt().coerceIn(0, 100)
     }
 
-    private fun output(message: String, completedRep: Boolean, angle: Float?, depthPercent: Int?): RepCounterOutput {
+    private fun output(cue: TrackingCue, completedRep: Boolean, angle: Float?, depthPercent: Int?): RepCounterOutput {
         return RepCounterOutput(
             repCount = reps,
             phase = phase,
-            message = message,
+            cue = cue,
             completedRep = completedRep,
             averageKneeAngle = angle,
             depthPercent = depthPercent,

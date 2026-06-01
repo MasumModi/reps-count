@@ -27,29 +27,30 @@ class WorkoutRepository(
     suspend fun saveRoutine(routine: WorkoutRoutine): Long {
         val validation = WorkoutRoutineValidator.validate(routine)
         require(validation.isValid) { "Routine is invalid: ${validation.errors}" }
-        val routineId = dao.insertRoutine(
+        return dao.insertRoutineWithExercises(
             WorkoutRoutineEntity(
                 name = routine.name.trim(),
                 audioCues = routine.audioCues,
                 createdAtMillis = currentTimeMillis(),
             ),
-        )
-        dao.insertRoutineExercises(
             routine.exercises.mapIndexed { index, exercise ->
-                exercise.toEntity(routineId = routineId, sortIndex = index)
+                exercise.toEntity(sortIndex = index)
             },
         )
-        return routineId
     }
 
     suspend fun deleteRoutine(routineId: Long): Boolean {
-        return dao.deleteRoutine(routineId) > 0
+        return dao.deleteRoutineWithExercises(routineId)
+    }
+
+    suspend fun deleteAllWorkoutData(): WorkoutDataDeleteResult {
+        return dao.deleteAllWorkoutData()
     }
 }
 
 fun CompletedWorkout.toEntity(): WorkoutSessionEntity {
     return WorkoutSessionEntity(
-        exercise = config.exercise,
+        exerciseId = config.exerciseId,
         startedAtMillis = startedAtMillis,
         endedAtMillis = endedAtMillis,
         targetReps = config.targetReps,
@@ -64,7 +65,7 @@ fun CompletedWorkout.toEntity(): WorkoutSessionEntity {
 fun WorkoutSessionEntity.toDomain(): WorkoutSession {
     return WorkoutSession(
         id = id,
-        exercise = exercise,
+        exerciseId = exerciseId,
         startedAtMillis = startedAtMillis,
         endedAtMillis = endedAtMillis,
         targetReps = targetReps,
@@ -94,9 +95,9 @@ private fun WorkoutRoutineWithExercises.toDomain(): WorkoutRoutine {
     )
 }
 
-private fun RoutineExerciseConfig.toEntity(routineId: Long, sortIndex: Int): RoutineExerciseEntity {
+private fun RoutineExerciseConfig.toEntity(sortIndex: Int): RoutineExerciseEntity {
     return RoutineExerciseEntity(
-        routineId = routineId,
+        routineId = 0,
         sortIndex = sortIndex,
         exerciseId = exerciseId,
         targetReps = targetReps,

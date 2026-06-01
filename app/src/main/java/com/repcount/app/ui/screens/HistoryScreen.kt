@@ -1,7 +1,5 @@
 package com.repcount.app.ui.screens
 
-import com.repcount.app.ui.design.RepDimens
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -43,10 +41,19 @@ import com.repcount.app.ui.components.NavItem
 import com.repcount.app.ui.components.SegmentedFilter
 import com.repcount.app.ui.components.TelemetryBars
 import com.repcount.app.ui.design.RepColors
+import com.repcount.app.ui.design.RepDimens
 import com.repcount.app.ui.design.RepSpacing
 import com.repcount.app.ui.exerciseIcon
+import com.repcount.app.ui.exerciseLabel
 import com.repcount.app.ui.formatDateTime
 import com.repcount.app.ui.formatDuration
+import java.util.Calendar
+
+internal enum class HistoryTimeFilter {
+    Week,
+    Month,
+    Year,
+}
 
 @Composable
 fun HistoryScreen(
@@ -58,7 +65,20 @@ fun HistoryScreen(
     val weekFilter = stringResource(R.string.history_filter_week)
     val monthFilter = stringResource(R.string.history_filter_month)
     val yearFilter = stringResource(R.string.history_filter_year)
-    var filter by remember { mutableStateOf(weekFilter) }
+    val filterLabels = listOf(
+        HistoryTimeFilter.Week to weekFilter,
+        HistoryTimeFilter.Month to monthFilter,
+        HistoryTimeFilter.Year to yearFilter,
+    )
+    var filter by remember { mutableStateOf(HistoryTimeFilter.Week) }
+    val selectedFilterLabel = filterLabels.first { it.first == filter }.second
+    val filteredSessions = remember(sessions, filter) {
+        filterHistorySessions(
+            sessions = sessions,
+            filter = filter,
+            nowMillis = System.currentTimeMillis(),
+        )
+    }
     AppFrame(
         title = stringResource(R.string.nav_history),
         trailingIcon = null,
@@ -74,15 +94,17 @@ fun HistoryScreen(
         ) {
             item {
                 SegmentedFilter(
-                    values = listOf(weekFilter, monthFilter, yearFilter),
-                    selected = filter,
-                    onSelected = { filter = it },
+                    values = filterLabels.map { it.second },
+                    selected = selectedFilterLabel,
+                    onSelected = { selected ->
+                        filter = filterLabels.first { it.second == selected }.first
+                    },
                 )
             }
             item {
-                Label(stringResource(R.string.history_this_filter, filter))
+                Label(stringResource(R.string.history_this_filter, selectedFilterLabel))
             }
-            if (sessions.isEmpty()) {
+            if (filteredSessions.isEmpty()) {
                 item {
                     EmptyState(
                         title = stringResource(R.string.history_empty_title),
@@ -91,7 +113,7 @@ fun HistoryScreen(
                     )
                 }
             } else {
-                items(sessions, key = { it.id }) { session ->
+                items(filteredSessions, key = { it.id }) { session ->
                     HistoryCard(session)
                 }
             }
@@ -99,10 +121,42 @@ fun HistoryScreen(
     }
 }
 
+internal fun filterHistorySessions(
+    sessions: List<WorkoutSession>,
+    filter: HistoryTimeFilter,
+    nowMillis: Long,
+): List<WorkoutSession> {
+    val startMillis = historyFilterStartMillis(filter = filter, nowMillis = nowMillis)
+    return sessions.filter { session ->
+        session.startedAtMillis in startMillis..nowMillis
+    }
+}
+
+private fun historyFilterStartMillis(filter: HistoryTimeFilter, nowMillis: Long): Long {
+    val calendar = Calendar.getInstance().apply {
+        timeInMillis = nowMillis
+        when (filter) {
+            HistoryTimeFilter.Week -> {
+                set(Calendar.DAY_OF_WEEK, firstDayOfWeek)
+            }
+            HistoryTimeFilter.Month -> {
+                set(Calendar.DAY_OF_MONTH, 1)
+            }
+            HistoryTimeFilter.Year -> {
+                set(Calendar.DAY_OF_YEAR, 1)
+            }
+        }
+        set(Calendar.HOUR_OF_DAY, 0)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+    }
+    return calendar.timeInMillis
+}
+
 @Composable
 private fun HistoryCard(session: WorkoutSession) {
-    val squatExercise = stringResource(R.string.exercise_squats)
-    val exerciseName = session.exercise.ifBlank { squatExercise }
+    val exerciseName = exerciseLabel(session.exercise)
 
     HudPanel {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
@@ -114,7 +168,7 @@ private fun HistoryCard(session: WorkoutSession) {
                         .background(RepColors.SurfaceHighest),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(exerciseIcon(exerciseName), contentDescription = null, tint = RepColors.Volt)
+                    Icon(exerciseIcon(session.exercise), contentDescription = null, tint = RepColors.Volt)
                 }
                 Column {
                     Text(exerciseName, color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -131,10 +185,18 @@ private fun HistoryCard(session: WorkoutSession) {
             Label(formatDateTime(session.startedAtMillis))
         }
         Spacer(Modifier.height(RepDimens.Dp14))
-        TelemetryBars(
-            values = session.setReps.map { it / session.targetReps.toFloat().coerceAtLeast(1f) }.ifEmpty { listOf(0.3f, 0.5f, 0.7f) },
-            activeIndex = session.setReps.indices.maxByOrNull { session.setReps[it] },
-            height = RepDimens.Dp34,
-        )
+        if (session.setReps.isEmpty()) {
+            EmptyState(
+                title = stringResource(R.string.history_set_breakdown_missing_title),
+                body = stringResource(R.string.workout_set_breakdown_missing),
+                icon = Icons.Outlined.Timeline,
+            )
+        } else {
+            TelemetryBars(
+                values = session.setReps.map { it / session.targetReps.toFloat().coerceAtLeast(1f) },
+                activeIndex = session.setReps.indices.maxByOrNull { session.setReps[it] },
+                height = RepDimens.Dp34,
+            )
+        }
     }
 }

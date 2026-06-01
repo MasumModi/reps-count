@@ -17,7 +17,7 @@ class SupermanRaiseRepCounterTest {
 
         assertTrue(output.completedRep)
         assertEquals(1, output.repCount)
-        assertEquals("Good rep", output.message)
+        assertEquals(TrackingCue.GoodRep, output.cue)
     }
 
     @Test
@@ -39,7 +39,7 @@ class SupermanRaiseRepCounterTest {
         val top = counter.process(topMetrics(), timestampMillis = 0)
         val floor = counter.process(floorMetrics(), timestampMillis = 800)
 
-        assertEquals("Lie down to start", top.message)
+        assertEquals(TrackingCue.LieDownToStart, top.cue)
         assertFalse(floor.completedRep)
         assertEquals(0, floor.repCount)
     }
@@ -54,7 +54,7 @@ class SupermanRaiseRepCounterTest {
 
         assertFalse(partialReturn.completedRep)
         assertEquals(0, partialReturn.repCount)
-        assertEquals("Lower down", partialReturn.message)
+        assertEquals(TrackingCue.LowerDown, partialReturn.cue)
     }
 
     @Test
@@ -84,7 +84,7 @@ class SupermanRaiseRepCounterTest {
 
         assertTrue(output.completedRep)
         assertEquals(2, output.repCount)
-        assertEquals("Set complete", output.message)
+        assertEquals(TrackingCue.SetComplete, output.cue)
     }
 
     @Test
@@ -95,7 +95,7 @@ class SupermanRaiseRepCounterTest {
 
         assertFalse(output.completedRep)
         assertEquals(0, output.repCount)
-        assertEquals("Full body in frame", output.message)
+        assertEquals(TrackingCue.FullBodyInFrame, output.cue)
     }
 
     private fun floorMetrics(): PoseMetrics {

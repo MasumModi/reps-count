@@ -80,6 +80,26 @@ class PoseModelsTest {
     }
 
     @Test
+    fun visibleMetricsIncludeSideSpecificJointAngles() {
+        val pose = fullBodyPose(
+            leftShoulder = point(400f, 100f),
+            leftElbow = point(400f, 200f),
+            leftWrist = point(400f, 300f),
+            rightShoulder = point(600f, 100f),
+            rightElbow = point(600f, 200f),
+            rightWrist = point(600f, 300f),
+        )
+
+        val metrics = pose.toMetrics()
+
+        assertTrue(metrics.visible)
+        assertEquals(180f, metrics.leftKneeAngle ?: 0f, 0.01f)
+        assertEquals(180f, metrics.rightKneeAngle ?: 0f, 0.01f)
+        assertEquals(180f, metrics.leftElbowAngle ?: 0f, 0.01f)
+        assertEquals(180f, metrics.rightElbowAngle ?: 0f, 0.01f)
+    }
+
+    @Test
     fun visibleMetricsIncludeElbowAngleWhenArmIsInsideFrameMargin() {
         val pose = fullBodyPose(
             leftShoulder = point(400f, 100f),
@@ -121,6 +141,37 @@ class PoseModelsTest {
         assertTrue(metrics.visible)
         assertEquals(0f, metrics.leftWristToRightShoulderRatio ?: -1f, 0.01f)
         assertEquals(0f, metrics.rightWristToLeftShoulderRatio ?: -1f, 0.01f)
+    }
+
+    @Test
+    fun visibleMetricsIncludeHandsOverShouldersRatioForPullUps() {
+        val pose = fullBodyPose(
+            leftShoulder = point(400f, 220f),
+            rightShoulder = point(600f, 220f),
+            leftWrist = point(400f, 120f),
+            rightWrist = point(600f, 120f),
+        )
+
+        val metrics = pose.toMetrics()
+
+        assertTrue(metrics.visible)
+        assertTrue((metrics.handsOverShouldersRatio ?: 0f) > 0f)
+    }
+
+    @Test
+    fun visibleMetricsIncludeKneeToShoulderRatiosForMountainClimbers() {
+        val pose = fullBodyPose(
+            leftShoulder = point(400f, 120f),
+            rightShoulder = point(600f, 120f),
+            leftKnee = point(400f, 120f),
+            rightKnee = point(600f, 120f),
+        )
+
+        val metrics = pose.toMetrics()
+
+        assertTrue(metrics.visible)
+        assertEquals(0f, metrics.leftKneeToShoulderRatio ?: -1f, 0.01f)
+        assertEquals(0f, metrics.rightKneeToShoulderRatio ?: -1f, 0.01f)
     }
 
     private fun fullBodyPose(

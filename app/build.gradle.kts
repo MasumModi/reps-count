@@ -1,3 +1,4 @@
+import groovy.json.JsonSlurper
 import java.util.Properties
 
 plugins {
@@ -92,6 +93,12 @@ android {
 
     buildTypes {
         release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             if (hasReleaseSigningConfig) {
                 signingConfig = signingConfigs.getByName("release")
             }
@@ -146,4 +153,98 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+}
+
+val releaseR8MappingDirectory = layout.buildDirectory.dir("outputs/mapping/release")
+val releaseApkDirectory = layout.buildDirectory.dir("outputs/apk/release")
+
+tasks.register("validateReleaseR8Configuration") {
+    group = "verification"
+    description = "Validates release R8 rules and outputs for app-critical frameworks."
+    dependsOn("minifyReleaseWithR8")
+    inputs.dir(releaseR8MappingDirectory)
+
+    doLast {
+        val mappingDirectory = releaseR8MappingDirectory.get().asFile
+        fun readMappingOutput(name: String): String {
+            val file = mappingDirectory.resolve(name)
+            check(file.isFile) { "Missing release R8 output: ${file.absolutePath}" }
+            return file.readText()
+        }
+
+        val configuration = readMappingOutput("configuration.txt")
+        val seeds = readMappingOutput("seeds.txt")
+        val mapping = readMappingOutput("mapping.txt")
+        val missingRules = mappingDirectory.resolve("missing_rules.txt")
+
+        val checks = listOf(
+            "app ProGuard rules file is merged" to configuration.contains("app/proguard-rules.pro"),
+            "Compose consumer rules are merged" to configuration.contains("androidx.compose.**.*"),
+            "CameraX Camera2 provider is kept" to configuration.contains("androidx.camera.camera2.Camera2Config\$DefaultProvider"),
+            "CameraX metadata holder is retained" to seeds.contains("androidx.camera.core.impl.MetadataHolderService"),
+            "ML Kit MediaPipe proto fields are kept" to configuration.contains("com.google.android.gms.internal.mlkit_vision_mediapipe.zzkr"),
+            "ML Kit pose registrar is retained" to seeds.contains("com.google.mlkit.vision.pose.internal.PoseRegistrar"),
+            "Room database constructor rule is merged" to configuration.contains("extends androidx.room.RoomDatabase"),
+            "Room generated database implementation is retained" to seeds.contains("com.repcount.app.data.RepCountDatabase_Impl"),
+            "MainActivity remains manifest-addressable" to mapping.contains("com.repcount.app.MainActivity -> com.repcount.app.MainActivity:"),
+            "Pose analyzer remains available after optimization" to mapping.contains("com.repcount.app.data.tracking.PoseAnalyzer ->"),
+            "R8 emitted no missing-rules report" to (!missingRules.exists() || missingRules.length() == 0L),
+        )
+        val failures = checks.filterNot { (_, passed) -> passed }.joinToString(separator = "\n") { (name, _) ->
+            "- $name"
+        }
+        check(failures.isEmpty()) {
+            "Release R8 validation failed:\n$failures"
+        }
+    }
+}
+
+tasks.matching { it.name == "assembleRelease" }.configureEach {
+    finalizedBy("validateReleaseR8Configuration")
+}
+
+tasks.register("validateShipReadyReleaseArtifact") {
+    group = "verification"
+    description = "Fails unless the release artifact is signed and safe to treat as ship-ready."
+    dependsOn("assembleRelease", "validateReleaseR8Configuration")
+    inputs.dir(releaseApkDirectory)
+
+    doLast {
+        val outputDirectory = releaseApkDirectory.get().asFile
+        val metadataFile = outputDirectory.resolve("output-metadata.json")
+        check(metadataFile.isFile) {
+            "Missing release artifact metadata: ${metadataFile.absolutePath}"
+        }
+
+        val metadata = JsonSlurper().parse(metadataFile) as Map<*, *>
+        val elements = metadata["elements"] as? List<*>
+        val element = elements?.singleOrNull() as? Map<*, *>
+        val outputFileName = element?.get("outputFile") as? String
+        val outputFile = outputFileName?.let(outputDirectory::resolve)
+        val artifactType = metadata["artifactType"] as? Map<*, *>
+        val versionCode = (element?.get("versionCode") as? Number)?.toInt()
+
+        val checks = listOf(
+            "release signing config is present" to hasReleaseSigningConfig,
+            "artifact type is APK" to (artifactType?.get("type") == "APK"),
+            "variant is release" to (metadata["variantName"] == "release"),
+            "applicationId is com.repcount.app" to (metadata["applicationId"] == "com.repcount.app"),
+            "versionCode matches Gradle configuration" to (versionCode == appVersionCode),
+            "versionName matches Gradle configuration" to (element?.get("versionName") == appVersionName),
+            "exactly one release artifact is declared" to (element != null),
+            "release artifact file exists" to (outputFile?.isFile == true),
+            "artifact name is not debug-like" to (outputFileName?.contains("debug", ignoreCase = true) == false),
+            "artifact name is not unsigned" to (outputFileName?.contains("unsigned", ignoreCase = true) == false),
+        )
+        val failures = checks.filterNot { (_, passed) -> passed }.joinToString(separator = "\n") { (name, _) ->
+            "- $name"
+        }
+        check(failures.isEmpty()) {
+            "Ship-ready release artifact validation failed:\n" +
+                "$failures\n\n" +
+                "Local unsigned release builds are allowed for verification. Configure release " +
+                "signing and rerun `./gradlew validateShipReadyReleaseArtifact` before treating " +
+                "an artifact as upload-ready."
+        }
+    }
 }

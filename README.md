@@ -107,6 +107,19 @@ REPCOUNT_VERSION_NAME=1.2.0
 Gradle validates the version values during configuration so invalid release
 metadata fails before a build artifact is produced.
 
+## Release Optimization
+
+Release builds run R8 code shrinking and Android resource shrinking by default.
+The module uses the Android optimized default rules plus
+`app/proguard-rules.pro` for app-specific keep rules.
+
+`assembleRelease` also runs `validateReleaseR8Configuration`, which checks the
+merged R8 configuration, seeds, mapping, and missing-rules output for Compose,
+CameraX, ML Kit, Room, and app entry points.
+
+After changing dependencies, reflection, serialization, Room models, CameraX, or
+ML Kit integration, run a release build and device smoke test before shipping.
+
 ## Release Signing
 
 Release signing is configured from environment variables, Gradle properties, or
@@ -133,3 +146,13 @@ repcount.release.keyPassword=...
 When all four values are present and the keystore file exists, `assembleRelease`
 uses the release signing config. Otherwise Gradle still builds the unsigned
 release artifact for local verification.
+
+Before treating a release artifact as upload-ready, run:
+
+```bash
+./gradlew validateShipReadyReleaseArtifact
+```
+
+This task fails if the release signing config is absent, if the generated
+artifact is unsigned or debug-like, or if release metadata does not match the
+configured application ID and version.

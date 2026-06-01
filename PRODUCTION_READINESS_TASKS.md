@@ -9,7 +9,7 @@ RepCount Android app.
 - `./gradlew --no-daemon test assembleDebug assembleRelease`: passed.
 - `./gradlew --no-daemon lint`: passed with 0 errors and 0 warnings.
 - Dependency/version update checks are excluded from lint and tracked as deliberate upgrade work below.
-- Current release artifact observed: `app-release-unsigned.apk`, about 110 MB.
+- Current release artifact observed: `app-release-unsigned.apk`, about 97 MB with release shrinking enabled.
 
 ## P0 Release Blockers
 
@@ -17,9 +17,9 @@ RepCount Android app.
 - [x] Triage and clear the remaining full lint warnings and hints until `./gradlew lint` is green.
 - [x] Add a real release signing setup using safe local or environment-backed configuration.
 - [x] Define a versioning policy for `versionCode` and `versionName`.
-- [ ] Enable release shrinking with R8 and resource shrinking.
-- [ ] Add and validate ProGuard/R8 rules for Compose, CameraX, ML Kit, Room, and app code.
-- [ ] Add release artifact validation so unsigned or debug-like release builds cannot be mistaken for ship-ready artifacts.
+- [x] Enable release shrinking with R8 and resource shrinking.
+- [x] Add and validate ProGuard/R8 rules for Compose, CameraX, ML Kit, Room, and app code.
+- [x] Add release artifact validation so unsigned or debug-like release builds cannot be mistaken for ship-ready artifacts.
 - [ ] Move routing, workout progress, active routine, timers, and completion state out of `RepCountApp`.
 - [ ] Introduce app-level state holders or ViewModels for startup, workout setup, tracking, rest, summary, history, and profile flows.
 - [ ] Stop passing repositories directly into screens, starting with `SummaryScreen`.

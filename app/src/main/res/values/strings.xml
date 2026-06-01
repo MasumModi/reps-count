@@ -10,6 +10,9 @@
     <string name="cd_increase">Increase %1$s</string>
     <string name="cd_edit_profile">Edit profile</string>
     <string name="cd_remove_exercise">Remove exercise</string>
+    <string name="cd_remove_set">Remove set %1$d</string>
+    <string name="cd_decrease_set_reps">Decrease set %1$d reps</string>
+    <string name="cd_increase_set_reps">Increase set %1$d reps</string>
     <string name="cd_delete_routine">Delete %1$s</string>
     <string name="cd_exercise_guide_image">Exercise guide image for %1$s</string>
     <string name="placeholder_empty">--</string>
@@ -27,6 +30,7 @@
     <string name="action_save_routine">Save Routine</string>
     <string name="action_start_routine">Start Routine</string>
     <string name="action_next_exercise">Next Exercise</string>
+    <string name="action_add_set">Add Set</string>
     <string name="action_view_exercise_guide">How to do %1$s</string>
     <string name="action_delete">Delete</string>
     <string name="action_cancel">Cancel</string>
@@ -224,6 +228,7 @@
         <item quantity="other">%1$d exercises</item>
     </plurals>
     <string name="workout_routine_target_summary">%1$d x %2$d</string>
+    <string name="workout_routine_custom_target_summary">%1$s reps</string>
     <string name="workout_filter_all">All</string>
     <string name="workout_tracking_soon">Tracking Soon</string>
     <string name="workout_filter_legs">Legs</string>
@@ -254,8 +259,12 @@
     <string name="exercise_leg_raises">Leg Raises</string>
     <string name="exercise_mountain_climbers">Mountain Climbers</string>
     <string name="exercise_unknown">Unknown exercise</string>
-    <string name="workout_target_reps">Target Reps</string>
-    <string name="workout_target_sets">Target Sets</string>
+    <string name="workout_set_targets">Set Targets</string>
+    <string name="workout_set_number">Set %1$d</string>
+    <plurals name="workout_set_count">
+        <item quantity="one">%1$d set</item>
+        <item quantity="other">%1$d sets</item>
+    </plurals>
     <string name="workout_audio_cues">Audio Cues</string>
     <string name="workout_audio_cues_subtitle">Rep count &amp; form tips</string>
     <string name="workout_rest_timer">Rest Timer</string>
@@ -304,6 +313,7 @@
     <string name="tracking_invalid_exercise_title">Workout unavailable</string>
     <string name="tracking_invalid_exercise_body">This saved workout points to an exercise RepCount cannot track.</string>
     <string name="tracking_set">Set</string>
+    <string name="tracking_target_reps">Target %1$d</string>
     <string name="tracking_target_sets">/%1$d</string>
     <string name="cd_end_workout">End workout</string>
     <string name="cd_resume">Resume</string>

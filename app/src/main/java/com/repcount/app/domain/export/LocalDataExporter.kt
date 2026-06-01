@@ -45,6 +45,7 @@ private fun WorkoutSession.toJson(indent: Int): String {
         "endedAtMillis" to endedAtMillis.jsonValue(),
         "targetReps" to targetReps.jsonValue(),
         "targetSets" to targetSets.jsonValue(),
+        "targetRepsBySet" to normalizedTargetRepsBySet.toJsonArray(),
         "restSeconds" to restSeconds.jsonValue(),
         "setReps" to setReps.toJsonArray(),
         "audioCues" to audioCues.jsonValue(),
@@ -64,6 +65,7 @@ private fun WorkoutRoutine.toJson(indent: Int): String {
                 "exerciseId" to exercise.exerciseId.jsonValue(),
                 "targetReps" to exercise.targetReps.jsonValue(),
                 "targetSets" to exercise.targetSets.jsonValue(),
+                "targetRepsBySet" to exercise.normalizedTargetRepsBySet.toJsonArray(),
                 "restSeconds" to exercise.restSeconds.jsonValue(),
             )
         },

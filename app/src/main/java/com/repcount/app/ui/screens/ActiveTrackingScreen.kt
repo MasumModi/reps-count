@@ -120,8 +120,9 @@ fun ActiveTrackingScreen(
         cameraPermissionRequested = true
         permissionLauncher.launch(Manifest.permission.CAMERA)
     }
-    val counter = remember(setIndex, config.exerciseId, config.targetReps) {
-        createExerciseRepCounter(exerciseId = config.exerciseId, targetReps = config.targetReps)
+    val activeSetTargetReps = config.targetRepsForSet(setIndex)
+    val counter = remember(setIndex, config.exerciseId, activeSetTargetReps) {
+        createExerciseRepCounter(exerciseId = config.exerciseId, targetReps = activeSetTargetReps)
     }
     var pose by remember { mutableStateOf<BodyPose?>(null) }
     var metrics by remember { mutableStateOf(PoseMetrics(null, visible = false, confidence = 0f)) }
@@ -301,12 +302,12 @@ fun ActiveTrackingScreen(
         repCount = nextOutput.repCount
         if (nextOutput.completedRep) {
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-            val completedSet = nextOutput.repCount >= config.targetReps
+            val completedSet = nextOutput.repCount >= activeSetTargetReps
             if (!completedSet && currentAudioCues && currentTtsReady) {
                 tts.speak(nextOutput.repCount.toString(), TextToSpeech.QUEUE_FLUSH, null, "rep-${nextOutput.repCount}")
             }
         }
-        if (!setFinished && nextOutput.repCount >= config.targetReps) {
+        if (!setFinished && nextOutput.repCount >= activeSetTargetReps) {
             setFinished = true
             output = nextOutput.copy(
                 cue = if (setIndex >= config.targetSets) TrackingCue.WorkoutCompleted else TrackingCue.SetComplete,
@@ -397,6 +398,7 @@ fun ActiveTrackingScreen(
         ActiveTrackingHud(
             selectedExercise = selectedExercise,
             repCount = repCount,
+            targetReps = activeSetTargetReps,
             setIndex = setIndex,
             targetSets = config.targetSets,
             statusText = statusText,

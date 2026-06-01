@@ -23,8 +23,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -50,9 +48,9 @@ import com.repcount.app.ui.components.Label
 import com.repcount.app.ui.components.PrimaryActionButton
 import com.repcount.app.ui.components.RemoveIcon
 import com.repcount.app.ui.components.SectionHeader
+import com.repcount.app.ui.components.SetTargetEditor
 import com.repcount.app.ui.components.SettingSwitchRow
 import com.repcount.app.ui.components.StartIcon
-import com.repcount.app.ui.components.StepperModule
 import com.repcount.app.ui.design.RepColors
 import com.repcount.app.ui.design.RepDimens
 import com.repcount.app.ui.design.RepSpacing
@@ -64,12 +62,10 @@ internal fun LazyListScope.quickStartItems(
     exercises: List<WorkoutExercise>,
     selectedExercise: WorkoutExercise,
     onExerciseSelected: (WorkoutExercise) -> Unit,
-    targetReps: Int,
-    targetSets: Int,
+    targetRepsBySet: List<Int>,
     restSeconds: Int,
     audioCues: Boolean,
-    onRepsChanged: (Int) -> Unit,
-    onSetsChanged: (Int) -> Unit,
+    onTargetRepsBySetChanged: (List<Int>) -> Unit,
     onRestChanged: (Int) -> Unit,
     onAudioCuesChanged: (Boolean) -> Unit,
     canStart: Boolean,
@@ -92,12 +88,10 @@ internal fun LazyListScope.quickStartItems(
         )
     }
     configItems(
-        targetReps = targetReps,
-        targetSets = targetSets,
+        targetRepsBySet = targetRepsBySet,
         restSeconds = restSeconds,
         audioCues = audioCues,
-        onRepsChanged = onRepsChanged,
-        onSetsChanged = onSetsChanged,
+        onTargetRepsBySetChanged = onTargetRepsBySetChanged,
         onRestChanged = onRestChanged,
         onAudioCuesChanged = onAudioCuesChanged,
     )
@@ -186,34 +180,19 @@ internal fun ExerciseGuideDialog(
 }
 
 internal fun LazyListScope.configItems(
-    targetReps: Int,
-    targetSets: Int,
+    targetRepsBySet: List<Int>,
     restSeconds: Int,
     audioCues: Boolean,
-    onRepsChanged: (Int) -> Unit,
-    onSetsChanged: (Int) -> Unit,
+    onTargetRepsBySetChanged: (List<Int>) -> Unit,
     onRestChanged: (Int) -> Unit,
     onAudioCuesChanged: (Boolean) -> Unit,
 ) {
     item {
-        Row(horizontalArrangement = Arrangement.spacedBy(RepDimens.Dp12), modifier = Modifier.fillMaxWidth()) {
-            StepperModule(
-                label = stringResource(R.string.workout_target_reps),
-                value = targetReps,
-                icon = Icons.Filled.Repeat,
-                modifier = Modifier.weight(1f),
-                onMinus = { onRepsChanged((targetReps - 1).coerceAtLeast(1)) },
-                onPlus = { onRepsChanged((targetReps + 1).coerceAtMost(50)) },
-            )
-            StepperModule(
-                label = stringResource(R.string.workout_target_sets),
-                value = targetSets,
-                icon = Icons.Filled.Layers,
-                modifier = Modifier.weight(1f),
-                onMinus = { onSetsChanged((targetSets - 1).coerceAtLeast(1)) },
-                onPlus = { onSetsChanged((targetSets + 1).coerceAtMost(10)) },
-            )
-        }
+        SetTargetEditor(
+            targetRepsBySet = targetRepsBySet,
+            onTargetRepsBySetChanged = onTargetRepsBySetChanged,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
     item {
         HudPanel {

@@ -58,6 +58,7 @@ fun RestTimerScreen(
 ) {
     var seconds by remember(completedSetIndex) { mutableIntStateOf(config.restSeconds) }
     val exerciseName = exerciseLabel(config.exercise)
+    val nextSetTargetReps = config.targetRepsForSet(completedSetIndex + 1)
 
     LaunchedEffect(seconds) {
         if (seconds > 0) {
@@ -101,7 +102,7 @@ fun RestTimerScreen(
                     Label(stringResource(R.string.rest_up_next), accent = true)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.rest_completed_set, exerciseName, completedSetIndex + 1), color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(R.string.rest_target, config.targetReps), color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.rest_target, nextSetTargetReps), color = RepColors.OnSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     }
                 }
             }

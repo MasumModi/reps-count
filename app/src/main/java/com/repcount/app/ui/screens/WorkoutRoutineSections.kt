@@ -45,6 +45,7 @@ import com.repcount.app.ui.components.Label
 import com.repcount.app.ui.components.PrimaryActionButton
 import com.repcount.app.ui.components.RemoveIcon
 import com.repcount.app.ui.components.SectionHeader
+import com.repcount.app.ui.components.SetTargetEditor
 import com.repcount.app.ui.components.StartIcon
 import com.repcount.app.ui.design.RepColors
 import com.repcount.app.ui.design.RepDimens
@@ -61,8 +62,7 @@ internal fun LazyListScope.routineItems(
     onFilterSelected: (String) -> Unit,
     exercises: List<WorkoutExercise>,
     audioCues: Boolean,
-    targetReps: Int,
-    targetSets: Int,
+    targetRepsBySet: List<Int>,
     restSeconds: Int,
     onSaveRoutine: () -> Unit,
     onDeleteRoutine: (WorkoutRoutine) -> Unit,
@@ -100,8 +100,7 @@ internal fun LazyListScope.routineItems(
             onFilterSelected = onFilterSelected,
             exercises = exercises,
             audioCues = audioCues,
-            targetReps = targetReps,
-            targetSets = targetSets,
+            targetRepsBySet = targetRepsBySet,
             restSeconds = restSeconds,
             onSaveRoutine = onSaveRoutine,
         )
@@ -196,7 +195,7 @@ private fun RoutineExerciseSummary(
             Label((index + 1).toString(), accent = true)
             Text(exerciseLabel(config.exercise), color = RepColors.OnSurface, style = MaterialTheme.typography.bodyMedium)
         }
-        Label(stringResource(R.string.workout_routine_target_summary, config.targetSets, config.targetReps))
+        Label(config.targetSummary())
     }
 }
 
@@ -211,8 +210,7 @@ private fun RoutineBuilder(
     onFilterSelected: (String) -> Unit,
     exercises: List<WorkoutExercise>,
     audioCues: Boolean,
-    targetReps: Int,
-    targetSets: Int,
+    targetRepsBySet: List<Int>,
     restSeconds: Int,
     onSaveRoutine: () -> Unit,
 ) {
@@ -260,8 +258,7 @@ private fun RoutineBuilder(
                     onDraftExercisesChanged(
                         draftExercises + RoutineExerciseConfig(
                             exerciseId = exercise.id,
-                            targetReps = targetReps,
-                            targetSets = targetSets,
+                            targetRepsBySet = targetRepsBySet,
                             restSeconds = restSeconds,
                         ),
                     )
@@ -326,18 +323,10 @@ private fun DraftRoutineExerciseRow(
             )
         }
         Spacer(Modifier.height(RepDimens.Dp12))
-        RoutineTargetControl(
-            label = stringResource(R.string.workout_target_reps),
-            value = config.targetReps,
-            onMinus = { onUpdate(config.copy(targetReps = (config.targetReps - 1).coerceAtLeast(1))) },
-            onPlus = { onUpdate(config.copy(targetReps = (config.targetReps + 1).coerceAtMost(50))) },
-        )
-        Spacer(Modifier.height(RepDimens.Dp8))
-        RoutineTargetControl(
-            label = stringResource(R.string.workout_target_sets),
-            value = config.targetSets,
-            onMinus = { onUpdate(config.copy(targetSets = (config.targetSets - 1).coerceAtLeast(1))) },
-            onPlus = { onUpdate(config.copy(targetSets = (config.targetSets + 1).coerceAtMost(10))) },
+        SetTargetEditor(
+            targetRepsBySet = config.normalizedTargetRepsBySet,
+            onTargetRepsBySetChanged = { onUpdate(config.copy(targetRepsBySet = it)) },
+            modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(RepDimens.Dp8))
         RoutineTargetControl(
@@ -346,6 +335,19 @@ private fun DraftRoutineExerciseRow(
             valueText = stringResource(R.string.workout_rest_seconds, config.restSeconds),
             onMinus = { onUpdate(config.copy(restSeconds = (config.restSeconds - 15).coerceAtLeast(15))) },
             onPlus = { onUpdate(config.copy(restSeconds = (config.restSeconds + 15).coerceAtMost(180))) },
+        )
+    }
+}
+
+@Composable
+private fun RoutineExerciseConfig.targetSummary(): String {
+    val targets = normalizedTargetRepsBySet
+    return if (targets.distinct().size == 1) {
+        stringResource(R.string.workout_routine_target_summary, targets.size, targets.first())
+    } else {
+        stringResource(
+            R.string.workout_routine_custom_target_summary,
+            targets.joinToString(separator = "/"),
         )
     }
 }

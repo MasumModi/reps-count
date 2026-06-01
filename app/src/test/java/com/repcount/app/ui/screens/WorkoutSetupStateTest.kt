@@ -14,15 +14,15 @@ class WorkoutSetupStateTest {
         val state = WorkoutSetupState(WorkoutConfig())
 
         state.selectedExercise = WorkoutExercise.PushUps
-        state.targetReps = 14
-        state.targetSets = 3
+        state.targetRepsBySet = listOf(12, 10, 8)
         state.restSeconds = 75
         state.audioCues = false
 
         val config = state.quickStartConfig
 
         assertEquals(WorkoutExercise.PushUps.id, config.exerciseId)
-        assertEquals(14, config.targetReps)
+        assertEquals(listOf(12, 10, 8), config.normalizedTargetRepsBySet)
+        assertEquals(12, config.targetReps)
         assertEquals(3, config.targetSets)
         assertEquals(75, config.restSeconds)
         assertEquals(false, config.audioCues)
@@ -40,13 +40,12 @@ class WorkoutSetupStateTest {
 
     @Test
     fun clearRoutineDraftKeepsSharedWorkoutSettings() {
-        val state = WorkoutSetupState(WorkoutConfig(targetReps = 9, targetSets = 2, restSeconds = 45, audioCues = false))
+        val state = WorkoutSetupState(WorkoutConfig(targetRepsBySet = listOf(9, 7), restSeconds = 45, audioCues = false))
         state.routineName = "Strength"
         state.draftExercises = listOf(
             RoutineExerciseConfig(
                 exerciseId = WorkoutExercise.Squats.id,
-                targetReps = 10,
-                targetSets = 2,
+                targetRepsBySet = listOf(10, 8),
                 restSeconds = 60,
             ),
         )
@@ -55,8 +54,7 @@ class WorkoutSetupStateTest {
 
         assertEquals("", state.routineName)
         assertTrue(state.draftExercises.isEmpty())
-        assertEquals(9, state.targetReps)
-        assertEquals(2, state.targetSets)
+        assertEquals(listOf(9, 7), state.targetRepsBySet)
         assertEquals(45, state.restSeconds)
         assertEquals(false, state.audioCues)
     }

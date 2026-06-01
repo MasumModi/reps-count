@@ -39,7 +39,7 @@ class RepCountAppStateTest {
     fun multiSetWorkoutMovesThroughRestAndBuildsSummary() {
         val clock = TestClock(1_000L)
         val state = RepCountAppState(clock::now)
-        val config = WorkoutConfig(targetSets = 2)
+        val config = WorkoutConfig(targetRepsBySet = listOf(12, 10))
 
         state.startSingleWorkout(config)
         state.completeSet(8)
@@ -58,6 +58,7 @@ class RepCountAppStateTest {
         assertEquals(1_000L, completedWorkout?.startedAtMillis)
         assertEquals(4_000L, completedWorkout?.endedAtMillis)
         assertEquals(listOf(8, 9), completedWorkout?.setReps)
+        assertEquals(listOf(12, 10), completedWorkout?.config?.normalizedTargetRepsBySet)
     }
 
     @Test
@@ -145,8 +146,7 @@ class RepCountAppStateTest {
         state.startSingleWorkout(
             WorkoutConfig(
                 exerciseId = WorkoutExercise.PushUps.id,
-                targetReps = 8,
-                targetSets = 2,
+                targetRepsBySet = listOf(8, 6),
                 restSeconds = 45,
                 audioCues = false,
             ),
@@ -157,6 +157,7 @@ class RepCountAppStateTest {
 
         assertEquals(AppRoute.Rest, restored?.destination)
         assertEquals(WorkoutExercise.PushUps.id, restored?.workoutConfig?.exerciseId)
+        assertEquals(listOf(8, 6), restored?.workoutConfig?.normalizedTargetRepsBySet)
         assertEquals(2, restored?.workoutConfig?.targetSets)
         assertEquals(false, restored?.workoutConfig?.audioCues)
         assertEquals(1, restored?.activeSet)
@@ -167,7 +168,7 @@ class RepCountAppStateTest {
     fun saveableSnapshotRestoresSummaryAndAllowsInterruptedSaveRetry() {
         val state = RepCountAppState()
 
-        state.startSingleWorkout(WorkoutConfig(targetReps = 10))
+        state.startSingleWorkout(WorkoutConfig(targetRepsBySet = listOf(10)))
         state.completeSet(10)
         assertTrue(state.startSummarySave())
 
@@ -179,6 +180,34 @@ class RepCountAppStateTest {
         restored?.clearSummarySaveError()
         assertEquals(SummarySaveState.Idle, restored?.summarySaveState)
         assertEquals(true, restored?.startSummarySave())
+    }
+
+    @Test
+    fun saveableSnapshotRestoresLegacyUniformTargets() {
+        val snapshot = listOf<Any?>(
+            AppRoute.Rest.name,
+            WorkoutExercise.PushUps.id,
+            10,
+            3,
+            45,
+            false,
+            1_000L,
+            2,
+            "10,9",
+            "",
+            SummarySaveState.Idle.name,
+            -1L,
+            "",
+            true,
+            0,
+            "",
+        )
+
+        val restored = RepCountAppState.fromSaveableSnapshot(snapshot)
+
+        assertEquals(AppRoute.Rest, restored?.destination)
+        assertEquals(listOf(10, 10, 10), restored?.workoutConfig?.normalizedTargetRepsBySet)
+        assertEquals(listOf(10, 9), restored?.completedSetReps)
     }
 
     @Test

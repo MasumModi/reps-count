@@ -28,10 +28,9 @@ class LocalDataExporterTest {
                         exerciseId = WorkoutExercise.Squats.id,
                         startedAtMillis = 1_000L,
                         endedAtMillis = 61_000L,
-                        targetReps = 12,
-                        targetSets = 1,
+                        targetRepsBySet = listOf(12, 10),
                         restSeconds = 60,
-                        setReps = listOf(12),
+                        setReps = listOf(12, 9),
                         audioCues = true,
                         calories = 25,
                     ),
@@ -44,8 +43,7 @@ class LocalDataExporterTest {
                         exercises = listOf(
                             RoutineExerciseConfig(
                                 exerciseId = WorkoutExercise.PushUps.id,
-                                targetReps = 8,
-                                targetSets = 2,
+                                targetRepsBySet = listOf(12, 10, 8),
                                 restSeconds = 45,
                             ),
                         ),
@@ -59,9 +57,11 @@ class LocalDataExporterTest {
         assertTrue(export.contains("\"gender\": \"Female\""))
         assertTrue(export.contains("\"heightCentimeters\": 170"))
         assertTrue(export.contains("\"exerciseName\": \"Squats\""))
-        assertTrue(export.contains("\"setReps\": [12]"))
+        assertTrue(export.contains("\"targetRepsBySet\": [12, 10]"))
+        assertTrue(export.contains("\"setReps\": [12, 9]"))
         assertTrue(export.contains("\"estimatedCalories\": 25"))
         assertTrue(export.contains("\"name\": \"Morning \\\"A\\\"\""))
         assertTrue(export.contains("\"exerciseId\": \"push_ups\""))
+        assertTrue(export.contains("\"targetRepsBySet\": [12, 10, 8]"))
     }
 }

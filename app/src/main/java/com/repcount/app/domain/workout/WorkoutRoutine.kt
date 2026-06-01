@@ -9,19 +9,37 @@ data class WorkoutRoutine(
 
 data class RoutineExerciseConfig(
     val exerciseId: String,
-    val targetReps: Int,
-    val targetSets: Int,
+    val targetRepsBySet: List<Int>,
     val restSeconds: Int,
 ) {
+    constructor(
+        exerciseId: String,
+        targetReps: Int,
+        targetSets: Int,
+        restSeconds: Int,
+    ) : this(
+        exerciseId = exerciseId,
+        targetRepsBySet = WorkoutTargetRules.targetRepsFromUniformTarget(targetReps, targetSets),
+        restSeconds = restSeconds,
+    )
+
     val exercise: WorkoutExercise?
         get() = WorkoutExercise.fromId(exerciseId)
+
+    val normalizedTargetRepsBySet: List<Int>
+        get() = WorkoutTargetRules.normalizeTargetRepsBySet(targetRepsBySet)
+
+    val targetReps: Int
+        get() = normalizedTargetRepsBySet.first()
+
+    val targetSets: Int
+        get() = normalizedTargetRepsBySet.size
 
     fun toWorkoutConfig(audioCues: Boolean): WorkoutConfig? {
         val trackedExercise = WorkoutExercise.fromId(exerciseId) ?: return null
         return WorkoutConfig(
             exerciseId = trackedExercise.id,
-            targetReps = targetReps,
-            targetSets = targetSets,
+            targetRepsBySet = normalizedTargetRepsBySet,
             restSeconds = restSeconds,
             audioCues = audioCues,
         )
@@ -44,10 +62,6 @@ data class WorkoutRoutineValidationResult(
 }
 
 object WorkoutRoutineValidator {
-    private const val MinReps = 1
-    private const val MaxReps = 50
-    private const val MinSets = 1
-    private const val MaxSets = 10
     private const val MinRestSeconds = 15
     private const val MaxRestSeconds = 180
 
@@ -60,10 +74,10 @@ object WorkoutRoutineValidator {
                 if (exercise == null || !exercise.aiTrackingSupported) {
                     add(WorkoutRoutineValidationError.UnsupportedExercise)
                 }
-                if (config.targetReps !in MinReps..MaxReps) {
+                if (config.targetRepsBySet.any { it !in WorkoutTargetRules.MinReps..WorkoutTargetRules.MaxReps }) {
                     add(WorkoutRoutineValidationError.InvalidReps)
                 }
-                if (config.targetSets !in MinSets..MaxSets) {
+                if (config.targetRepsBySet.size !in WorkoutTargetRules.MinSets..WorkoutTargetRules.MaxSets) {
                     add(WorkoutRoutineValidationError.InvalidSets)
                 }
                 if (config.restSeconds !in MinRestSeconds..MaxRestSeconds) {

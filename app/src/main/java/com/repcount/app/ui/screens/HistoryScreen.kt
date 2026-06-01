@@ -193,7 +193,9 @@ private fun HistoryCard(session: WorkoutSession) {
             )
         } else {
             TelemetryBars(
-                values = session.setReps.map { it / session.targetReps.toFloat().coerceAtLeast(1f) },
+                values = session.setReps.mapIndexed { index, reps ->
+                    reps / session.targetRepsForSet(index + 1).toFloat().coerceAtLeast(1f)
+                },
                 activeIndex = session.setReps.indices.maxByOrNull { session.setReps[it] },
                 height = RepDimens.Dp34,
             )

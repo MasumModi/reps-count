@@ -127,8 +127,8 @@ fun SummaryScreen(
                         )
                     } else {
                         TelemetryBars(
-                            values = adjustedWorkout.setReps.map {
-                                it / adjustedWorkout.config.targetReps.toFloat().coerceAtLeast(1f)
+                            values = adjustedWorkout.setReps.mapIndexed { index, reps ->
+                                reps / adjustedWorkout.config.targetRepsForSet(index + 1).toFloat().coerceAtLeast(1f)
                             },
                             activeIndex = adjustedWorkout.setReps.indices.maxByOrNull { adjustedWorkout.setReps[it] },
                             height = RepDimens.Dp178,

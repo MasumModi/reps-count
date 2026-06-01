@@ -21,10 +21,10 @@ class WorkoutRepositoryTest {
         val dao = FakeWorkoutDao()
         val repository = WorkoutRepository(dao)
         val workout = CompletedWorkout(
-            config = WorkoutConfig(targetReps = 10, targetSets = 2, restSeconds = 45, audioCues = true),
+            config = WorkoutConfig(targetRepsBySet = listOf(10, 8), restSeconds = 45, audioCues = true),
             startedAtMillis = 1_000L,
             endedAtMillis = 181_000L,
-            setReps = listOf(10, 9),
+            setReps = listOf(10, 7),
         )
 
         val id = repository.saveWorkout(workout)
@@ -34,9 +34,10 @@ class WorkoutRepositoryTest {
         assertEquals(1, sessions.size)
         assertEquals(WorkoutExercise.Squats.id, sessions.first().exerciseId)
         assertEquals("Squats", sessions.first().exerciseName)
-        assertEquals(19, sessions.first().totalReps)
+        assertEquals(17, sessions.first().totalReps)
         assertEquals(180, sessions.first().durationSeconds)
-        assertEquals(listOf(10, 9), sessions.first().setReps)
+        assertEquals(listOf(10, 8), sessions.first().normalizedTargetRepsBySet)
+        assertEquals(listOf(10, 7), sessions.first().setReps)
     }
 
     @Test
@@ -75,8 +76,7 @@ class WorkoutRepositoryTest {
             exercises = listOf(
                 RoutineExerciseConfig(
                     exerciseId = WorkoutExercise.PushUps.id,
-                    targetReps = 8,
-                    targetSets = 2,
+                    targetRepsBySet = listOf(12, 10, 8),
                     restSeconds = 45,
                 ),
                 RoutineExerciseConfig(
@@ -96,6 +96,7 @@ class WorkoutRepositoryTest {
         assertEquals("Morning Set", routines.first().name)
         assertEquals(false, routines.first().audioCues)
         assertEquals(listOf(WorkoutExercise.PushUps.id, WorkoutExercise.Squats.id), routines.first().exercises.map { it.exerciseId })
+        assertEquals(listOf(12, 10, 8), routines.first().exercises.first().normalizedTargetRepsBySet)
     }
 
     @Test
@@ -237,7 +238,7 @@ class WorkoutRepositoryTest {
 
     private fun completedWorkout(): CompletedWorkout {
         return CompletedWorkout(
-            config = WorkoutConfig(targetReps = 10, targetSets = 1, restSeconds = 45),
+            config = WorkoutConfig(targetRepsBySet = listOf(10), restSeconds = 45),
             startedAtMillis = 1_000L,
             endedAtMillis = 61_000L,
             setReps = listOf(10),

@@ -15,8 +15,7 @@ import com.repcount.app.domain.workout.WorkoutRoutine
 @Stable
 internal class WorkoutSetupState(initialConfig: WorkoutConfig) {
     var mode by mutableStateOf(WorkoutSetupMode.QuickStart)
-    var targetReps by mutableIntStateOf(initialConfig.targetReps)
-    var targetSets by mutableIntStateOf(initialConfig.targetSets)
+    var targetRepsBySet by mutableStateOf(initialConfig.normalizedTargetRepsBySet)
     var restSeconds by mutableIntStateOf(initialConfig.restSeconds)
     var audioCues by mutableStateOf(initialConfig.audioCues)
     var selectedExercise by mutableStateOf(WorkoutExercise.fromId(initialConfig.exerciseId) ?: WorkoutExercise.Squats)
@@ -29,8 +28,7 @@ internal class WorkoutSetupState(initialConfig: WorkoutConfig) {
     val quickStartConfig: WorkoutConfig
         get() = WorkoutConfig(
             exerciseId = selectedExercise.id,
-            targetReps = targetReps,
-            targetSets = targetSets,
+            targetRepsBySet = targetRepsBySet,
             restSeconds = restSeconds,
             audioCues = audioCues,
         )

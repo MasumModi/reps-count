@@ -26,6 +26,7 @@ data class WorkoutSessionEntity(
     val endedAtMillis: Long,
     val targetReps: Int,
     val targetSets: Int,
+    val targetRepsBySetCsv: String,
     val restSeconds: Int,
     val setRepsCsv: String,
     val audioCues: Boolean,
@@ -59,6 +60,7 @@ data class RoutineExerciseEntity(
     val exerciseId: String,
     val targetReps: Int,
     val targetSets: Int,
+    val targetRepsBySetCsv: String,
     val restSeconds: Int,
 )
 
@@ -128,7 +130,7 @@ data class WorkoutDataDeleteResult(
 
 @Database(
     entities = [WorkoutSessionEntity::class, WorkoutRoutineEntity::class, RoutineExerciseEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 abstract class RepCountDatabase : RoomDatabase() {
@@ -147,6 +149,7 @@ abstract class RepCountDatabase : RoomDatabase() {
                 databaseName,
             )
                 .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_3_4)
                 .build()
         }
 
@@ -228,6 +231,42 @@ abstract class RepCountDatabase : RoomDatabase() {
                     """.trimIndent(),
                 )
                 db.execSQL("DROP TABLE `workout_sessions_legacy`")
+            }
+        }
+
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `workout_sessions` ADD COLUMN `targetRepsBySetCsv` TEXT NOT NULL DEFAULT ''")
+                db.execSQL(
+                    """
+                    UPDATE `workout_sessions`
+                    SET `targetRepsBySetCsv` = ${repeatedTargetRepsSqlExpression("`targetReps`", "`targetSets`")}
+                    """.trimIndent(),
+                )
+                db.execSQL("ALTER TABLE `routine_exercises` ADD COLUMN `targetRepsBySetCsv` TEXT NOT NULL DEFAULT ''")
+                db.execSQL(
+                    """
+                    UPDATE `routine_exercises`
+                    SET `targetRepsBySetCsv` = ${repeatedTargetRepsSqlExpression("`targetReps`", "`targetSets`")}
+                    """.trimIndent(),
+                )
+            }
+        }
+
+        private fun repeatedTargetRepsSqlExpression(
+            targetRepsColumn: String,
+            targetSetsColumn: String,
+        ): String {
+            val targetRepsText = "CAST($targetRepsColumn AS TEXT)"
+            return buildString {
+                append("CASE ")
+                append("WHEN $targetSetsColumn <= 0 THEN '' ")
+                for (setCount in 1..10) {
+                    val repeatedTargets = List(setCount) { targetRepsText }.joinToString(" || ',' || ")
+                    append("WHEN $targetSetsColumn = $setCount THEN $repeatedTargets ")
+                }
+                val maxTargets = List(10) { targetRepsText }.joinToString(" || ',' || ")
+                append("ELSE $maxTargets END")
             }
         }
     }

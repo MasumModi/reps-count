@@ -5,6 +5,7 @@ import com.repcount.app.domain.workout.RoutineExerciseConfig
 import com.repcount.app.domain.workout.WorkoutRoutine
 import com.repcount.app.domain.workout.WorkoutRoutineValidator
 import com.repcount.app.domain.workout.WorkoutSession
+import com.repcount.app.domain.workout.WorkoutTargetRules
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -55,6 +56,7 @@ fun CompletedWorkout.toEntity(): WorkoutSessionEntity {
         endedAtMillis = endedAtMillis,
         targetReps = config.targetReps,
         targetSets = config.targetSets,
+        targetRepsBySetCsv = config.normalizedTargetRepsBySet.encodeIntCsv(),
         restSeconds = config.restSeconds,
         setRepsCsv = setReps.joinToString(","),
         audioCues = config.audioCues,
@@ -68,8 +70,10 @@ fun WorkoutSessionEntity.toDomain(): WorkoutSession {
         exerciseId = exerciseId,
         startedAtMillis = startedAtMillis,
         endedAtMillis = endedAtMillis,
-        targetReps = targetReps,
-        targetSets = targetSets,
+        targetRepsBySet = targetRepsBySetCsv.decodeTargetRepsBySet(
+            legacyTargetReps = targetReps,
+            legacyTargetSets = targetSets,
+        ),
         restSeconds = restSeconds,
         setReps = setRepsCsv.split(",").mapNotNull { it.toIntOrNull() },
         audioCues = audioCues,
@@ -87,8 +91,10 @@ private fun WorkoutRoutineWithExercises.toDomain(): WorkoutRoutine {
             .map {
                 RoutineExerciseConfig(
                     exerciseId = it.exerciseId,
-                    targetReps = it.targetReps,
-                    targetSets = it.targetSets,
+                    targetRepsBySet = it.targetRepsBySetCsv.decodeTargetRepsBySet(
+                        legacyTargetReps = it.targetReps,
+                        legacyTargetSets = it.targetSets,
+                    ),
                     restSeconds = it.restSeconds,
                 )
             },
@@ -102,6 +108,30 @@ private fun RoutineExerciseConfig.toEntity(sortIndex: Int): RoutineExerciseEntit
         exerciseId = exerciseId,
         targetReps = targetReps,
         targetSets = targetSets,
+        targetRepsBySetCsv = normalizedTargetRepsBySet.encodeIntCsv(),
         restSeconds = restSeconds,
     )
+}
+
+private fun List<Int>.encodeIntCsv(): String {
+    return joinToString(",")
+}
+
+private fun String.decodeIntCsv(): List<Int> {
+    if (isBlank()) return emptyList()
+    return split(",").mapNotNull { it.toIntOrNull() }
+}
+
+private fun String.decodeTargetRepsBySet(
+    legacyTargetReps: Int,
+    legacyTargetSets: Int,
+): List<Int> {
+    val parsedTargets = decodeIntCsv()
+    val targets = parsedTargets.ifEmpty {
+        WorkoutTargetRules.targetRepsFromUniformTarget(
+            targetReps = legacyTargetReps,
+            targetSets = legacyTargetSets,
+        )
+    }
+    return WorkoutTargetRules.normalizeTargetRepsBySet(targets)
 }

@@ -48,8 +48,7 @@ class WorkoutWorkflowIntegrationTest {
         appState.startSingleWorkout(
             WorkoutConfig(
                 exerciseId = WorkoutExercise.PushUps.id,
-                targetReps = 8,
-                targetSets = 2,
+                targetRepsBySet = listOf(8, 6),
                 restSeconds = 45,
                 audioCues = false,
             ),
@@ -86,6 +85,7 @@ class WorkoutWorkflowIntegrationTest {
         assertEquals(SummarySaveState.Saved, appState.summarySaveState)
         assertEquals(1, visibleHistorySessions.size)
         assertEquals(WorkoutExercise.PushUps.id, visibleHistorySessions.single().exerciseId)
+        assertEquals(listOf(8, 6), visibleHistorySessions.single().normalizedTargetRepsBySet)
         assertEquals(15, visibleHistorySessions.single().totalReps)
         assertEquals(60, visibleHistorySessions.single().durationSeconds)
         assertEquals(false, visibleHistorySessions.single().audioCues)

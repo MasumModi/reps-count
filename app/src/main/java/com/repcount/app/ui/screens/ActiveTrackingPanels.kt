@@ -138,6 +138,7 @@ internal fun TrackingScrim() {
 internal fun ActiveTrackingHud(
     selectedExercise: WorkoutExercise,
     repCount: Int,
+    targetReps: Int,
     setIndex: Int,
     targetSets: Int,
     statusText: String,
@@ -161,7 +162,7 @@ internal fun ActiveTrackingHud(
             TrackingMetricPanel(
                 label = exerciseLabel(selectedExercise),
                 primary = repCount.toString(),
-                secondary = stringResource(R.string.label_reps),
+                secondary = stringResource(R.string.tracking_target_reps, targetReps),
                 accent = true,
             )
             TrackingMetricPanel(

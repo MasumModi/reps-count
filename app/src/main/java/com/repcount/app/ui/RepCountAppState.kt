@@ -15,6 +15,7 @@ import com.repcount.app.domain.workout.RoutineExerciseConfig
 import com.repcount.app.domain.workout.WorkoutConfig
 import com.repcount.app.domain.workout.WorkoutRoutine
 import com.repcount.app.domain.workout.WorkoutSession
+import com.repcount.app.domain.workout.WorkoutTargetRules
 
 enum class SummarySaveState {
     Idle,
@@ -271,7 +272,7 @@ internal class RepCountAppState(
         return listOf(
             destination.name,
             workoutConfig.exerciseId,
-            workoutConfig.targetReps,
+            workoutConfig.normalizedTargetRepsBySet.encodeIntList(),
             workoutConfig.targetSets,
             workoutConfig.restSeconds,
             workoutConfig.audioCues,
@@ -299,8 +300,11 @@ internal class RepCountAppState(
             val restoredState = RepCountAppState()
             val workoutConfig = WorkoutConfig(
                 exerciseId = values.stringAt(1, WorkoutConfig().exerciseId),
-                targetReps = values.intAt(2, WorkoutConfig().targetReps),
-                targetSets = values.intAt(3, WorkoutConfig().targetSets),
+                targetRepsBySet = values.targetRepsBySetAt(
+                    targetRepsBySetIndex = 2,
+                    legacyTargetRepsIndex = 2,
+                    legacyTargetSetsIndex = 3,
+                ),
                 restSeconds = values.intAt(4, WorkoutConfig().restSeconds),
                 audioCues = values.booleanAt(5, WorkoutConfig().audioCues),
             )
@@ -346,7 +350,7 @@ private fun CompletedWorkout?.encodeCompletedWorkout(): String {
     val workout = this ?: return ""
     return listOf(
         workout.config.exerciseId,
-        workout.config.targetReps,
+        workout.config.normalizedTargetRepsBySet.encodeIntList(),
         workout.config.targetSets,
         workout.config.restSeconds,
         workout.config.audioCues,
@@ -360,11 +364,14 @@ private fun String.decodeCompletedWorkout(): CompletedWorkout? {
     if (isBlank()) return null
     val parts = split("|")
     if (parts.size != 8) return null
+    val legacyTargetSets = parts[2].toIntOrNull() ?: return null
     return CompletedWorkout(
         config = WorkoutConfig(
             exerciseId = parts[0],
-            targetReps = parts[1].toIntOrNull() ?: return null,
-            targetSets = parts[2].toIntOrNull() ?: return null,
+            targetRepsBySet = parts[1].decodeTargetRepsBySet(
+                legacyTargetReps = parts[1].toIntOrNull() ?: WorkoutConfig().targetReps,
+                legacyTargetSets = legacyTargetSets,
+            ),
             restSeconds = parts[3].toIntOrNull() ?: return null,
             audioCues = parts[4].toBooleanStrictOrNull() ?: return null,
         ),
@@ -378,10 +385,10 @@ private fun List<RoutineExerciseConfig>.encodeRoutineExercises(): String {
     return joinToString(separator = ";") { exercise ->
         listOf(
             exercise.exerciseId,
-            exercise.targetReps,
+            exercise.normalizedTargetRepsBySet.encodeIntList(),
             exercise.targetSets,
             exercise.restSeconds,
-        ).joinToString(separator = ",")
+        ).joinToString(separator = RoutineExerciseFieldSeparator)
     }
 }
 
@@ -404,19 +411,40 @@ private fun decodeRoutine(
 private fun String.decodeRoutineExercises(): List<RoutineExerciseConfig> {
     if (isBlank()) return emptyList()
     return split(";").mapNotNull { encoded ->
-        val parts = encoded.split(",")
-        if (parts.size != 4) {
-            null
+        if (encoded.contains(RoutineExerciseFieldSeparator)) {
+            val parts = encoded.split(RoutineExerciseFieldSeparator)
+            if (parts.size != 4) {
+                null
+            } else {
+                val legacyTargetSets = parts[2].toIntOrNull() ?: return@mapNotNull null
+                RoutineExerciseConfig(
+                    exerciseId = parts[0],
+                    targetRepsBySet = parts[1].decodeTargetRepsBySet(
+                        legacyTargetReps = parts[1].toIntOrNull() ?: WorkoutConfig().targetReps,
+                        legacyTargetSets = legacyTargetSets,
+                    ),
+                    restSeconds = parts[3].toIntOrNull() ?: return@mapNotNull null,
+                )
+            }
         } else {
-            RoutineExerciseConfig(
-                exerciseId = parts[0],
-                targetReps = parts[1].toIntOrNull() ?: return@mapNotNull null,
-                targetSets = parts[2].toIntOrNull() ?: return@mapNotNull null,
-                restSeconds = parts[3].toIntOrNull() ?: return@mapNotNull null,
-            )
+            val parts = encoded.split(",")
+            if (parts.size != 4) {
+                null
+            } else {
+                RoutineExerciseConfig(
+                    exerciseId = parts[0],
+                    targetRepsBySet = parts[1].decodeTargetRepsBySet(
+                        legacyTargetReps = parts[1].toIntOrNull() ?: return@mapNotNull null,
+                        legacyTargetSets = parts[2].toIntOrNull() ?: return@mapNotNull null,
+                    ),
+                    restSeconds = parts[3].toIntOrNull() ?: return@mapNotNull null,
+                )
+            }
         }
     }
 }
+
+private const val RoutineExerciseFieldSeparator = "|"
 
 private fun SummarySaveState.recoverableSaveState(): SummarySaveState {
     return if (this == SummarySaveState.Saving) SummarySaveState.Failed else this
@@ -444,6 +472,34 @@ private fun List<Any?>.longAt(index: Int, default: Long): Long {
 
 private fun List<Any?>.booleanAt(index: Int, default: Boolean): Boolean {
     return getOrNull(index) as? Boolean ?: default
+}
+
+private fun List<Any?>.targetRepsBySetAt(
+    targetRepsBySetIndex: Int,
+    legacyTargetRepsIndex: Int,
+    legacyTargetSetsIndex: Int,
+): List<Int> {
+    return stringAt(targetRepsBySetIndex, "").decodeTargetRepsBySet(
+        legacyTargetReps = intAt(legacyTargetRepsIndex, WorkoutConfig().targetReps),
+        legacyTargetSets = intAt(legacyTargetSetsIndex, WorkoutConfig().targetSets),
+    )
+}
+
+private fun String.decodeTargetRepsBySet(
+    legacyTargetReps: Int,
+    legacyTargetSets: Int,
+): List<Int> {
+    val parsedTargets = decodeIntList()
+    val shouldUseParsedTargets = parsedTargets.isNotEmpty() && (contains(",") || legacyTargetSets <= 1)
+    val targetRepsBySet = if (shouldUseParsedTargets) {
+        parsedTargets
+    } else {
+        WorkoutTargetRules.targetRepsFromUniformTarget(
+            targetReps = legacyTargetReps,
+            targetSets = legacyTargetSets,
+        )
+    }
+    return WorkoutTargetRules.normalizeTargetRepsBySet(targetRepsBySet)
 }
 
 internal data class RepCountAppContentState(

@@ -33,6 +33,7 @@ class RepCountDatabaseMigrationTest {
 
             assertEquals(listOf(2L, 1L), sessions.map { it.id })
             assertEquals(WorkoutExercise.PushUps.id, sessions.first { it.id == 1L }.exerciseId)
+            assertEquals(listOf(12), sessions.first { it.id == 1L }.normalizedTargetRepsBySet)
             assertEquals("Burpees", sessions.first { it.id == 2L }.exerciseId)
             assertNull(sessions.first { it.id == 2L }.exercise)
             assertEquals(emptyList<WorkoutRoutineWithExercises>(), runBlocking { database.workoutDao().observeRoutines().first() })
@@ -51,10 +52,15 @@ class RepCountDatabaseMigrationTest {
             val routines = runBlocking { database.workoutDao().observeRoutines().first() }
 
             assertEquals(WorkoutExercise.Squats.id, sessions.single().exerciseId)
+            assertEquals(listOf(12), sessions.single().normalizedTargetRepsBySet)
             assertEquals("Starter", routines.single().routine.name)
             assertEquals(
                 listOf(WorkoutExercise.Squats.id, WorkoutExercise.PushUps.id),
                 routines.single().exercises.sortedBy { it.sortIndex }.map { it.exerciseId },
+            )
+            assertEquals(
+                listOf(listOf(12, 12), listOf(10)),
+                routines.single().exercises.sortedBy { it.sortIndex }.map { it.toDomainTargets() },
             )
         } finally {
             database.close()
@@ -185,3 +191,14 @@ class RepCountDatabaseMigrationTest {
         const val TestDatabaseName = "repcount-migration-test.db"
     }
 }
+
+private fun RoutineExerciseEntity.toDomainTargets(): List<Int> {
+    return toDomainForMigrationTest().normalizedTargetRepsBySet
+}
+
+private fun RoutineExerciseEntity.toDomainForMigrationTest() =
+    com.repcount.app.domain.workout.RoutineExerciseConfig(
+        exerciseId = exerciseId,
+        targetRepsBySet = targetRepsBySetCsv.split(",").mapNotNull { it.toIntOrNull() },
+        restSeconds = restSeconds,
+    )

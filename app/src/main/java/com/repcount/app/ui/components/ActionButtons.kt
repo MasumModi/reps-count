@@ -83,18 +83,27 @@ fun IconTileButton(
     modifier: Modifier = Modifier,
     danger: Boolean = false,
     selected: Boolean = false,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     IconButton(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier
             .size(RepDimens.Dp64)
             .clip(RoundedCornerShape(RepDimens.Dp12))
-            .background(if (selected) RepColors.Volt else RepColors.SurfaceLow.copy(alpha = 0.82f))
+            .background(
+                when {
+                    !enabled -> RepColors.SurfaceHigh.copy(alpha = 0.5f)
+                    selected -> RepColors.Volt
+                    else -> RepColors.SurfaceLow.copy(alpha = 0.82f)
+                },
+            )
             .border(
                 BorderStroke(
                     RepDimens.Dp1,
                     when {
+                        !enabled -> RepColors.Outline.copy(alpha = 0.35f)
                         danger -> RepColors.Error.copy(alpha = 0.65f)
                         selected -> RepColors.Volt
                         else -> RepColors.Outline.copy(alpha = 0.6f)
@@ -107,6 +116,7 @@ fun IconTileButton(
             icon,
             contentDescription = contentDescription,
             tint = when {
+                !enabled -> RepColors.OnVariant.copy(alpha = 0.45f)
                 selected -> Color.Black
                 danger -> RepColors.Error
                 else -> RepColors.OnSurface

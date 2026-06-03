@@ -122,6 +122,7 @@ class ExerciseCatalogTest {
         assertEquals(
             listOf(
                 WorkoutExercise.TricepsDips,
+                WorkoutExercise.BicepCurls,
                 WorkoutExercise.DiamondPushUps,
                 WorkoutExercise.PlankUpDowns,
             ),

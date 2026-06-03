@@ -72,6 +72,7 @@ fun ActiveTrackingScreen(
     val go = stringResource(R.string.tracking_go)
     val holdStill = stringResource(R.string.tracking_hold_still)
     val stepBackIntoFrame = stringResource(R.string.tracking_step_back_into_frame)
+    val keepHandsInFrame = stringResource(R.string.tracking_keep_hands_in_frame)
     val poseTrackerUnavailable = stringResource(R.string.tracking_pose_tracker_unavailable)
     val frontCameraActive = stringResource(R.string.tracking_front_camera_active)
     val backCameraFallback = stringResource(R.string.tracking_back_camera_fallback)
@@ -131,7 +132,7 @@ fun ActiveTrackingScreen(
             RepCounterOutput(
                 repCount = 0,
                 phase = RepPhase.WAITING_FOR_BODY,
-                cue = TrackingCue.FullBodyInFrame,
+                cue = missingTrackingCue(selectedExercise),
                 completedRep = false,
                 averageKneeAngle = null,
                 depthPercent = null,
@@ -250,12 +251,13 @@ fun ActiveTrackingScreen(
         metrics = nextMetrics
         if (setFinished) return
 
+        val nextMetricsVisible = nextMetrics.isVisibleForTracking(selectedExercise)
         if (trackingPaused) {
             output = counter.process(nextMetrics)
             return
         }
 
-        if (!nextMetrics.visible) {
+        if (!nextMetricsVisible) {
             if (readiness == TrackingReadiness.CountingDown) {
                 tts.stop()
             }
@@ -269,7 +271,12 @@ fun ActiveTrackingScreen(
                 readiness = TrackingReadiness.WaitingForBody
                 countdownSeconds = 3
             }
-            output = output.copy(cue = if (countdownCompleted) TrackingCue.StepBackIntoFrame else TrackingCue.FullBodyInFrame)
+            val frameCue = if (countdownCompleted) {
+                reacquireTrackingCue(selectedExercise)
+            } else {
+                missingTrackingCue(selectedExercise)
+            }
+            output = output.copy(cue = frameCue)
             val nowMillis = SystemClock.elapsedRealtime()
             if (
                 currentAudioCues &&
@@ -277,7 +284,12 @@ fun ActiveTrackingScreen(
                 nowMillis - lastFrameCueAtMillis >= FRAME_REACQUIRE_CUE_INTERVAL_MILLIS
             ) {
                 lastFrameCueAtMillis = nowMillis
-                tts.speak(stepBackIntoFrame, TextToSpeech.QUEUE_FLUSH, null, "step-back-into-frame-$nowMillis")
+                val frameCueText = if (frameCue == TrackingCue.KeepHandsInFrame) {
+                    keepHandsInFrame
+                } else {
+                    stepBackIntoFrame
+                }
+                tts.speak(frameCueText, TextToSpeech.QUEUE_FLUSH, null, "step-back-into-frame-$nowMillis")
             }
             return
         }
@@ -320,9 +332,11 @@ fun ActiveTrackingScreen(
         paused = trackingPaused,
         hasPendingSetCompletion = pendingSetCompletionReps != null,
         countdownCompleted = countdownCompleted,
-        metricsVisible = metrics.visible,
+        metricsVisible = metrics.isVisibleForTracking(selectedExercise),
         readiness = readiness,
         outputCue = output.cue,
+        missingTrackingCue = missingTrackingCue(selectedExercise),
+        reacquireTrackingCue = reacquireTrackingCue(selectedExercise),
     )
     val statusText = when {
         statusCue != null -> statusCue.label()

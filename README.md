@@ -51,6 +51,7 @@ The current catalog is defined in `app/src/main/java/com/repcount/app/domain/wor
 | Shoulders | Shoulder Taps | `shoulder_taps` | Available |
 | Shoulders | Wall Shoulder Taps | `wall_shoulder_taps` | Available |
 | Arms | Triceps Dips | `triceps_dips` | Available |
+| Arms | Bicep Curls | `bicep_curls` | Available |
 | Arms | Diamond Push-ups | `diamond_push_ups` | Available |
 | Arms | Plank Up-Downs | `plank_up_downs` | Available |
 | Core | Sit-ups | `sit_ups` | Available |
@@ -77,6 +78,7 @@ Registered counters currently exist for:
 - Pike Push-ups through `PikePushUpRepCounter`
 - Wall Shoulder Taps through `WallShoulderTapRepCounter`
 - Triceps Dips through `TricepsDipRepCounter`
+- Bicep Curls through `BicepCurlRepCounter`
 - Diamond Push-ups through `DiamondPushUpRepCounter`
 - Plank Up-Downs through `PlankUpDownRepCounter`
 - Sit-ups through `SitUpRepCounter`

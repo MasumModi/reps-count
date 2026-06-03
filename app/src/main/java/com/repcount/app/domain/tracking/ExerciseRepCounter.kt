@@ -13,6 +13,7 @@ enum class RepPhase {
 enum class TrackingCue {
     Paused,
     FullBodyInFrame,
+    KeepHandsInFrame,
     Ready,
     GoodRep,
     SetComplete,
@@ -27,6 +28,8 @@ enum class TrackingCue {
     KeepChestUp,
     PressUp,
     LowerDown,
+    CurlUp,
+    LowerWithControl,
     LieDownToStart,
     SitUp,
     LiftUp,
@@ -68,6 +71,7 @@ fun createExerciseRepCounter(
     }
     return when (workoutExercise) {
         WorkoutExercise.BackExtensions -> BackExtensionRepCounter(targetReps = targetReps)
+        WorkoutExercise.BicepCurls -> BicepCurlRepCounter(targetReps = targetReps)
         WorkoutExercise.Crunches -> CrunchRepCounter(targetReps = targetReps)
         WorkoutExercise.DiamondPushUps -> DiamondPushUpRepCounter(targetReps = targetReps)
         WorkoutExercise.InclinePushUps -> InclinePushUpRepCounter(targetReps = targetReps)

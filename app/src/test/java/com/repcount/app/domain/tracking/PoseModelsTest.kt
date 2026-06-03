@@ -128,6 +128,28 @@ class PoseModelsTest {
     }
 
     @Test
+    fun upperBodyMetricsIncludeBicepCurlSignalsWithoutFullBodyVisibility() {
+        val pose = fullBodyPose(
+            leftHip = null,
+            rightHip = null,
+            leftKnee = null,
+            rightKnee = null,
+            leftAnkle = null,
+            rightAnkle = null,
+            leftShoulder = point(400f, 100f),
+            leftElbow = point(400f, 200f),
+            leftWrist = point(400f, 300f),
+        )
+
+        val metrics = pose.toMetrics()
+
+        assertFalse(metrics.visible)
+        assertEquals(180f, metrics.leftElbowAngle ?: 0f, 0.01f)
+        assertEquals(-1f, metrics.leftWristAboveElbowRatio ?: 0f, 0.01f)
+        assertEquals(0.9f, metrics.confidence, 0.01f)
+    }
+
+    @Test
     fun visibleMetricsIncludeOppositeShoulderTapDistancesWhenWristsAreInFrame() {
         val pose = fullBodyPose(
             leftShoulder = point(400f, 120f),

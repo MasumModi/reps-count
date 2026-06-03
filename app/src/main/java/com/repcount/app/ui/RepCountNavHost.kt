@@ -15,6 +15,7 @@ import com.repcount.app.ui.screens.HistoryScreen
 import com.repcount.app.ui.screens.HomeScreen
 import com.repcount.app.ui.screens.OnboardingScreen
 import com.repcount.app.ui.screens.PersonalSetupScreen
+import com.repcount.app.ui.screens.ProgramDetailScreen
 import com.repcount.app.ui.screens.ProfileScreen
 import com.repcount.app.ui.screens.RestTimerScreen
 import com.repcount.app.ui.screens.SummaryScreen
@@ -39,8 +40,19 @@ internal fun RepCountNavHost(
         )
         AppRoute.Home -> HomeScreen(
             sessions = contentState.home.sessions,
+            programs = contentState.home.programs,
             onStartWorkout = appState::goWorkoutSetup,
+            onProgramSelected = appState::goProgramDetail,
             onHistory = appState::goHistory,
+            onProfile = appState::goProfile,
+        )
+        AppRoute.ProgramDetail -> ProgramDetailScreen(
+            program = contentState.programDetail.program,
+            onStartRoutine = appState::startRoutine,
+            onBack = appState::goHome,
+            onHome = appState::goHome,
+            onHistory = appState::goHistory,
+            onWorkout = appState::goWorkoutSetup,
             onProfile = appState::goProfile,
         )
         AppRoute.Setup -> WorkoutSetupScreen(

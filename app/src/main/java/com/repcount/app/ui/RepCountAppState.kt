@@ -13,6 +13,9 @@ import com.repcount.app.domain.profile.PersonalProfile
 import com.repcount.app.domain.workout.CompletedWorkout
 import com.repcount.app.domain.workout.RoutineExerciseConfig
 import com.repcount.app.domain.workout.WorkoutConfig
+import com.repcount.app.domain.workout.WorkoutProgram
+import com.repcount.app.domain.workout.WorkoutProgramCatalog
+import com.repcount.app.domain.workout.WorkoutProgramId
 import com.repcount.app.domain.workout.WorkoutRoutine
 import com.repcount.app.domain.workout.WorkoutSession
 import com.repcount.app.domain.workout.WorkoutTargetRules
@@ -59,6 +62,9 @@ internal class RepCountAppState(
     var activeRoutineExerciseIndex by mutableIntStateOf(0)
         private set
 
+    var selectedProgramId by mutableStateOf<WorkoutProgramId?>(null)
+        private set
+
     var summarySaveState by mutableStateOf(SummarySaveState.Idle)
         private set
 
@@ -76,7 +82,13 @@ internal class RepCountAppState(
     ): RepCountAppContentState {
         return RepCountAppContentState(
             startup = StartupFlowState(firstRunComplete = firstRunComplete),
-            home = HomeFlowState(sessions = sessions),
+            home = HomeFlowState(
+                sessions = sessions,
+                programs = WorkoutProgramCatalog.programs,
+            ),
+            programDetail = ProgramDetailFlowState(
+                program = selectedProgramId?.let(WorkoutProgramCatalog::programForId),
+            ),
             workoutSetup = WorkoutSetupFlowState(
                 initialConfig = workoutConfig,
                 routines = routines,
@@ -121,28 +133,39 @@ internal class RepCountAppState(
     }
 
     fun goHome() {
+        selectedProgramId = null
         destination = AppRoute.Home
     }
 
     fun goHistory() {
+        selectedProgramId = null
         destination = AppRoute.History
     }
 
     fun goProfile() {
+        selectedProgramId = null
         destination = AppRoute.Profile
     }
 
     fun goEditProfile() {
+        selectedProgramId = null
         destination = AppRoute.EditProfile
     }
 
+    fun goProgramDetail(programId: WorkoutProgramId) {
+        selectedProgramId = programId
+        destination = AppRoute.ProgramDetail
+    }
+
     fun goWorkoutSetup() {
+        selectedProgramId = null
         activeRoutine = null
         activeRoutineExerciseIndex = 0
         destination = AppRoute.Setup
     }
 
     fun startSingleWorkout(config: WorkoutConfig) {
+        selectedProgramId = null
         activeRoutine = null
         activeRoutineExerciseIndex = 0
         beginWorkout(config)
@@ -150,6 +173,7 @@ internal class RepCountAppState(
 
     fun startRoutine(routine: WorkoutRoutine) {
         val firstConfig = routine.exercises.firstOrNull()?.toWorkoutConfig(audioCues = routine.audioCues) ?: return
+        selectedProgramId = null
         activeRoutine = routine
         activeRoutineExerciseIndex = 0
         beginWorkout(firstConfig)
@@ -286,6 +310,7 @@ internal class RepCountAppState(
             activeRoutine?.audioCues ?: true,
             activeRoutineExerciseIndex,
             activeRoutine?.exercises.orEmpty().encodeRoutineExercises(),
+            selectedProgramId?.name.orEmpty(),
         )
     }
 
@@ -324,6 +349,7 @@ internal class RepCountAppState(
             restoredState.summarySaveState = values.stringAt(10, SummarySaveState.Idle.name).toSummarySaveState()
             restoredState.activeRoutine = activeRoutine
             restoredState.activeRoutineExerciseIndex = values.intAt(14, 0).coerceAtLeast(0)
+            restoredState.selectedProgramId = values.stringAt(16, "").toWorkoutProgramIdOrNull()
             return restoredState
         }
 
@@ -454,6 +480,10 @@ private fun String.toDestination(): AppRoute {
     return AppRoute.entries.firstOrNull { it.name == this } ?: AppRoute.Loading
 }
 
+private fun String.toWorkoutProgramIdOrNull(): WorkoutProgramId? {
+    return WorkoutProgramId.entries.firstOrNull { it.name == this }
+}
+
 private fun String.toSummarySaveState(): SummarySaveState {
     return SummarySaveState.entries.firstOrNull { it.name == this } ?: SummarySaveState.Idle
 }
@@ -505,6 +535,7 @@ private fun String.decodeTargetRepsBySet(
 internal data class RepCountAppContentState(
     val startup: StartupFlowState,
     val home: HomeFlowState,
+    val programDetail: ProgramDetailFlowState,
     val workoutSetup: WorkoutSetupFlowState,
     val tracking: TrackingFlowState,
     val rest: RestFlowState,
@@ -519,6 +550,11 @@ internal data class StartupFlowState(
 
 internal data class HomeFlowState(
     val sessions: List<WorkoutSession>,
+    val programs: List<WorkoutProgram>,
+)
+
+internal data class ProgramDetailFlowState(
+    val program: WorkoutProgram?,
 )
 
 internal data class WorkoutSetupFlowState(

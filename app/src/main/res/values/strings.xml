@@ -48,9 +48,9 @@
     <string name="onboarding_status_on_device_ai">On-Device AI</string>
 
     <string name="home_programs">Programs</string>
-    <string name="home_recent_logs">Recent Logs</string>
-    <string name="home_no_logs_title">No logs yet</string>
-    <string name="home_no_logs_body">Your squat sessions will appear here after the first tracked workout.</string>
+    <string name="home_exercise_totals">Exercise Totals</string>
+    <string name="home_no_totals_title">No exercise totals yet</string>
+    <string name="home_no_totals_body">Track a workout to build accumulated reps by exercise.</string>
     <plurals name="home_day_streak">
         <item quantity="one">%1$d Day Streak</item>
         <item quantity="other">%1$d Day Streak</item>
@@ -61,13 +61,48 @@
         <item quantity="one">%1$d clean rep logged today.</item>
         <item quantity="other">%1$d clean reps logged today.</item>
     </plurals>
-    <string name="home_session_duration_date">%1$s - %2$s</string>
-    <string name="home_program_strength">Strength</string>
-    <string name="home_program_hypertrophy">Hypertrophy</string>
-    <string name="home_program_hiit">HIIT</string>
-    <string name="home_program_conditioning">Conditioning</string>
-    <string name="home_program_mobility">Mobility</string>
-    <string name="home_program_recovery">Recovery</string>
+    <plurals name="home_total_workouts">
+        <item quantity="one">%1$d workout</item>
+        <item quantity="other">%1$d workouts</item>
+    </plurals>
+    <string name="program_strength_hypertrophy_title">Strength &amp; Hypertrophy</string>
+    <string name="program_strength_hypertrophy_subtitle">Build muscle and force</string>
+    <string name="program_strength_hypertrophy_description">Progressive rep targets for lower body, push strength, and arm volume.</string>
+    <string name="program_conditioning_health_title">Conditioning &amp; Health</string>
+    <string name="program_conditioning_health_subtitle">Build daily capacity</string>
+    <string name="program_conditioning_health_description">Higher-rep routines that combine full-body, core, and low-equipment work.</string>
+    <string name="program_recovery_mobility_title">Recovery &amp; Mobility</string>
+    <string name="program_recovery_mobility_subtitle">Controlled reset work</string>
+    <string name="program_recovery_mobility_description">Lower-intensity control routines using trackable reps for recovery days.</string>
+    <string name="program_templates">Routine Templates</string>
+    <string name="program_ai_tracked">AI tracked</string>
+    <string name="program_all_ai_tracked">All routines use AI-supported exercises.</string>
+    <string name="program_unavailable_title">Program unavailable</string>
+    <string name="program_unavailable_body">Choose a program from Home to start a routine template.</string>
+    <string name="program_template_summary">%1$d exercises - %2$d sets</string>
+    <string name="program_card_meta">%1$s - %2$s</string>
+    <plurals name="program_template_count">
+        <item quantity="one">%1$d template</item>
+        <item quantity="other">%1$d templates</item>
+    </plurals>
+    <string name="program_template_lower_body_strength_title">Lower Body Strength</string>
+    <string name="program_template_lower_body_strength_body">Squats, lunges, and split squats with heavier rest windows.</string>
+    <string name="program_template_push_strength_title">Push Strength</string>
+    <string name="program_template_push_strength_body">Push-up variations and pike pressing for chest and shoulders.</string>
+    <string name="program_template_arms_builder_title">Arms Builder</string>
+    <string name="program_template_arms_builder_body">Dips, curls, and diamond push-ups for focused arm volume.</string>
+    <string name="program_template_full_body_conditioning_title">Full Body Conditioning</string>
+    <string name="program_template_full_body_conditioning_body">Bodyweight legs, push-ups, mountain climbers, and plank up-downs.</string>
+    <string name="program_template_core_conditioning_title">Core Conditioning</string>
+    <string name="program_template_core_conditioning_body">Crunches, leg raises, and mountain climbers for trunk endurance.</string>
+    <string name="program_template_low_equipment_conditioning_title">Low Equipment Conditioning</string>
+    <string name="program_template_low_equipment_conditioning_body">Lunges, incline push-ups, and shoulder taps with short rests.</string>
+    <string name="program_template_back_core_reset_title">Back &amp; Core Reset</string>
+    <string name="program_template_back_core_reset_body">Controlled posterior-chain and core reps for reset days.</string>
+    <string name="program_template_shoulder_control_title">Shoulder Control</string>
+    <string name="program_template_shoulder_control_body">Wall taps, shoulder taps, and incline push-ups with steady pacing.</string>
+    <string name="program_template_low_impact_core_title">Low Impact Core</string>
+    <string name="program_template_low_impact_core_body">Crunches, leg raises, and superman raises at recovery intensity.</string>
     <string name="label_reps">reps</string>
 
     <string name="history_filter_week">Week</string>
@@ -252,6 +287,7 @@
     <string name="exercise_shoulder_taps">Shoulder Taps</string>
     <string name="exercise_wall_shoulder_taps">Wall Shoulder Taps</string>
     <string name="exercise_triceps_dips">Triceps Dips</string>
+    <string name="exercise_bicep_curls">Bicep Curls</string>
     <string name="exercise_diamond_pushups">Diamond Push-ups</string>
     <string name="exercise_plank_up_downs">Plank Up-Downs</string>
     <string name="exercise_situps">Sit-ups</string>
@@ -272,6 +308,7 @@
     <string name="workout_rest_seconds">%1$ds</string>
 
     <string name="tracking_full_body_in_frame">Full body in frame</string>
+    <string name="tracking_keep_hands_in_frame">Keep hands in frame</string>
     <string name="tracking_three">Three</string>
     <string name="tracking_two">Two</string>
     <string name="tracking_one">One</string>
@@ -288,6 +325,8 @@
     <string name="tracking_keep_chest_up">Keep chest up</string>
     <string name="tracking_press_up">Press up</string>
     <string name="tracking_lower_down">Lower down</string>
+    <string name="tracking_curl_up">Curl up</string>
+    <string name="tracking_lower_with_control">Lower with control</string>
     <string name="tracking_lie_down_to_start">Lie down to start</string>
     <string name="tracking_sit_up">Sit up</string>
     <string name="tracking_lift_up">Lift up</string>

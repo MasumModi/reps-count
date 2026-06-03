@@ -4,6 +4,8 @@ import com.repcount.app.domain.profile.PersonalProfile
 import com.repcount.app.domain.workout.RoutineExerciseConfig
 import com.repcount.app.domain.workout.WorkoutConfig
 import com.repcount.app.domain.workout.WorkoutExercise
+import com.repcount.app.domain.workout.WorkoutProgramCatalog
+import com.repcount.app.domain.workout.WorkoutProgramId
 import com.repcount.app.domain.workout.WorkoutRoutine
 import com.repcount.app.domain.workout.WorkoutSession
 import org.junit.Assert.assertEquals
@@ -114,6 +116,37 @@ class RepCountAppStateTest {
         assertEquals(AppRoute.Home, state.destination)
         assertNull(state.activeRoutine)
         assertEquals(0, state.activeRoutineExerciseIndex)
+    }
+
+    @Test
+    fun programDetailSelectionIsExposedThroughContentState() {
+        val state = RepCountAppState()
+
+        state.goProgramDetail(WorkoutProgramId.ConditioningHealth)
+        val contentState = state.contentState(
+            firstRunComplete = true,
+            personalProfile = PersonalProfile(),
+            sessions = emptyList(),
+            routines = emptyList(),
+        )
+
+        assertEquals(AppRoute.ProgramDetail, state.destination)
+        assertEquals(
+            WorkoutProgramCatalog.programForId(WorkoutProgramId.ConditioningHealth),
+            contentState.programDetail.program,
+        )
+    }
+
+    @Test
+    fun saveableSnapshotRestoresSelectedProgramDetail() {
+        val state = RepCountAppState()
+
+        state.goProgramDetail(WorkoutProgramId.RecoveryMobility)
+
+        val restored = RepCountAppState.fromSaveableSnapshot(state.toSaveableSnapshot())
+
+        assertEquals(AppRoute.ProgramDetail, restored?.destination)
+        assertEquals(WorkoutProgramId.RecoveryMobility, restored?.selectedProgramId)
     }
 
     @Test
@@ -282,6 +315,7 @@ class RepCountAppStateTest {
 
         assertEquals(true, contentState.startup.firstRunComplete)
         assertEquals(listOf(session), contentState.home.sessions)
+        assertEquals(WorkoutProgramCatalog.programs, contentState.home.programs)
         assertEquals(listOf(routine), contentState.workoutSetup.routines)
         assertEquals(WorkoutExercise.Squats.id, contentState.tracking.config.exerciseId)
         assertEquals(1, contentState.rest.completedSetIndex)

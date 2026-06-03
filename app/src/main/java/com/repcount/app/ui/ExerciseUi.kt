@@ -52,6 +52,7 @@ fun exerciseLabel(exercise: WorkoutExercise?): String {
         WorkoutExercise.ShoulderTaps -> stringResource(R.string.exercise_shoulder_taps)
         WorkoutExercise.WallShoulderTaps -> stringResource(R.string.exercise_wall_shoulder_taps)
         WorkoutExercise.TricepsDips -> stringResource(R.string.exercise_triceps_dips)
+        WorkoutExercise.BicepCurls -> stringResource(R.string.exercise_bicep_curls)
         WorkoutExercise.DiamondPushUps -> stringResource(R.string.exercise_diamond_pushups)
         WorkoutExercise.PlankUpDowns -> stringResource(R.string.exercise_plank_up_downs)
         WorkoutExercise.SitUps -> stringResource(R.string.exercise_situps)

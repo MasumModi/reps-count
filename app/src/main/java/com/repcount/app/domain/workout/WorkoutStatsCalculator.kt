@@ -20,6 +20,25 @@ object WorkoutStatsCalculator {
         )
     }
 
+    fun exerciseRepTotals(sessions: List<WorkoutSession>): List<ExerciseRepTotal> {
+        return sessions
+            .filter { it.totalReps > 0 }
+            .groupBy { it.exerciseId }
+            .map { (exerciseId, exerciseSessions) ->
+                ExerciseRepTotal(
+                    exerciseId = exerciseId,
+                    totalReps = exerciseSessions.sumOf { it.totalReps },
+                    workoutCount = exerciseSessions.size,
+                    lastPerformedAtMillis = exerciseSessions.maxOf { it.startedAtMillis },
+                )
+            }
+            .sortedWith(
+                compareByDescending<ExerciseRepTotal> { it.totalReps }
+                    .thenByDescending { it.lastPerformedAtMillis }
+                    .thenBy { it.exerciseId },
+            )
+    }
+
     private fun calculateStreak(activeDays: Set<Long>, todayStart: Long): Int {
         var streak = 0
         var cursor = todayStart

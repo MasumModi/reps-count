@@ -5,6 +5,7 @@ internal enum class AppRoute {
     Onboarding,
     PersonalSetup,
     Home,
+    ProgramDetail,
     Setup,
     Tracking,
     Rest,

@@ -277,7 +277,7 @@ private fun AngleStrip(metrics: PoseMetrics, paused: Boolean, exercise: WorkoutE
                 Label(if (paused) stringResource(R.string.tracking_mode) else stringResource(R.string.tracking_confidence))
                 Text(
                     if (paused) stringResource(R.string.tracking_paused_caps) else stringResource(R.string.profile_percent, (metrics.confidence * 100).toInt()),
-                    color = if (metrics.visible) RepColors.Volt else RepColors.OnVariant,
+                    color = if (metrics.isVisibleForTracking(exercise)) RepColors.Volt else RepColors.OnVariant,
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
@@ -290,6 +290,7 @@ internal fun TrackingCue.label(): String {
     return when (this) {
         TrackingCue.Paused -> stringResource(R.string.tracking_paused)
         TrackingCue.FullBodyInFrame -> stringResource(R.string.tracking_full_body_in_frame)
+        TrackingCue.KeepHandsInFrame -> stringResource(R.string.tracking_keep_hands_in_frame)
         TrackingCue.Ready -> stringResource(R.string.tracking_ready)
         TrackingCue.GoodRep -> stringResource(R.string.tracking_good_rep)
         TrackingCue.SetComplete -> stringResource(R.string.tracking_set_complete)
@@ -304,6 +305,8 @@ internal fun TrackingCue.label(): String {
         TrackingCue.KeepChestUp -> stringResource(R.string.tracking_keep_chest_up)
         TrackingCue.PressUp -> stringResource(R.string.tracking_press_up)
         TrackingCue.LowerDown -> stringResource(R.string.tracking_lower_down)
+        TrackingCue.CurlUp -> stringResource(R.string.tracking_curl_up)
+        TrackingCue.LowerWithControl -> stringResource(R.string.tracking_lower_with_control)
         TrackingCue.LieDownToStart -> stringResource(R.string.tracking_lie_down_to_start)
         TrackingCue.SitUp -> stringResource(R.string.tracking_sit_up)
         TrackingCue.LiftUp -> stringResource(R.string.tracking_lift_up)
@@ -344,6 +347,7 @@ private fun PoseMetrics.depthLabel(exercise: WorkoutExercise): String {
         WorkoutExercise.PullUps,
         WorkoutExercise.PlankUpDowns,
         WorkoutExercise.TricepsDips,
+        WorkoutExercise.BicepCurls,
         -> {
             val elbowAngle = averageElbowAngle
             when {

@@ -48,10 +48,6 @@ data class BodyPose(
         minConfidence: Float = 0.35f,
         frameMarginRatio: Float = DEFAULT_FRAME_MARGIN_RATIO,
     ): PoseMetrics {
-        fun invisibleMetrics(): PoseMetrics {
-            return PoseMetrics(averageKneeAngle = null, visible = false, confidence = 0f)
-        }
-
         fun PosePoint?.trackable(): PosePoint? {
             return this?.takeIf {
                 it.confidence >= minConfidence &&
@@ -76,6 +72,37 @@ data class BodyPose(
         val hipCenter = midpointOrSingle(leftHipPoint, rightHipPoint)
         val kneeCenter = midpointOrSingle(leftKneePoint, rightKneePoint)
         val ankleCenter = midpointOrSingle(leftAnklePoint, rightAnklePoint)
+        val leftElbowAngle = jointAngle(leftShoulderPoint, leftElbowPoint, leftWristPoint)
+        val rightElbowAngle = jointAngle(rightShoulderPoint, rightElbowPoint, rightWristPoint)
+        val elbowAngles = listOfNotNull(leftElbowAngle, rightElbowAngle)
+        val leftWristAboveElbowRatio = wristAboveElbowRatio(leftShoulderPoint, leftElbowPoint, leftWristPoint)
+        val rightWristAboveElbowRatio = wristAboveElbowRatio(rightShoulderPoint, rightElbowPoint, rightWristPoint)
+        val upperBodyConfidence = listOfNotNull(
+            leftShoulderPoint,
+            rightShoulderPoint,
+            leftElbowPoint,
+            rightElbowPoint,
+            leftWristPoint,
+            rightWristPoint,
+        )
+            .takeIf { it.isNotEmpty() }
+            ?.map { it.confidence }
+            ?.average()
+            ?.toFloat()
+            ?: 0f
+
+        fun invisibleMetrics(): PoseMetrics {
+            return PoseMetrics(
+                averageKneeAngle = null,
+                visible = false,
+                confidence = upperBodyConfidence,
+                averageElbowAngle = elbowAngles.averageOrNull(),
+                leftElbowAngle = leftElbowAngle,
+                rightElbowAngle = rightElbowAngle,
+                leftWristAboveElbowRatio = leftWristAboveElbowRatio,
+                rightWristAboveElbowRatio = rightWristAboveElbowRatio,
+            )
+        }
 
         val hasCompleteLeftSide = leftShoulderPoint != null &&
             leftHipPoint != null &&
@@ -118,9 +145,6 @@ data class BodyPose(
         val shoulderWidth = distanceOrNull(leftShoulderPoint, rightShoulderPoint)?.coerceAtLeast(1f)
         val kneeToAnkle = abs(visibleAnkleCenter.y - visibleKneeCenter.y).coerceAtLeast(1f)
         val hipToKneeRatio = (visibleKneeCenter.y - visibleHipCenter.y) / kneeToAnkle
-        val leftElbowAngle = jointAngle(leftShoulderPoint, leftElbowPoint, leftWristPoint)
-        val rightElbowAngle = jointAngle(rightShoulderPoint, rightElbowPoint, rightWristPoint)
-        val elbowAngles = listOfNotNull(leftElbowAngle, rightElbowAngle)
         val confidence = listOfNotNull(
             leftShoulderPoint,
             rightShoulderPoint,
@@ -171,6 +195,8 @@ data class BodyPose(
                 shoulderCenterY = visibleShoulderCenter.y,
                 bodyLength = bodyLength,
             ),
+            leftWristAboveElbowRatio = leftWristAboveElbowRatio,
+            rightWristAboveElbowRatio = rightWristAboveElbowRatio,
             leftKneeToShoulderRatio = normalizedPointDistance(
                 point = leftKneePoint,
                 target = leftShoulderPoint,
@@ -205,6 +231,8 @@ data class PoseMetrics(
     val leftWristToRightShoulderRatio: Float? = null,
     val rightWristToLeftShoulderRatio: Float? = null,
     val handsOverShouldersRatio: Float? = null,
+    val leftWristAboveElbowRatio: Float? = null,
+    val rightWristAboveElbowRatio: Float? = null,
     val leftKneeToShoulderRatio: Float? = null,
     val rightKneeToShoulderRatio: Float? = null,
 )
@@ -277,6 +305,16 @@ private fun normalizedPointDistance(
 ): Float? {
     if (point == null || target == null || denominator == null) return null
     return distance(point, target) / denominator.coerceAtLeast(1f)
+}
+
+private fun wristAboveElbowRatio(
+    shoulder: PosePoint?,
+    elbow: PosePoint?,
+    wrist: PosePoint?,
+): Float? {
+    if (shoulder == null || elbow == null || wrist == null) return null
+    val upperArmLength = distance(shoulder, elbow).coerceAtLeast(1f)
+    return (elbow.y - wrist.y) / upperArmLength
 }
 
 private fun handsOverShouldersRatio(

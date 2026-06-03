@@ -136,6 +136,16 @@ data class DashboardStats(
     val sessionsThisWeek: Int,
 )
 
+data class ExerciseRepTotal(
+    val exerciseId: String,
+    val totalReps: Int,
+    val workoutCount: Int,
+    val lastPerformedAtMillis: Long,
+) {
+    val exercise: WorkoutExercise?
+        get() = WorkoutExercise.fromId(exerciseId)
+}
+
 object WorkoutTargetRules {
     const val MinReps = 1
     const val MaxReps = 50

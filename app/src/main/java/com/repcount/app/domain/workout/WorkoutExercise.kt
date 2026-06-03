@@ -105,6 +105,12 @@ enum class WorkoutExercise(
         category = ExerciseCategory.Arms,
         aiTrackingSupported = true,
     ),
+    BicepCurls(
+        id = "bicep_curls",
+        displayName = "Bicep Curls",
+        category = ExerciseCategory.Arms,
+        aiTrackingSupported = true,
+    ),
     DiamondPushUps(
         id = "diamond_push_ups",
         displayName = "Diamond Push-ups",

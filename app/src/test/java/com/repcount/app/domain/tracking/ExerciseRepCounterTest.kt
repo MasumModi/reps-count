@@ -41,6 +41,7 @@ class ExerciseRepCounterTest {
         WorkoutExercise.ShoulderTaps to ShoulderTapRepCounter::class.java,
         WorkoutExercise.WallShoulderTaps to WallShoulderTapRepCounter::class.java,
         WorkoutExercise.TricepsDips to TricepsDipRepCounter::class.java,
+        WorkoutExercise.BicepCurls to BicepCurlRepCounter::class.java,
         WorkoutExercise.DiamondPushUps to DiamondPushUpRepCounter::class.java,
         WorkoutExercise.PlankUpDowns to PlankUpDownRepCounter::class.java,
         WorkoutExercise.SitUps to SitUpRepCounter::class.java,

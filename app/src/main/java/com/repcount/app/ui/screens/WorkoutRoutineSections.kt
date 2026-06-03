@@ -50,6 +50,7 @@ import com.repcount.app.ui.components.StartIcon
 import com.repcount.app.ui.design.RepColors
 import com.repcount.app.ui.design.RepDimens
 import com.repcount.app.ui.exerciseLabel
+import com.repcount.app.ui.targetSummaryLabel
 
 internal fun LazyListScope.routineItems(
     routines: List<WorkoutRoutine>,
@@ -195,7 +196,7 @@ private fun RoutineExerciseSummary(
             Label((index + 1).toString(), accent = true)
             Text(exerciseLabel(config.exercise), color = RepColors.OnSurface, style = MaterialTheme.typography.bodyMedium)
         }
-        Label(config.targetSummary())
+        Label(config.targetSummaryLabel())
     }
 }
 
@@ -335,19 +336,6 @@ private fun DraftRoutineExerciseRow(
             valueText = stringResource(R.string.workout_rest_seconds, config.restSeconds),
             onMinus = { onUpdate(config.copy(restSeconds = (config.restSeconds - 15).coerceAtLeast(15))) },
             onPlus = { onUpdate(config.copy(restSeconds = (config.restSeconds + 15).coerceAtMost(180))) },
-        )
-    }
-}
-
-@Composable
-private fun RoutineExerciseConfig.targetSummary(): String {
-    val targets = normalizedTargetRepsBySet
-    return if (targets.distinct().size == 1) {
-        stringResource(R.string.workout_routine_target_summary, targets.size, targets.first())
-    } else {
-        stringResource(
-            R.string.workout_routine_custom_target_summary,
-            targets.joinToString(separator = "/"),
         )
     }
 }

@@ -1,8 +1,12 @@
 package com.repcount.app.ui.screens
 
+import com.repcount.app.domain.tracking.PoseMetrics
 import com.repcount.app.domain.tracking.TrackingCue
+import com.repcount.app.domain.workout.WorkoutExercise
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ActiveTrackingStateTest {
@@ -32,6 +36,41 @@ class ActiveTrackingStateTest {
         )
 
         assertEquals(TrackingCue.FullBodyInFrame, cue)
+    }
+
+    @Test
+    fun waitingForBicepCurlHandsShowsHandFrameCue() {
+        val cue = resolveTrackingStatusCue(
+            paused = false,
+            hasPendingSetCompletion = false,
+            countdownCompleted = false,
+            metricsVisible = false,
+            readiness = TrackingReadiness.WaitingForBody,
+            outputCue = TrackingCue.Ready,
+            missingTrackingCue = TrackingCue.KeepHandsInFrame,
+        )
+
+        assertEquals(TrackingCue.KeepHandsInFrame, cue)
+    }
+
+    @Test
+    fun bicepCurlVisibilityUsesArmLandmarks() {
+        val upperBodyMetrics = PoseMetrics(
+            averageKneeAngle = null,
+            visible = false,
+            confidence = 0.9f,
+            leftElbowAngle = 160f,
+            leftWristAboveElbowRatio = -0.8f,
+        )
+        val missingArmMetrics = PoseMetrics(
+            averageKneeAngle = null,
+            visible = true,
+            confidence = 0.9f,
+        )
+
+        assertTrue(upperBodyMetrics.isVisibleForTracking(WorkoutExercise.BicepCurls))
+        assertFalse(missingArmMetrics.isVisibleForTracking(WorkoutExercise.BicepCurls))
+        assertFalse(upperBodyMetrics.isVisibleForTracking(WorkoutExercise.Squats))
     }
 
     @Test
